@@ -16,7 +16,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import feedparser
 import requests
@@ -37,11 +37,12 @@ KEEP_DAYS = 30           # how long stories stay on the site
 MAX_ITEMS = 500          # cap on stories kept in feed.json
 MAX_CANDIDATES = 320     # cap on new stories sent to the model per run
 BATCH = 20               # stories per model call
-MAX_PAGE_FETCHES = 25    # article pages opened per run (videos, benchmarks)
+MAX_PAGE_FETCHES = 120   # article pages opened per run (preview images, videos, benchmarks)
 PARALLEL = int(os.environ.get("AI_PARALLEL") or 4)  # model requests at the same time
 TIME_BUDGET = 25 * 60    # seconds; after this no new batches start (the job limit is 45 min)
 START = time.monotonic()
-# RUN_MODE: "normal" (default); "collect" saves new stories to data/pending.json without
+# RUN_MODE: "normal" (default); "images" adds preview images to stories already on the site;
+# "collect" saves new stories to data/pending.json without
 # using the model; "apply" publishes data/pending.json using write-ups in data/verdicts.json.
 MODE = os.environ.get("RUN_MODE") or "normal"
 PENDING = STATE.parent / "pending.json"
@@ -159,9 +160,44 @@ def from_feed(cfg, since):
             m = YT_RE.search(body)
             yt = m.group(1) if m else None
         out.append(cand(link, e.title, text_of(body), name, cfg.get("hint", ""), d,
-                        author=cfg.get("author"), yt=yt))
+                        author=cfg.get("author"), yt=yt, img=None if yt else feed_image(e, body, link)))
     ok(name, len(out))
     return out
+
+
+IMG_RE = re.compile(r'<img[^>]+src="(https://[^"]+)"', re.I)
+
+
+def clean_img(u, base=None):
+    """A usable https image address, or None (skips tracking pixels and icons)."""
+    if not u:
+        return None
+    u = urljoin(base, u.strip()) if base else u.strip()
+    if not u.startswith("https://") or len(u) > 600:
+        return None
+    low = u.lower()
+    if any(k in low for k in ("pixel", "spacer", "feedburner", "gravatar", "favicon", "logo", ".svg", "1x1")):
+        return None
+    return u
+
+
+def feed_image(e, body, link):
+    for key in ("media_thumbnail", "media_content"):
+        for m in e.get(key) or []:
+            if m.get("url") and (m.get("medium") in (None, "image") or "image" in (m.get("type") or "")):
+                u = clean_img(m["url"], link)
+                if u:
+                    return u
+    for enc in e.get("enclosures") or []:
+        if "image" in (enc.get("type") or ""):
+            u = clean_img(enc.get("href") or enc.get("url"), link)
+            if u:
+                return u
+    for m in IMG_RE.finditer(body or ""):
+        u = clean_img(m.group(1))
+        if u:
+            return u
+    return None
 
 
 def github_releases(repo, since):
@@ -209,12 +245,15 @@ def bluesky(handle, since):
         author = post.get("author", {})
         rkey = post.get("uri", "").rsplit("/", 1)[-1]
         url = f"https://bsky.app/profile/{author.get('handle', handle)}/post/{rkey}"
-        ext = (post.get("embed") or {}).get("external") or {}
+        embed = post.get("embed") or {}
+        ext = embed.get("external") or {}
+        pics = embed.get("images") or (embed.get("media") or {}).get("images") or []
+        img = clean_img((pics[0].get("thumb") if pics else None) or ext.get("thumb"))
         link_note = f" [Linked: {ext.get('title', '')} {ext.get('uri', '')}]" if ext else ""
         m = YT_RE.search(ext.get("uri", "") + " " + text)
         out.append(cand(url, text[:120], text + link_note, "Bluesky", "people", d,
                         author=author.get("displayName") or handle, quote=text[:600],
-                        yt=m.group(1) if m else None))
+                        yt=m.group(1) if m else None, img=img))
     ok(name, len(out))
     return out
 
@@ -453,13 +492,19 @@ def page_info(url):
         return None
     html_str = r.text[:3_000_000]
     soup = BeautifulSoup(html_str, "html.parser")
+    img = None
+    for attrs in ({"property": "og:image"}, {"name": "og:image"}, {"name": "twitter:image"}, {"property": "twitter:image"}):
+        meta = soup.find("meta", attrs=attrs)
+        img = clean_img(meta.get("content") if meta else None, getattr(r, "url", url))
+        if img:
+            break
     for tag in soup(["script", "style", "nav", "footer", "header", "aside", "form"]):
         tag.decompose()
     main = soup.find("article") or soup.find("main") or soup.body or soup
     text = re.sub(r"\s+", " ", main.get_text(" ", strip=True))
     yt = YT_RE.search(html_str)
     tw = TWEET_RE.search(html_str)
-    return {"text": text[:20000], "yt": yt.group(1) if yt else None,
+    return {"text": text[:20000], "yt": yt.group(1) if yt else None, "img": img,
             "tweet": f"https://x.com/{tw.group(1)}/status/{tw.group(2)}" if tw else None}
 
 
@@ -495,6 +540,22 @@ def main():
     state = load(STATE, {"seen": {}, "yt": {}})
     feed = load(FEED, {"items": []})
     seen = state.setdefault("seen", {})
+
+    if MODE == "images":
+        need = [i for i in feed["items"] if not i.get("img") and not i.get("yt")
+                and not any(h in i["u"] for h in ("news.ycombinator.com", "bsky.app", "youtube.com"))]
+
+        def add_img(i):
+            info = page_info(i["u"])
+            if info and info["img"]:
+                i["img"] = info["img"]
+            if info and info["yt"] and not i.get("yt"):
+                i["yt"] = info["yt"]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(add_img, need))
+        FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
+        log(f"Added preview images to {sum(1 for i in need if i.get('img'))} of {len(need)} stories ({elapsed()})")
+        return
 
     if MODE == "apply":
         found = load(PENDING, [])
@@ -573,15 +634,16 @@ def main():
             "src": c["source"], "u": c["url"], "d": c["date"].isoformat(timespec="minutes"),
             "c": sec, "imp": max(1, min(5, int(v.get("importance") or 2))), "a": NOW.isoformat(timespec="minutes"),
         }
-        for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn")):
+        for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
         return item
 
     def wants_page(cv):
         c, v = cv
-        return (v["section"] in ("models", "robotics", "uses") or v.get("is_release")) and \
-            not any(h in c["url"] for h in ("news.ycombinator.com", "bsky.app", "youtube.com"))
+        if any(h in c["url"] for h in ("news.ycombinator.com", "bsky.app", "youtube.com")):
+            return False
+        return v["section"] in ("models", "robotics", "uses") or v.get("is_release") or not (c.get("img") or c.get("yt"))
 
     def enrich(cv):
         c, v = cv
@@ -594,6 +656,8 @@ def main():
                 item["yt"] = info["yt"]
             if info["tweet"]:
                 item["tw"] = info["tweet"]
+            if info["img"] and not item.get("img") and not item.get("yt"):
+                item["img"] = info["img"]
             if v.get("is_release") and MODE == "normal" and len(info["text"]) > 500:
                 try:
                     bench, facts = benchmarks(info["text"])
@@ -607,7 +671,7 @@ def main():
 
     to_open = [cv for cv in kept if wants_page(cv)][:MAX_PAGE_FETCHES]
     opened = {cv[0]["id"] for cv in to_open}
-    with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+    with ThreadPoolExecutor(max_workers=max(PARALLEL, 8)) as pool:
         new_items = list(pool.map(enrich, to_open))
     new_items += [build(cv) for cv in kept if cv[0]["id"] not in opened]
     log(f"Opened {len(to_open)} article pages ({elapsed()})")

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
-        description: "normal, collect (save stories without the model) or apply (publish saved write-ups)"
+        description: "normal, images (add pictures to existing stories), collect or apply"
         default: normal
 
 permissions:
