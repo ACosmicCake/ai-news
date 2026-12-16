@@ -12,7 +12,7 @@ robotics (with videos you can play on the page), posts from AI figures, and how 
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
    accounts, AI figures' blogs, Reddit and Hacker News.
-3. A free DeepSeek model on OpenCode Zen filters the new stories, sorts them into sections and
+3. DeepSeek V4.1 Flash on OpenCode Zen filters the new stories, sorts them into sections and
    writes a short summary of each. For new model releases it reads the announcement page and pulls
    out the benchmark scores. A score is kept only if the same number appears on that page.
 4. The results go into `docs/feed.json`, which the website in `docs/` shows.
