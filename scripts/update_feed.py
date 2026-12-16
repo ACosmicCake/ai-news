@@ -32,10 +32,10 @@ API_KEY = os.environ.get("AI_API_KEY", "")
 MODEL = os.environ.get("AI_MODEL") or "deepseek-v4.1-flash"
 
 CATS = ["models", "research", "industry", "opensource", "robotics", "people", "uses"]
-WINDOW_DAYS = 3          # how far back to look for new stories
+WINDOW_DAYS = 4          # how far back to look for new stories (runs are ~3 days apart)
 KEEP_DAYS = 30           # how long stories stay on the site
 MAX_ITEMS = 500          # cap on stories kept in feed.json
-MAX_CANDIDATES = 240     # cap on new stories sent to the model per run
+MAX_CANDIDATES = 320     # cap on new stories sent to the model per run
 BATCH = 20               # stories per model call
 MAX_PAGE_FETCHES = 25    # article pages opened per run (videos, benchmarks)
 PARALLEL = int(os.environ.get("AI_PARALLEL") or 4)  # model requests at the same time

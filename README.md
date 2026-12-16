@@ -1,6 +1,6 @@
 # AI news
 
-A personal AI news website that updates itself every 6 hours. It runs for free on GitHub Pages
+A personal AI news website that updates itself every 3 days. It runs for free on GitHub Pages
 and works on a computer and on a phone (you can add it to your Android home screen).
 
 Sections: model releases (with benchmark scores), research, industry, open source & tools,
@@ -8,7 +8,7 @@ robotics (with videos you can play on the page), posts from AI figures, and how 
 
 ## How it works
 
-1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py`.
+1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab).
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
    accounts, AI figures' blogs, Reddit and Hacker News.

@@ -2,7 +2,7 @@ name: Update AI news
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # every 6 hours
+    - cron: "17 7 */3 * *"   # every 3 days or so (days 1, 4, 7 … of each month)
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
