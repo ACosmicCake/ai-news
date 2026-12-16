@@ -382,6 +382,7 @@ Rules:
 - importance: 1 to 5, where 5 is major news that anyone following AI should know today.
 - title: a clear factual headline of at most 90 characters. For people posts, say who and the topic, like "Ethan Mollick on AI tutors".
 - summary: 1 or 2 plain sentences: what happened and why it matters. Use only the given text; never invent details or numbers. No hype words.
+- Write titles and summaries in English, even when the source is in another language.
 - is_release: true only if the story announces a specific new model whose page probably lists benchmark results.
 
 Reply with only JSON:
@@ -391,8 +392,41 @@ BENCH_PROMPT = """From the announcement text below, extract the benchmark result
 Only use numbers and facts that appear in the text. Do not guess.
 - benchmarks: at most 8, best-known benchmarks first. "value" exactly as written (for example "78.2%" or "1450"). "pct" is the number if the value is a percentage, otherwise null. "compare" is an optional short comparison stated in the text (for example "GPT-5: 74.1%"), or "".
 - facts: at most 4 short facts of at most 60 characters each: context window, price, sizes, where it is available.
+- Write benchmark names and facts in English, even when the text is in another language.
 Reply with only JSON: {"benchmarks": [{"name": "", "value": "", "pct": null, "compare": ""}], "facts": [""]}
 If there are none, reply {"benchmarks": [], "facts": []}."""
+
+
+DEDUP_PROMPT = """You receive news stories as JSON. Some describe the same event (the same release, deal,
+paper or announcement), often from different sources. Group the stories that describe the same event.
+Only group stories that are clearly about the same event, not just the same company or topic.
+Reply with only JSON: {"groups": [["id1", "id2"], ["id3", "id4", "id5"]]}. Leave out stories that have no duplicate.
+If there are no duplicates, reply {"groups": []}."""
+
+
+def drop_duplicates(kept, recent):
+    """Ask the model once which stories repeat each other, across batches and recent runs.
+    Within a group, an older story already on the site wins; otherwise the most important one."""
+    if not kept:
+        return kept
+    rows = [{"id": c["id"], "title": v.get("title") or c["title"], "source": c["source"]} for c, v in kept]
+    rows += [{"id": i["id"], "title": i["t"], "source": i["src"]} for i in recent]
+    try:
+        groups = parse_json(chat(DEDUP_PROMPT, json.dumps(rows, ensure_ascii=False), max_tokens=3000)).get("groups", [])
+    except (RuntimeError, ValueError) as e:
+        log(f"  duplicate check failed: {e}")
+        return kept
+    old = {i["id"] for i in recent}
+    rank = {c["id"]: (int(v.get("importance") or 2), -n) for n, (c, v) in enumerate(kept)}
+    drop = set()
+    for g in groups:
+        g = [x for x in g if x in rank or x in old] if isinstance(g, list) else []
+        if len(g) < 2:
+            continue
+        winner = next((x for x in g if x in old), None) or max((x for x in g if x in rank), key=rank.get)
+        drop |= {x for x in g if x != winner and x in rank}
+    log(f"  dropped {len(drop)} duplicate stories ({elapsed()})")
+    return [(c, v) for c, v in kept if c["id"] not in drop]
 
 
 def sort_batch(batch):
@@ -426,7 +460,7 @@ def benchmarks(text):
     data = parse_json(chat(BENCH_PROMPT, text[:18000], max_tokens=2500))
     bench = []
     for b in data.get("benchmarks", [])[:8]:
-        name, value = str(b.get("name", "")).strip()[:50], str(b.get("value", "")).strip()[:20]
+        name, value = str(b.get("name", "")).strip()[:70], str(b.get("value", "")).strip()[:20]
         num = re.search(r"\d+(?:\.\d+)?", value)
         if not name or not num or num.group(0) not in text:  # keep only numbers found on the page
             continue
@@ -520,6 +554,10 @@ def main():
                     kept.append((c, v))
             log(f"  batch {done}/{len(batches)} reviewed; {len(kept)} kept so far ({elapsed()})")
 
+    if MODE == "normal":
+        recent_cut = (NOW - timedelta(days=WINDOW_DAYS)).isoformat()
+        kept = drop_duplicates(kept, [i for i in feed["items"] if i["d"] >= recent_cut][:150])
+
     def build(cv):
         c, v = cv
         sec = v["section"]
@@ -597,6 +635,8 @@ def main():
 def fake_chat(user):
     if user.lstrip().startswith("["):
         rows = json.loads(user)
+        if rows and "hint" not in rows[0]:
+            return json.dumps({"groups": []})
         return json.dumps({"items": [{"id": r["id"], "keep": True, "section": r["hint"] or "industry",
                                       "importance": 3, "title": r["title"][:90],
                                       "summary": "Test summary.", "is_release": r["hint"] == "models"} for r in rows]})
