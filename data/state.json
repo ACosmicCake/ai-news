@@ -1,1 +1,16 @@
-{"seen":{},"yt":{}}
+{
+"seen": {},
+"yt": {
+"unitreerobotics": "UCsMbp4V8oxzHCMdOUP-3oWw",
+"figureai": "UCYlq-KmwPjc1DtsGmthFqSQ",
+"TwoMinutePapers": "UCbfYPyITQ-7l4upoX8nvctg",
+"anthropic-ai": "UCrDwWp7EBBv4NwvScIpBDOA",
+"agilityrobotics": "UCN-StetwWuVYf-MU2_NVj4A",
+"aiexplained-official": "UCNJ1Ymd5yFuUPtn21xtRbbw",
+"googledeepmind": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+"BostonDynamics": "UC7vVhkEfw4nOGp8TyDk7RcQ",
+"OpenAI": "UCXZCJLdBC09xxGZ6gcdrc6A",
+"NVIDIA": "UCHuiy8bXnmK5nisYHUd1J5g"
+},
+"last_run": "2026-12-16T16:42+00:00"
+}
