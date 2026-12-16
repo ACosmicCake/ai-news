@@ -1308,6 +1308,12 @@ def main():
         since_ = NOW - timedelta(days=WINDOW_DAYS)
         bs_ = bluesky_search(cfg_.get("bluesky_search", {}), since_)
         log(f"Bluesky search: {len(bs_)} posts; top: {[c['title'][:50] for c in bs_[:3]]}")
+        for u_ in ("https://news.smol.ai/", "https://news.smol.ai/issues"):
+            r_ = get(u_, "probe")
+            hrefs = sorted(set(re.findall(r'href="(/issues/[^"#]+)"', r_.text if r_ is not None else "")), reverse=True)
+            log(f"  {u_}: {getattr(r_, 'status_code', '?')}, issue links: {hrefs[:4]}")
+        r_ = get("https://tldr.tech/ai/" + NOW.strftime("%Y-%m-%d"), "probe")
+        log(f"  TLDR page: {getattr(r_, 'status_code', '?')}, X links: {len(TWEET_RE.findall(r_.text)) if r_ is not None else 0}")
         for f_ in [f for f in cfg_.get("feeds", []) if f.get("x_links")]:
             r_ = get(f_["url"], f_["name"])
             ents = feedparser.parse(r_.content).entries if r_ is not None else []
