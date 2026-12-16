@@ -1388,7 +1388,8 @@ QUANT_RE = re.compile(r"gguf|awq|gptq|mlx|bnb|\d-?bits?\b|fp8|int[48]|exl\d|quan
                       r"abliterat|uncensor|heretic|lora\b", re.I)
 SCORE_RE = re.compile(r"\d{1,3}(?:\.\d+)?\s?%|\bElo\b|benchmark|MMLU|GPQA|SWE-?bench|AIME|LiveCodeBench|HumanEval|"
                       r"Arena|leaderboard|\bWER\b|\bFID\b|VBench|Terminal-?Bench|HLE\b|BrowseComp|MATH-?500|tau-?bench", re.I)
-BADGE_RE = re.compile(r"shields\.io|badge|logo|icon|avatar|\.svg(\?|$)|emoji|button|discord|wechat|twitter", re.I)
+BADGE_RE = re.compile(r"shields\.io|badge|logo|icon|avatar|\.svg(\?|$)|emoji|button|discord|wechat|twitter|picsum\.photos|"
+                      r"placeholder|unsplash\.com|/social/|sprite|favicon", re.I)
 
 
 TABLE_ROW_RE = re.compile(r"(?m)^\s*\|.*\|")
@@ -1804,7 +1805,8 @@ def repair_model(i):
     gal = i.get("gal") or []
     for p_ in pages:
         if not p_["news"]:
-            gal += [m for m in p_.get("media", []) if m not in gal and m["u"] not in (i.get("yt"), i.get("img"))]
+            gal += [m for m in p_.get("media", []) if m not in gal and m["u"] not in (i.get("yt"), i.get("img"))
+                    and not (m["t"] == "img" and BADGE_RE.search(m["u"]))]
     if len(gal) > len(i.get("gal") or []):
         found += f" {len(gal) - len(i.get('gal') or [])} launch pictures or videos"
         i["gal"] = gal[:10]
