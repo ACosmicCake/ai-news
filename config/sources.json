@@ -1,5 +1,5 @@
 {
- "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers. 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models. 'leaderboards' reads LMArena's public leaderboards (text, coding, image, video and more) to mark frontier models and to catch new leaders from any company; add a free Artificial Analysis API key as the ARTIFICIAL_ANALYSIS_API_KEY secret to also read its image, video and speech arenas. A YouTube channel with \"talk\": true is a person talking about AI: it helps catch releases, but its video is not shown on release cards, which show the model's real output instead.",
+ "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers. 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models. 'leaderboards' reads LMArena's public leaderboards (text, coding, image, video and more) to mark frontier models and to catch new leaders from any company; add a free Artificial Analysis API key as the ARTIFICIAL_ANALYSIS_API_KEY secret to also read its image, video and speech arenas. A YouTube channel with \"talk\": true is a person talking about AI: it helps catch releases, but its video is not shown on release cards, which show the model's real output instead. X can't be read for free, so it's covered indirectly: 'x_links' feeds (AI News, TLDR AI) turn the X posts they link into stories with a 'Show post from X' button, and 'bluesky_search' finds the most-liked AI posts on Bluesky (needs the BLUESKY secrets).",
  "feeds": [
   {
    "name": "OpenAI",
@@ -131,7 +131,8 @@
   {
    "name": "AI News (smol.ai)",
    "url": "https://news.smol.ai/rss.xml",
-   "hint": ""
+   "hint": "",
+   "x_links": true
   },
   {
    "name": "Don't Worry About the Vase",
@@ -204,6 +205,12 @@
    "hint": "uses",
    "ai_only": true,
    "max": 40
+  },
+  {
+   "name": "TLDR AI",
+   "url": "https://tldr.tech/api/rss/ai",
+   "hint": "",
+   "x_links": true
   }
  ],
  "github_releases": [
@@ -343,7 +350,6 @@
   "emollick.bsky.social",
   "yann-lecun.bsky.social",
   "garymarcus.bsky.social",
-  "fchollet.bsky.social",
   "jeremyphoward.bsky.social",
   "karpathy.bsky.social",
   "hardmaru.bsky.social"
@@ -389,5 +395,23 @@
  },
  "leaderboards": {
   "top": 10
+ },
+ "bluesky_search": {
+  "min_likes": 50,
+  "max": 30,
+  "queries": [
+   "new AI model",
+   "LLM",
+   "AGI",
+   "OpenAI",
+   "Anthropic Claude",
+   "Google Gemini",
+   "DeepSeek OR Qwen",
+   "open weights model",
+   "AI video model",
+   "AI agents",
+   "robotics AI",
+   "machine learning"
+  ]
  }
 }

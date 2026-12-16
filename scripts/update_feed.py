@@ -71,7 +71,7 @@ AI_RE = re.compile(
     re.I,
 )
 YT_RE = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/|live/)|youtu\.be/)([\w-]{11})")
-NO_PAGE = ("news.ycombinator.com", "bsky.app", "youtube.com", "news.google.com")  # pages not worth opening
+NO_PAGE = ("news.ycombinator.com", "bsky.app", "youtube.com", "news.google.com", "x.com/", "twitter.com/")  # pages not worth opening
 TWEET_RE = re.compile(r"https?://(?:www\.)?(?:x|twitter)\.com/(\w{1,15})/status/(\d{5,25})")
 
 status = {}  # source name -> "ok: n" or "failed: reason"
@@ -154,6 +154,8 @@ def from_feed(cfg, since):
         status[name] = "failed: no entries"
         return []
     out = []
+    if cfg.get("x_links"):
+        out += x_posts_from(parsed.entries, cfg, since)
     for e in parsed.entries[: cfg.get("max", 15)]:
         t = e.get("published_parsed") or e.get("updated_parsed")
         link = e.get("link")
@@ -175,6 +177,35 @@ def from_feed(cfg, since):
                         author=cfg.get("author"), yt=yt, img=None if yt else feed_image(e, body, link),
                         talk=bool(cfg.get("talk"))))
     ok(name, len(out))
+    return out
+
+
+def x_posts_from(entries, cfg, since):
+    """Newsletters like AI News round up the big posts on X and link them. Each linked post becomes a story
+    (with the newsletter's text about it), so X is covered without X's paid API."""
+    out, seen_tw = [], set()
+    for e in entries[:5]:
+        t = e.get("published_parsed") or e.get("updated_parsed")
+        d = datetime(*t[:6], tzinfo=UTC) if t else NOW
+        if d < since:
+            continue
+        body = (e.get("content") or [{}])[0].get("value") or e.get("summary") or ""
+        soup = BeautifulSoup(body, "html.parser")
+        for a in soup.find_all("a", href=True):
+            m = TWEET_RE.search(a["href"])
+            if not m:
+                continue
+            url = f"https://x.com/{m.group(1)}/status/{m.group(2)}"
+            box = a.find_parent(["li", "p", "blockquote"]) or a
+            text = re.sub(r"\s+", " ", box.get_text(" ", strip=True))[:600]
+            if url in seen_tw or len(text) < 40:
+                continue
+            seen_tw.add(url)
+            out.append(cand(url, f"@{m.group(1)}: {text[:110]}", f"Post on X by @{m.group(1)}, as summarised by "
+                            f"{cfg['name']}: {text}", f"X via {cfg['name']}", "people", d,
+                            author=f"@{m.group(1)}", quote=text, tw=url))
+            if len(out) >= cfg.get("x_max", 25):
+                return out
     return out
 
 
@@ -897,6 +928,48 @@ def frontier_badge(item, frontier):
     return {"rank": best["rank"], "board": best["board"], "site": best["site"], "url": best["url"]} if best else None
 
 
+def bluesky_search(cfg, since):
+    """Most-liked recent Bluesky posts for AI searches: the closest free stand-in for 'AI on X'."""
+    name = "Bluesky search"
+    tok = bsky_token()
+    if not tok:
+        return []
+    out, seen_p = [], set()
+    for q in cfg.get("queries", []):
+        try:
+            r = HTTP.get("https://bsky.social/xrpc/app.bsky.feed.searchPosts", timeout=20,
+                         headers={"Authorization": f"Bearer {tok}"},
+                         params={"q": q, "sort": "top", "limit": 40, "since": since.strftime("%Y-%m-%dT%H:%M:%SZ")})
+            posts = r.json().get("posts", []) if r.ok else []
+            if not r.ok:
+                status[name] = f"failed: HTTP {r.status_code}"
+        except (requests.RequestException, ValueError):
+            continue
+        for post in posts:
+            rec = post.get("record") or {}
+            text = (rec.get("text") or "").strip()
+            if post.get("uri") in seen_p or len(text) < 60 or post.get("likeCount", 0) < cfg.get("min_likes", 50):
+                continue
+            seen_p.add(post.get("uri"))
+            author = post.get("author") or {}
+            handle = author.get("handle", "")
+            url = f"https://bsky.app/profile/{handle}/post/{post.get('uri', '').rsplit('/', 1)[-1]}"
+            embed = post.get("embed") or {}
+            media = embed.get("media") or embed
+            ext = embed.get("external") or media.get("external") or {}
+            pics = media.get("images") or []
+            img = clean_img((pics[0].get("thumb") if pics else None) or media.get("thumbnail") or ext.get("thumb"))
+            note = f" [Linked: {ext.get('title', '')} {ext.get('uri', '')}]" if ext else ""
+            m = YT_RE.search(ext.get("uri", "") + " " + text)
+            out.append(cand(url, text[:120], f"{post.get('likeCount', 0)} likes on Bluesky. " + text + note, "Bluesky",
+                            "people", parse_time(rec.get("createdAt")) or NOW, author=author.get("displayName") or handle,
+                            quote=text[:600], yt=m.group(1) if m else None, img=img))
+    out.sort(key=lambda c: -int(re.match(r"\d+", c["text"]).group(0)))
+    out = out[: cfg.get("max", 30)]
+    status.setdefault(name, f"ok: {len(out)} new")
+    return out
+
+
 def hf_spaces(cfg, since):
     name = "Hugging Face trending Spaces"
     r = get("https://huggingface.co/api/spaces", name,
@@ -928,6 +1001,8 @@ def collect(cfg, state, since):
     if "hacker_news" in cfg:
         jobs.append(lambda: hacker_news(cfg["hacker_news"], since))
         jobs.append(lambda: show_hn(cfg["hacker_news"], since))
+    if "bluesky_search" in cfg:
+        jobs.append(lambda: bluesky_search(cfg["bluesky_search"], since))
     if "google_news" in cfg:
         jobs.append(lambda: google_news(cfg["google_news"], since))
     if "github_new_repos" in cfg:
@@ -1334,7 +1409,7 @@ def main():
             "src": c["source"], "u": c["url"], "d": c["date"].isoformat(timespec="minutes"),
             "c": sec, "imp": max(1, min(5, int(v.get("importance") or 2))), "a": NOW.isoformat(timespec="minutes"),
         }
-        for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img")):
+        for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img"), ("tw", "tw")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
         if c.get("talk") and sec in ("models", "uses"):
