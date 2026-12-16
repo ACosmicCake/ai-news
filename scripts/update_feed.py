@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -539,13 +540,42 @@ or a meme about it.
 Reply with only JSON: {"keep": ["id1", "id2"]}, best first, at most 6. Reply {"keep": []} if none qualify."""
 
 
+_BSKY_LOCK = threading.Lock()
+_BSKY = {}
+
+
+def bsky_token():
+    """Bluesky search needs a signed-in account: an app password in the BLUESKY_HANDLE /
+    BLUESKY_APP_PASSWORD secrets (Bluesky settings > Privacy and security > App passwords)."""
+    with _BSKY_LOCK:
+        if "tok" not in _BSKY:
+            handle, pw = os.environ.get("BLUESKY_HANDLE"), os.environ.get("BLUESKY_APP_PASSWORD")
+            tok = None
+            if handle and pw:
+                try:
+                    r = HTTP.post("https://bsky.social/xrpc/com.atproto.server.createSession", timeout=20,
+                                  json={"identifier": handle, "password": pw})
+                    tok = r.json().get("accessJwt") if r.ok else None
+                    if not tok:
+                        log(f"  Bluesky sign-in failed (HTTP {r.status_code})")
+                except (requests.RequestException, ValueError):
+                    pass
+            _BSKY["tok"] = tok
+        return _BSKY["tok"]
+
+
 def bsky_output(name, words):
     """Bluesky posts that name the model and carry images or a video (people posting what they generated)."""
     try:
-        r = HTTP.get("https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts", timeout=20, params={
+        tok = bsky_token()
+        host = "https://bsky.social" if tok else "https://public.api.bsky.app"
+        r = HTTP.get(f"{host}/xrpc/app.bsky.feed.searchPosts", timeout=20,
+                     headers={"Authorization": f"Bearer {tok}"} if tok else {}, params={
             "q": name, "sort": "top", "limit": 50, "since": (NOW - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")})
         if not r.ok:
-            status["Bluesky search (for model output)"] = f"failed: HTTP {r.status_code}"
+            status["Bluesky search (for model output)"] = (
+                f"failed: HTTP {r.status_code}" + ("" if tok else "; Bluesky search needs sign-in: add the "
+                                                   "BLUESKY_HANDLE and BLUESKY_APP_PASSWORD secrets"))
             return None
         status["Bluesky search (for model output)"] = "ok"
         posts = r.json().get("posts", [])

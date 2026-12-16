@@ -3,8 +3,14 @@
 A personal AI news website that updates itself every 3 days. It runs for free on GitHub Pages
 and works on a computer and on a phone (you can add it to your Android home screen).
 
-Sections: model releases (with benchmark scores), research, industry, open source & tools,
-robotics (with videos you can play on the page), posts from AI figures, and how people use AI.
+Sections: model releases, Built with AI (creative things people make), research, products & industry,
+open source & tools, robotics, and AI figures & interviews.
+
+Model releases are tracked in every modality (text, image, video, audio, robotics, 3D and world
+models) from any company. Each release card shows its real output: images and videos from the
+launch page, and output-only videos and posts made with the model (no reviews or talking heads),
+plus "Try it" links to demo apps. Releases whose model is in the top 5 of a public leaderboard
+(LMArena) get a Frontier badge.
 
 ## How it works
 
@@ -15,7 +21,12 @@ robotics (with videos you can play on the page), posts from AI figures, and how 
 3. DeepSeek V4.1 Flash on OpenCode Zen filters the new stories, sorts them into sections and
    writes a short summary of each. For new model releases it reads the announcement page and pulls
    out the benchmark scores. A score is kept only if the same number appears on that page.
-4. The results go into `docs/feed.json`, which the website in `docs/` shows.
+4. For each release it searches for real output: the announcement page (following news articles'
+   links to the maker's page), YouTube (including Shorts), Bluesky (when signed in) and
+   Hugging Face demo apps. The model keeps only items that are the output itself. Releases with
+   fewer than two outputs are searched again on the next runs (up to 6), as people post results.
+5. It reads LMArena's public leaderboards; a model newly entering a top 10 becomes a story.
+6. The results go into `docs/feed.json`, which the website in `docs/` shows.
 
 ## Setup (one time)
 
@@ -27,6 +38,17 @@ robotics (with videos you can play on the page), posts from AI figures, and how 
 3. **First run.** Actions tab → "Update AI news" → Run workflow. After it finishes (a few
    minutes), reload the website.
 4. **Phone.** Open the website in Chrome on your phone, tap the ⋮ menu → "Add to Home screen".
+
+**Optional extras** (same place as the API key, as repository secrets):
+- `BLUESKY_HANDLE` and `BLUESKY_APP_PASSWORD`: lets the job search Bluesky for images and videos
+  people made with each new model (Bluesky search needs a signed-in account). Create an app
+  password in Bluesky: Settings → Privacy and security → App passwords. Don't use your main password.
+- `ARTIFICIAL_ANALYSIS_API_KEY`: a free key from artificialanalysis.ai adds their image, video and
+  speech leaderboards to the Frontier badges.
+
+Run modes (Actions tab → Run workflow → mode): `normal`; `notes` fills in Built with AI notes,
+release output and leaderboards for stories already on the site; `images` adds pictures;
+`probe` is a free check of the YouTube and Bluesky searches; `collect` / `apply` are for testing.
 
 ## Changing things
 

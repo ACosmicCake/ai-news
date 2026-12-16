@@ -35,6 +35,8 @@ jobs:
           RUN_MODE: ${{ inputs.mode || 'normal' }}
           GITHUB_TOKEN: ${{ github.token }}
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: python scripts/update_feed.py
       - name: Publish the new stories
         run: |
