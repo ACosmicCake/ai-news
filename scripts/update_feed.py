@@ -416,7 +416,7 @@ def drop_duplicates(kept, recent):
     rows = [{"id": c["id"], "title": v.get("title") or c["title"], "source": c["source"]} for c, v in kept]
     rows += [{"id": i["id"], "title": i["t"], "source": i["src"]} for i in recent]
     try:
-        groups = parse_json(chat(DEDUP_PROMPT, json.dumps(rows, ensure_ascii=False), max_tokens=3000)).get("groups", [])
+        groups = parse_json(chat(DEDUP_PROMPT, json.dumps(rows, ensure_ascii=False), max_tokens=12000)).get("groups", [])
     except (RuntimeError, ValueError) as e:
         log(f"  duplicate check failed: {e}")
         return kept
@@ -461,7 +461,7 @@ def page_info(url):
 
 
 def benchmarks(text):
-    data = parse_json(chat(BENCH_PROMPT, text[:18000], max_tokens=2500))
+    data = parse_json(chat(BENCH_PROMPT, text[:18000], max_tokens=8000))
     bench = []
     for b in data.get("benchmarks", [])[:8]:
         name, value = str(b.get("name", "")).strip()[:70], str(b.get("value", "")).strip()[:20]
