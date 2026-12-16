@@ -409,6 +409,53 @@ def google_news(cfg, since):
     return out
 
 
+GN_CTX = [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1, None, None, None, None, None, 0, 1],
+          "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0]
+
+
+def decode_google_news(url):
+    """Google News RSS links hide the article; ask Google News for the real address (None if it won't say)."""
+    m = re.search(r"news\.google\.com/(?:rss/)?(?:articles|read)/([^/?#]+)", url)
+    if not m:
+        return url
+    aid = m.group(1)
+    try:
+        r = HTTP.get(f"https://news.google.com/rss/articles/{aid}", timeout=15,
+                     params={"hl": "en-US", "gl": "US", "ceid": "US:en"})
+        sg, ts = re.search(r'data-n-a-sg="([^"]+)"', r.text), re.search(r'data-n-a-ts="([^"]+)"', r.text)
+        if not (sg and ts):
+            return None
+        inner = ["garturlreq", GN_CTX, aid, int(ts.group(1)) if ts.group(1).isdigit() else ts.group(1), sg.group(1)]
+        body = "f.req=" + quote(json.dumps([[["Fbv4je", json.dumps(inner, separators=(",", ":")), None, "generic"]]],
+                                           separators=(",", ":")))
+        r = HTTP.post("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=body, timeout=15,
+                      headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+        text = r.text.split("\n\n", 1)[-1].lstrip()
+        if text.startswith(")]}'"):
+            text = text.split("\n", 1)[-1]
+        for row in json.loads(text):
+            if isinstance(row, list) and len(row) >= 3 and isinstance(row[2], str) and "garturlres" in row[2]:
+                payload = json.loads(row[2])
+                if payload[0] == "garturlres" and str(payload[1]).startswith("http"):
+                    return payload[1]
+    except (requests.RequestException, ValueError, IndexError, TypeError):
+        pass
+    return None
+
+
+def open_page(item):
+    """page_info for a story, first swapping a Google News link for the real article (also on the card)."""
+    url = item["u"]
+    if "news.google.com" in url:
+        real = decode_google_news(url)
+        if not real:
+            return None
+        item["u"] = url = real
+    if any(h in url for h in NO_PAGE):
+        return None
+    return page_info(url)
+
+
 YT_DATA_RE = re.compile(r"(?:var ytInitialData|window\[\"ytInitialData\"\])\s*=\s*(\{.+?\});\s*</script>", re.S)
 
 
@@ -440,7 +487,7 @@ def youtube_search(query, words, limit=20):
     out = []
     for v in found:
         title = txt(v.get("title"))
-        low = re.sub(r"[^a-z0-9.]+", " ", title.lower())
+        low = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", title.lower()))
         if not re.fullmatch(r"[\w-]{11}", v["videoId"]) or not all(w in low for w in words):
             continue
         length = txt(v.get("lengthText"))
@@ -461,9 +508,12 @@ TALK_RE = re.compile(
     r"podcast|interview|live ?stream|webinar|walkthrough|step by step|prompting|unlimited|secret)\b|[!?]{2,}|\?",
     re.I)
 DEMO_QUERIES = {
-    "video": ["{n} AI short film", "{n} showcase", "{n} official"],
-    "image": ["{n} showcase", "{n} examples"],
-    "audio": ["{n} AI song", "{n} demo"],
+    "video": ["{n} AI short film", "{n} showcase", "made with {n}", "{n} official"],
+    "image": ["{n} showcase", "{n} examples", "{n} AI art", "{n} official"],
+    "audio": ["{n} AI song", "{n} song", "made with {n}", "{n} demo", "{n} official"],
+    "text": ["{n} demo", "made with {n}", "{n} one shot", "{n} official"],
+    "robotics": ["{n} robot demo", "{n} official"],
+    "3d": ["{n} demo", "{n} showcase", "{n} official"],
 }
 DEMO_PROMPT = """You choose YouTube videos that show what a new AI model actually produces, for a viewer who wants to
 judge its output with their own eyes. Keep only videos that ARE the output: AI-generated short films, music videos or
@@ -481,18 +531,22 @@ def demo_videos(item):
     words = search_words(name)
     if not words:
         return []
-    found, ok_any = {}, False
-    for q in DEMO_QUERIES.get(item.get("mo"), ["{n} demo", "{n} official"]):
+    found, ok_any, named = {}, False, 0
+    for q in DEMO_QUERIES.get(item.get("mo"), ["{n} demo", "{n} official"]) + ["{n}"]:
+        if q == "{n}" and found:
+            continue  # plain search only when the targeted ones found nothing
         vids = youtube_search(q.format(n=name), words)
         if vids is None:
             continue
         ok_any = True
+        named += len(vids)
         for v in vids:
             if v["id"] in found or TALK_RE.search(v["t"]) or (v["len"] and v["len"] > 15 * 60):
                 continue
             found[v["id"]] = v
     if not ok_any:
         return None
+    log(f"  demos for {name}: {named} videos name it, {len(found)} are not talk by title")
     if not found:
         return []
     rows = [{"id": v["id"], "title": v["t"], "channel": v["ch"],
@@ -508,7 +562,8 @@ def demo_videos(item):
 
 def search_words(name):
     """'Kling 4.5' -> ['kling', '4.5']: words a video title must contain to count as about this model."""
-    return [w for w in re.sub(r"[^a-z0-9.]+", " ", name.lower()).split() if w not in ("ai", "the", "model")][:3]
+    words = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", name.lower())).split()
+    return [w for w in words if w not in ("ai", "the", "model", "preview", "beta")][:3]
 
 
 # ---------------------------------------------------------------- leaderboards
@@ -1113,7 +1168,7 @@ def main():
 
     def wants_page(cv):
         c, v = cv
-        if any(h in c["url"] for h in NO_PAGE):
+        if any(h in c["url"] for h in NO_PAGE) and "news.google.com" not in c["url"]:
             return False
         return v["section"] in ("models", "robotics", "uses") or v.get("is_release") or not (c.get("img") or c.get("yt"))
 
@@ -1128,7 +1183,7 @@ def main():
         item = build(cv)
         if time.monotonic() - START > TIME_BUDGET + 300:
             return item
-        info = page_info(c["url"])
+        info = open_page(item)  # Google News links are swapped for the real article first
         if info:
             if info["yt"] and not item.get("yt"):
                 item["yt"] = info["yt"]
@@ -1161,7 +1216,7 @@ def main():
     log(f"Opened {len(to_open)} article pages ({elapsed()})")
 
     if MODE in ("normal", "notes"):
-        recent_models = [i for i in feed["items"] if i["c"] == "models" and "demos" not in i
+        recent_models = [i for i in feed["items"] if i["c"] == "models" and not i.get("demos") and i.get("dtry", 0) < 6
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
         unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
                    and "named" not in i][:80]
@@ -1183,10 +1238,14 @@ def main():
                     i["mo"] = got["modality"]
 
         def old_showcase(i):
-            if not any(h in i["u"] for h in NO_PAGE):
-                showcase(i, page_info(i["u"]))
+            info = open_page(i)
+            showcase(i, info)
+            if info and info["img"] and not i.get("img"):
+                i["img"] = info["img"]
+            i["gtry"] = i.get("gtry", 0) + 1
         with ThreadPoolExecutor(max_workers=8) as pool:
-            list(pool.map(old_showcase, [i for i in recent_models if "gal" not in i]))
+            list(pool.map(old_showcase, [i for i in feed["items"] if i["c"] == "models" and "gal" not in i
+                                         and i.get("gtry", 0) < 2 and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]))
 
         talkers = {f"YouTube · @{y['handle']}" for y in cfg.get("youtube", []) if y.get("talk")}
         for i in feed["items"]:
@@ -1195,10 +1254,11 @@ def main():
                 i.pop("yt", None)
 
         def demos(i):
-            if i.get("mn") and "demos" not in i:
+            if i.get("mn") and not i.get("demos") and i.get("dtry", 0) < 6:
                 vids = demo_videos(i)
                 if vids is not None:
                     i["demos"] = [v for v in vids if v["id"] != i.get("yt")]
+                    i["dtry"] = i.get("dtry", 0) + 1
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(demos, [i for i in new_items + recent_models if i["c"] == "models"]))
         log(f"Looked for launch media and output-only demo videos ({elapsed()})")
