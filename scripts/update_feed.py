@@ -58,10 +58,14 @@ AI_RE = re.compile(
     r"\b(AI|A\.I\.|AGI|LLMs?|GPT[\w.-]*|ChatGPT|Claude|Gemini|Llama|DeepSeek|Qwen|Mistral|Grok|"
     r"OpenAI|Anthropic|DeepMind|Hugging ?Face|agents?|agentic|robots?|robotics|humanoids?|neural|"
     r"transformers?|diffusion|machine learning|ML|inference|fine-?tun\w*|prompt\w*|embeddings?|"
-    r"Copilot|Cursor|vibe.cod\w*|MCP|Ollama|Stable Diffusion|Sora|Veo|Midjourney|chatbots?)\b",
+    r"Copilot|Cursor|vibe.cod\w*|MCP|Ollama|Stable Diffusion|Sora|Veo|Midjourney|chatbots?|"
+    r"Kling|Runway|Luma|Pika|Hailuo|MiniMax|Seedance|Seedream|ByteDance|Higgsfield|Flux|Black Forest Labs|Ideogram|"
+    r"Recraft|Suno|Udio|ElevenLabs|Imagen|Lyria|Nano Banana|Kimi|Moonshot|GLM|Zhipu|Hunyuan|Wan|Kuaishou|Firefly|"
+    r"text-to-(?:video|image|speech|music)|image model|video model|voice model|world model|Genie)\b",
     re.I,
 )
 YT_RE = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/|live/)|youtu\.be/)([\w-]{11})")
+NO_PAGE = ("news.ycombinator.com", "bsky.app", "youtube.com", "news.google.com")  # pages not worth opening
 TWEET_RE = re.compile(r"https?://(?:www\.)?(?:x|twitter)\.com/(\w{1,15})/status/(\d{5,25})")
 
 status = {}  # source name -> "ok: n" or "failed: reason"
@@ -144,10 +148,12 @@ def from_feed(cfg, since):
         status[name] = "failed: no entries"
         return []
     out = []
-    for e in parsed.entries[:15]:
+    for e in parsed.entries[: cfg.get("max", 15)]:
         t = e.get("published_parsed") or e.get("updated_parsed")
         link = e.get("link")
         if not t or not link or not e.get("title"):
+            continue
+        if cfg.get("ai_only") and not AI_RE.search(e.title + " " + (e.get("summary") or "")[:500]):
             continue
         d = datetime(*t[:6], tzinfo=UTC)
         if d < since:
@@ -281,6 +287,55 @@ def hacker_news(cfg, since):
     return out
 
 
+def show_hn(cfg, since):
+    """Projects people show off on Hacker News; a lower points bar than the main front page."""
+    name = "Hacker News · Show HN"
+    r = get("https://hn.algolia.com/api/v1/search_by_date", name, params={
+        "tags": "show_hn", "hitsPerPage": 200,
+        "numericFilters": f"created_at_i>{int(since.timestamp())},points>{cfg.get('show_hn_min_points', 25)}"})
+    if r is None:
+        return []
+    out = []
+    for h in r.json().get("hits", []):
+        title = h.get("title") or ""
+        if not AI_RE.search(title + " " + (h.get("story_text") or "")[:400]):
+            continue
+        hn = f"https://news.ycombinator.com/item?id={h['objectID']}"
+        text = (f"{h.get('points', 0)} points, {h.get('num_comments', 0)} comments on Hacker News (Show HN). "
+                + text_of(h.get("story_text"), 600))
+        out.append(cand(h.get("url") or hn, title, text, "Show HN", "uses",
+                        parse_time(h.get("created_at")) or NOW, hn=hn))
+    ok(name, len(out))
+    return out
+
+
+def github_new_repos(cfg, since):
+    """New GitHub projects about AI that quickly gathered stars."""
+    name = "GitHub · new AI projects"
+    created = (NOW - timedelta(days=cfg.get("days", 10))).strftime("%Y-%m-%d")
+    headers = {"Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    repos = {}
+    for topic in cfg.get("topics", ["llm"]):
+        r = get("https://api.github.com/search/repositories", name, headers=headers, params={
+            "q": f"topic:{topic} created:>{created} stars:>{cfg.get('min_stars', 150)}",
+            "sort": "stars", "order": "desc", "per_page": 15})
+        if r is None:
+            return []
+        for repo in r.json().get("items", []):
+            repos[repo["full_name"]] = repo
+    out = []
+    for repo in sorted(repos.values(), key=lambda x: -x.get("stargazers_count", 0))[: cfg.get("max", 15)]:
+        d = parse_time(repo.get("created_at")) or NOW
+        text = (f"New GitHub project with {repo.get('stargazers_count', 0)} stars since {d:%b %d}. "
+                f"{repo.get('description') or ''} Topics: {', '.join(repo.get('topics', [])[:8])}.")
+        out.append(cand(repo["html_url"], f"{repo['full_name']}: {repo.get('description') or ''}"[:200], text,
+                        "GitHub", "uses", max(d, since)))
+    ok(name, len(out))
+    return out
+
+
 def hf_papers(cfg, since):
     name = "Hugging Face papers"
     r = get("https://huggingface.co/api/daily_papers", name, params={"limit": 100})
@@ -324,6 +379,97 @@ def hf_trending(cfg):
     return out
 
 
+def google_news(cfg, since):
+    out, failed = [], 0
+    for q in cfg.get("queries", []):
+        name = f"Google News · {q[:40]}"
+        r = get("https://news.google.com/rss/search", name,
+                params={"q": f"{q} when:{WINDOW_DAYS}d", "hl": "en-US", "gl": "US", "ceid": "US:en"})
+        if r is None:
+            failed += 1
+            continue
+        status.pop(name, None)
+        for e in feedparser.parse(r.content).entries[: cfg.get("per_query", 8)]:
+            t = e.get("published_parsed")
+            d = datetime(*t[:6], tzinfo=UTC) if t else NOW
+            publisher = (e.get("source") or {}).get("title") or "Google News"
+            title = re.sub(r"\s+-\s+[^-]+$", "", e.get("title", ""))
+            if d < since or not title or not AI_RE.search(title):
+                continue
+            out.append(cand(e.link, title, f"Reported by {publisher}. " + text_of(e.get("summary"), 300),
+                            f"{publisher} (via Google News)", cfg.get("hint", "models"), d))
+    status["Google News search"] = f"ok: {len(out)} new" + (f", {failed} searches failed" if failed else "") \
+        if failed < len(cfg.get("queries", [])) else "failed: every search failed"
+    return out
+
+
+YT_DATA_RE = re.compile(r"(?:var ytInitialData|window\[\"ytInitialData\"\])\s*=\s*(\{.+?\});\s*</script>", re.S)
+
+
+def youtube_search(query, words, limit=4):
+    """Recent YouTube videos about a release: launch clips, tests and reviews by other people."""
+    try:
+        r = HTTP.get("https://www.youtube.com/results", timeout=20, cookies={"CONSENT": "YES+1"},
+                     params={"search_query": query, "sp": "EgIIBA=="})  # uploaded this month
+        m = YT_DATA_RE.search(r.text) if r.ok else None
+        data = json.loads(m.group(1)) if m else {}
+    except (requests.RequestException, ValueError):
+        return None
+    if not data:
+        return None  # blocked or page changed: try again next run
+    found = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            v = o.get("videoRenderer")
+            if isinstance(v, dict) and v.get("videoId"):
+                found.append(v)
+            for x in o.values():
+                walk(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    walk(data)
+    txt = lambda x: (x or {}).get("simpleText") or "".join(run.get("text", "") for run in (x or {}).get("runs", []))
+    out = []
+    for v in found:
+        title = txt(v.get("title"))
+        low = re.sub(r"[^a-z0-9.]+", " ", title.lower())
+        if not re.fullmatch(r"[\w-]{11}", v["videoId"]) or not all(w in low for w in words):
+            continue
+        out.append({"id": v["videoId"], "t": title[:120], "ch": txt(v.get("ownerText"))[:60],
+                    "ago": txt(v.get("publishedTimeText"))[:30], "views": txt(v.get("shortViewCountText"))[:20]})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def search_words(name):
+    """'Kling 4.5' -> ['kling', '4.5']: words a video title must contain to count as about this model."""
+    return [w for w in re.sub(r"[^a-z0-9.]+", " ", name.lower()).split() if w not in ("ai", "the", "model")][:3]
+
+
+def hf_spaces(cfg, since):
+    name = "Hugging Face trending Spaces"
+    r = get("https://huggingface.co/api/spaces", name,
+            params={"sort": "trendingScore", "direction": -1, "limit": 50})
+    if r is None:
+        return []
+    out = []
+    for sp in r.json():
+        sid = sp.get("id")
+        d = parse_time(sp.get("createdAt"))
+        if not sid or not d or d < NOW - timedelta(days=cfg.get("spaces_days", 14)):
+            continue
+        out.append(cand(f"https://huggingface.co/spaces/{sid}", f"{sid} is a trending Hugging Face Space",
+                        f"Trending app on Hugging Face Spaces. Likes: {sp.get('likes', 0)}. "
+                        f"Tags: {', '.join((sp.get('tags') or [])[:8])}.", "Hugging Face Spaces", "uses", max(d, since)))
+        if len(out) >= cfg.get("trending_spaces", 8):
+            break
+    ok(name, len(out))
+    return out
+
+
 def collect(cfg, state, since):
     """Read every source, several at a time."""
     yt_cache = state.setdefault("yt", {})
@@ -333,9 +479,15 @@ def collect(cfg, state, since):
     jobs += [lambda h=h: bluesky(h, since) for h in cfg.get("bluesky", [])]
     if "hacker_news" in cfg:
         jobs.append(lambda: hacker_news(cfg["hacker_news"], since))
+        jobs.append(lambda: show_hn(cfg["hacker_news"], since))
+    if "google_news" in cfg:
+        jobs.append(lambda: google_news(cfg["google_news"], since))
+    if "github_new_repos" in cfg:
+        jobs.append(lambda: github_new_repos(cfg["github_new_repos"], since))
     if "hugging_face" in cfg:
         jobs.append(lambda: hf_papers(cfg["hugging_face"], since))
         jobs.append(lambda: hf_trending(cfg["hugging_face"]))
+        jobs.append(lambda: hf_spaces(cfg["hugging_face"], since))
     found = []
     with ThreadPoolExecutor(max_workers=12) as pool:
         for result in pool.map(safely, jobs):
@@ -413,7 +565,12 @@ Sections:
 - robotics: robots, humanoids, self-driving, embodied AI.
 - people: commentary, opinions or announcements by a known AI figure themselves, and interviews, podcasts and talks
   with AI leaders (for example Demis Hassabis, Dario Amodei, Sam Altman). Keep interviews with major AI leaders.
-- uses: how people actually use AI: things people built, workflows, case studies, usage surveys, viral uses.
+- uses: "Built with AI": creative and surprising things people built or did with AI. Four kinds: personal builds
+  (one person or a small team making a surprising app, tool, game or agent), real-world impact (AI used seriously in
+  science, medicine, law, engineering or a business, with results), weird and fun (strange experiments, art, agents left
+  to run on their own), and robots and hardware (people wiring AI into robots, drones, cameras or devices).
+  Favor finds that widen what a reader thinks AI can do. Keep=false for generic "AI wrapper" product launches,
+  tutorials, prompt tips, listicles and plain developer libraries (those go to opensource if notable).
 
 Rules:
 - keep=false for anything not about AI or robotics, minor items (bug-fix-only releases, listicles, ads, deals, job posts), and low-substance social posts.
@@ -424,15 +581,34 @@ Rules:
 - The "hint" is the section the source usually belongs to; override it when the story fits another section better.
 - importance: 1 to 5. Use the whole scale.
   5 = major news anyone following AI should know: a flagship model or product launch from a leading lab (OpenAI, Google,
-      Anthropic, Meta, xAI, DeepSeek, Qwen, Mistral), a record-breaking result, a huge deal or a landmark ruling.
+      Anthropic, Meta, xAI, DeepSeek, Qwen, Mistral), a new version of a leading image, video, voice or music model
+      (for example Kling, Veo, Sora, Runway, Midjourney, Seedance, Flux, ElevenLabs, Suno), a record-breaking result,
+      a huge deal or a landmark ruling.
   4 = important news in its area. 3 = worth reading. 2 = niche. 1 = barely notable.
 - title: a clear factual headline of at most 90 characters. For people posts, say who and the topic, like "Ethan Mollick on AI tutors".
 - summary: 1 or 2 plain sentences: what happened and why it matters. Use only the given text; never invent details or numbers. No hype words.
 - Write titles and summaries in English, even when the source is in another language.
 - is_release: true only if the story announces a specific new model whose page probably lists benchmark results.
+- model_name: for stories about a specific new model (section models), its short searchable name with version,
+  like "Kling 4.5" or "Gemini 3 Pro"; otherwise "".
+- For section uses, importance means how surprising and mind-expanding the find is, not how big the company is.
 
 Reply with only JSON:
-{"items": [{"id": "...", "keep": true, "section": "models", "importance": 3, "title": "...", "summary": "...", "is_release": false}]}"""
+{"items": [{"id": "...", "keep": true, "section": "models", "importance": 3, "title": "...", "summary": "...", "is_release": false, "model_name": ""}]}"""
+
+NAMES_PROMPT = """You receive AI news headlines as JSON. For each one that is about a specific new AI model, give the
+model's short searchable name with its version, like "Kling 4.5" or "Gemini 3 Pro". Use "" when there is no specific model.
+Reply with only JSON: {"names": {"id1": "Kling 4.5", "id2": ""}}"""
+
+BUILD_PROMPT = """You receive a story about something a person or team built or did with AI: its title, short summary,
+and the text of its page. Describe it for a reader who wants to understand what AI makes possible.
+- kind: one of "build" (personal or small-team project), "impact" (serious real-world use with results),
+  "weird" (strange, artistic or fun experiment), "hardware" (AI in robots, drones, cameras or devices).
+- how: how it was made, at most 150 characters: which models, tools or hardware, team size, time taken, cost.
+  Only facts stated in the text. "" if the text does not say.
+- shows: one plain sentence of at most 150 characters on what this shows AI can now do (or where it still falls short).
+  Base it on the text; no hype words.
+Write in English. Reply with only JSON: {"kind": "build", "how": "", "shows": ""}"""
 
 BENCH_PROMPT = """From the announcement text below, extract the benchmark results reported for the new model, and a few key facts.
 Only use numbers and facts that appear in the text. Do not guess.
@@ -502,9 +678,33 @@ def page_info(url):
         tag.decompose()
     main = soup.find("article") or soup.find("main") or soup.body or soup
     text = re.sub(r"\s+", " ", main.get_text(" ", strip=True))
+    base = getattr(r, "url", url)
+    media, seen_m = [], set()
+
+    def add(kind, u):
+        if u and u not in seen_m and sum(1 for m in media if m["t"] == kind) < {"yt": 4, "video": 4, "img": 8}[kind]:
+            seen_m.add(u)
+            media.append({"t": kind, "u": u})
+    for vid in YT_RE.findall(str(main)):
+        add("yt", vid)
+    for v in main.find_all("video"):
+        for src in [v.get("src")] + [s_.get("src") for s_ in v.find_all("source")]:
+            if src:
+                u = urljoin(base, src)
+                if u.startswith("https://") and re.search(r"\.(mp4|webm|mov)(\?|$)", u, re.I):
+                    add("video", u)
+                    break
+    for im in main.find_all("img"):
+        src = im.get("src") or im.get("data-src") or ""
+        if src.startswith("data:"):
+            src = im.get("data-src") or ""
+        w = re.sub(r"\D", "", str(im.get("width") or "")) or "999"
+        if int(w) < 300:
+            continue
+        add("img", clean_img(src, base))
     yt = YT_RE.search(html_str)
     tw = TWEET_RE.search(html_str)
-    return {"text": text[:20000], "yt": yt.group(1) if yt else None, "img": img,
+    return {"text": text[:20000], "yt": yt.group(1) if yt else None, "img": img, "media": media,
             "tweet": f"https://x.com/{tw.group(1)}/status/{tw.group(2)}" if tw else None}
 
 
@@ -523,6 +723,22 @@ def benchmarks(text):
     return bench, facts
 
 
+def build_notes(title, summary, text):
+    data = parse_json(chat(BUILD_PROMPT, json.dumps(
+        {"title": title, "summary": summary, "page": text[:8000]}, ensure_ascii=False), max_tokens=4000))
+    kind = data.get("kind") if data.get("kind") in ("build", "impact", "weird", "hardware") else "build"
+    return {"k": kind, "how": str(data.get("how") or "").strip()[:160], "sh": str(data.get("shows") or "").strip()[:160]}
+
+
+def add_notes(item, text):
+    """Fill kind / how / shows on a 'Built with AI' story; never fails the run."""
+    try:
+        item.update({k: v for k, v in build_notes(item["t"], item.get("s", ""), text).items() if v})
+    except (RuntimeError, ValueError) as e:
+        log(f"  build notes failed for {item['u']}: {e}")
+    item.setdefault("k", "build")
+
+
 # ---------------------------------------------------------------- main
 
 def load(path, default):
@@ -533,7 +749,7 @@ def load(path, default):
 
 
 def main():
-    if MODE == "normal":
+    if MODE in ("normal", "notes"):
         check_model()
     log(f"Mode: {MODE}")
     cfg = load(CONFIG, {})
@@ -543,7 +759,7 @@ def main():
 
     if MODE == "images":
         need = [i for i in feed["items"] if not i.get("img") and not i.get("yt")
-                and not any(h in i["u"] for h in ("news.ycombinator.com", "bsky.app", "youtube.com"))]
+                and not any(h in i["u"] for h in NO_PAGE)]
 
         def add_img(i):
             info = page_info(i["u"])
@@ -557,7 +773,10 @@ def main():
         log(f"Added preview images to {sum(1 for i in need if i.get('img'))} of {len(need)} stories ({elapsed()})")
         return
 
-    if MODE == "apply":
+    if MODE == "notes":
+        found = []
+        status.update(feed.get("sources") or {})
+    elif MODE == "apply":
         found = load(PENDING, [])
         for c in found:
             c["date"] = parse_time(c["date"]) or NOW
@@ -629,6 +848,7 @@ def main():
     def build(cv):
         c, v = cv
         sec = v["section"]
+        name = str(v.get("model_name") or "").strip()[:60]
         item = {
             "id": c["id"], "t": str(v.get("title") or c["title"])[:140], "s": str(v.get("summary") or "")[:500],
             "src": c["source"], "u": c["url"], "d": c["date"].isoformat(timespec="minutes"),
@@ -637,13 +857,26 @@ def main():
         for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
+        if sec == "models" and name:
+            item["mn"] = name
         return item
+
+    def showcase(item, info):
+        gal = [m for m in (info or {}).get("media", []) if m["u"] not in (item.get("yt"), item.get("img"))]
+        if gal:
+            item["gal"] = gal[:10]
 
     def wants_page(cv):
         c, v = cv
-        if any(h in c["url"] for h in ("news.ycombinator.com", "bsky.app", "youtube.com")):
+        if any(h in c["url"] for h in NO_PAGE):
             return False
         return v["section"] in ("models", "robotics", "uses") or v.get("is_release") or not (c.get("img") or c.get("yt"))
+
+    # "Built with AI" stories whose page isn't opened (Hacker News, Bluesky, YouTube) still get a write-up
+    def notes_only(item):
+        if item["c"] == "uses" and MODE == "normal" and "k" not in item:
+            add_notes(item, next((c["text"] for c, _ in kept if c["id"] == item["id"]), ""))
+        return item
 
     def enrich(cv):
         c, v = cv
@@ -658,6 +891,10 @@ def main():
                 item["tw"] = info["tweet"]
             if info["img"] and not item.get("img") and not item.get("yt"):
                 item["img"] = info["img"]
+            if v["section"] == "models":
+                showcase(item, info)
+            if v["section"] == "uses" and MODE == "normal":
+                add_notes(item, info["text"] if len(info["text"]) > 200 else c["text"])
             if v.get("is_release") and MODE == "normal" and len(info["text"]) > 500:
                 try:
                     bench, facts = benchmarks(info["text"])
@@ -673,14 +910,58 @@ def main():
     opened = {cv[0]["id"] for cv in to_open}
     with ThreadPoolExecutor(max_workers=max(PARALLEL, 8)) as pool:
         new_items = list(pool.map(enrich, to_open))
-    new_items += [build(cv) for cv in kept if cv[0]["id"] not in opened]
+    rest = [build(cv) for cv in kept if cv[0]["id"] not in opened]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+        new_items += list(pool.map(notes_only, rest))
     log(f"Opened {len(to_open)} article pages ({elapsed()})")
+
+    if MODE in ("normal", "notes"):
+        recent_models = [i for i in feed["items"] if i["c"] == "models" and "tests" not in i
+                         and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
+        unnamed = [i for i in recent_models if not i.get("mn")]
+        if unnamed:
+            try:
+                names = parse_json(chat(NAMES_PROMPT, json.dumps([{"id": i["id"], "title": i["t"]} for i in unnamed],
+                                                                  ensure_ascii=False), max_tokens=6000)).get("names", {})
+            except (RuntimeError, ValueError) as e:
+                log(f"  model names failed: {e}")
+                names = {}
+            for i in recent_models:
+                if names.get(i["id"]) and not i.get("mn"):
+                    i["mn"] = str(names[i["id"]])[:60]
+
+        def old_showcase(i):
+            if not any(h in i["u"] for h in NO_PAGE):
+                showcase(i, page_info(i["u"]))
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(old_showcase, [i for i in recent_models if "gal" not in i]))
+
+        def tests(i):
+            if i.get("mn") and "tests" not in i:
+                words = search_words(i["mn"])
+                vids = youtube_search(i["mn"], words) if words else []
+                if vids is not None:
+                    i["tests"] = [v for v in vids if v["id"] != i.get("yt")]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            list(pool.map(tests, [i for i in new_items + recent_models if i["c"] == "models"]))
+        log(f"Looked for launch media and test videos ({elapsed()})")
+
+        backfill = [i for i in feed["items"] if i["c"] == "uses" and "k" not in i][:40]
+
+        def fill(i):
+            skip = any(h in i["u"] for h in NO_PAGE)
+            info = None if skip else page_info(i["u"])
+            add_notes(i, info["text"] if info and len(info["text"]) > 200 else i.get("q") or i.get("s", ""))
+        with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+            list(pool.map(fill, backfill))
+        if backfill:
+            log(f"Wrote 'how / what it shows' notes for {len(backfill)} older Built with AI stories ({elapsed()})")
 
     cut = (NOW - timedelta(days=KEEP_DAYS)).isoformat()
     items = [i for i in new_items + feed["items"] if i["d"] >= cut]
     items.sort(key=lambda i: i["d"], reverse=True)
     feed = {
-        "generated": NOW.isoformat(timespec="minutes"),
+        "generated": feed.get("generated") if MODE == "notes" else NOW.isoformat(timespec="minutes"),
         "model": MODEL,
         "items": items[:MAX_ITEMS],
         "sources": dict(sorted(status.items())),
@@ -706,11 +987,16 @@ def main():
 def fake_chat(user):
     if user.lstrip().startswith("["):
         rows = json.loads(user)
+        if rows and "hint" not in rows[0] and "source" not in rows[0]:
+            return json.dumps({"names": {r["id"]: "Test Model 2" for r in rows}})
         if rows and "hint" not in rows[0]:
             return json.dumps({"groups": []})
         return json.dumps({"items": [{"id": r["id"], "keep": True, "section": r["hint"] or "industry",
                                       "importance": 3, "title": r["title"][:90],
-                                      "summary": "Test summary.", "is_release": r["hint"] == "models"} for r in rows]})
+                                      "summary": "Test summary.", "is_release": r["hint"] == "models",
+                                      "model_name": "Model X" if r["hint"] == "models" else ""} for r in rows]})
+    if '"page"' in user:
+        return json.dumps({"kind": "weird", "how": "Built in a weekend with a small model.", "shows": "Test shows."})
     return json.dumps({"benchmarks": [], "facts": []})
 
 

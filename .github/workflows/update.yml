@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
-        description: "normal, images (add pictures to existing stories), collect or apply"
+        description: "normal, notes (fill in Built with AI notes and release showcases for stories already on the site), images, collect or apply"
         default: normal
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_API_BASE: ${{ vars.AI_API_BASE }}
           RUN_MODE: ${{ inputs.mode || 'normal' }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/update_feed.py
       - name: Publish the new stories
         run: |

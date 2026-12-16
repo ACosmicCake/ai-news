@@ -1,298 +1,396 @@
 {
-  "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers.",
-  "feeds": [
-    {
-      "name": "OpenAI",
-      "url": "https://openai.com/news/rss.xml",
-      "hint": "models"
-    },
-    {
-      "name": "Google DeepMind",
-      "url": "https://deepmind.google/blog/rss.xml",
-      "hint": "models"
-    },
-    {
-      "name": "Google AI blog",
-      "url": "https://blog.google/technology/ai/rss/",
-      "hint": "industry"
-    },
-    {
-      "name": "Google Research",
-      "url": "https://research.google/blog/rss/",
-      "hint": "research"
-    },
-    {
-      "name": "Hugging Face blog",
-      "url": "https://huggingface.co/blog/feed.xml",
-      "hint": "opensource"
-    },
-    {
-      "name": "NVIDIA blog",
-      "url": "https://blogs.nvidia.com/feed/",
-      "hint": "industry"
-    },
-    {
-      "name": "Microsoft AI blog",
-      "url": "https://blogs.microsoft.com/ai/feed/",
-      "hint": "industry"
-    },
-    {
-      "name": "Berkeley AI Research",
-      "url": "https://bair.berkeley.edu/blog/feed.xml",
-      "hint": "research"
-    },
-    {
-      "name": "TechCrunch",
-      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
-      "hint": "industry"
-    },
-    {
-      "name": "The Verge",
-      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-      "hint": "industry"
-    },
-    {
-      "name": "VentureBeat",
-      "url": "https://venturebeat.com/category/ai/feed/",
-      "hint": "industry"
-    },
-    {
-      "name": "MIT Technology Review",
-      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
-      "hint": "industry"
-    },
-    {
-      "name": "Ars Technica",
-      "url": "https://arstechnica.com/ai/feed/",
-      "hint": "industry"
-    },
-    {
-      "name": "Wired",
-      "url": "https://www.wired.com/feed/tag/ai/latest/rss",
-      "hint": "industry"
-    },
-    {
-      "name": "The Robot Report",
-      "url": "https://www.therobotreport.com/feed/",
-      "hint": "robotics"
-    },
-    {
-      "name": "IEEE Spectrum Robotics",
-      "url": "https://spectrum.ieee.org/feeds/topic/robotics.rss",
-      "hint": "robotics"
-    },
-    {
-      "name": "Simon Willison",
-      "url": "https://simonwillison.net/atom/everything/",
-      "hint": "people",
-      "author": "Simon Willison"
-    },
-    {
-      "name": "One Useful Thing",
-      "url": "https://www.oneusefulthing.org/feed",
-      "hint": "people",
-      "author": "Ethan Mollick"
-    },
-    {
-      "name": "Sam Altman's blog",
-      "url": "https://blog.samaltman.com/posts.atom",
-      "hint": "people",
-      "author": "Sam Altman"
-    },
-    {
-      "name": "Import AI",
-      "url": "https://jack-clark.net/feed/",
-      "hint": "people",
-      "author": "Jack Clark"
-    },
-    {
-      "name": "Interconnects",
-      "url": "https://www.interconnects.ai/feed",
-      "hint": "people",
-      "author": "Nathan Lambert"
-    },
-    {
-      "name": "Andrej Karpathy's blog",
-      "url": "https://karpathy.bearblog.dev/feed/",
-      "hint": "people",
-      "author": "Andrej Karpathy"
-    },
-    {
-      "name": "Gary Marcus",
-      "url": "https://garymarcus.substack.com/feed",
-      "hint": "people",
-      "author": "Gary Marcus"
-    },
-    {
-      "name": "Latent Space",
-      "url": "https://www.latent.space/feed",
-      "hint": "people"
-    },
-    {
-      "name": "AI News (smol.ai)",
-      "url": "https://news.smol.ai/rss.xml",
-      "hint": ""
-    },
-    {
-      "name": "Don't Worry About the Vase",
-      "url": "https://thezvi.wordpress.com/feed/",
-      "hint": "people",
-      "author": "Zvi Mowshowitz"
-    },
-    {
-      "name": "Exponential View",
-      "url": "https://www.exponentialview.co/feed",
-      "hint": "people",
-      "author": "Azeem Azhar"
-    },
-    {
-      "name": "Understanding AI",
-      "url": "https://www.understandingai.org/feed",
-      "hint": "people",
-      "author": "Timothy B. Lee"
-    },
-    {
-      "name": "Dwarkesh Podcast",
-      "url": "https://www.dwarkesh.com/feed",
-      "hint": "people",
-      "author": "Dwarkesh Patel"
-    },
-    {
-      "name": "METR",
-      "url": "https://metr.org/feed.xml",
-      "hint": "research"
-    },
-    {
-      "name": "r/LocalLLaMA",
-      "url": "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day",
-      "hint": "uses"
-    },
-    {
-      "name": "r/ChatGPT",
-      "url": "https://www.reddit.com/r/ChatGPT/top/.rss?t=day",
-      "hint": "uses"
-    },
-    {
-      "name": "r/singularity",
-      "url": "https://www.reddit.com/r/singularity/top/.rss?t=day",
-      "hint": "industry"
-    },
-    {
-      "name": "r/robotics",
-      "url": "https://www.reddit.com/r/robotics/top/.rss?t=day",
-      "hint": "robotics"
-    }
-  ],
-  "github_releases": [
-    "ollama/ollama",
-    "vllm-project/vllm",
-    "huggingface/transformers",
-    "ggml-org/llama.cpp",
-    "openai/codex",
-    "anthropics/claude-code",
-    "sst/opencode",
-    "google-gemini/gemini-cli",
-    "langchain-ai/langgraph",
-    "comfyanonymous/ComfyUI"
-  ],
-  "youtube": [
-    {
-      "handle": "BostonDynamics",
-      "hint": "robotics"
-    },
-    {
-      "handle": "unitreerobotics",
-      "hint": "robotics"
-    },
-    {
-      "handle": "figureai",
-      "hint": "robotics"
-    },
-    {
-      "handle": "agilityrobotics",
-      "hint": "robotics"
-    },
-    {
-      "handle": "1XTechnologies",
-      "hint": "robotics"
-    },
-    {
-      "handle": "OpenAI",
-      "hint": "models"
-    },
-    {
-      "handle": "googledeepmind",
-      "hint": "models"
-    },
-    {
-      "handle": "anthropic-ai",
-      "hint": "models"
-    },
-    {
-      "handle": "NVIDIA",
-      "hint": "industry"
-    },
-    {
-      "handle": "TwoMinutePapers",
-      "hint": "research"
-    },
-    {
-      "handle": "aiexplained-official",
-      "hint": "models"
-    },
-    {
-      "handle": "DwarkeshPatel",
-      "hint": "people"
-    },
-    {
-      "handle": "lexfridman",
-      "hint": "people"
-    },
-    {
-      "handle": "NoPriorsPodcast",
-      "hint": "people"
-    },
-    {
-      "handle": "BigTechnologyPodcast",
-      "hint": "people"
-    },
-    {
-      "handle": "ycombinator",
-      "hint": "people"
-    },
-    {
-      "handle": "a16z",
-      "hint": "people"
-    },
-    {
-      "handle": "sequoiacapital",
-      "hint": "people"
-    },
-    {
-      "handle": "LatentSpacePod",
-      "hint": "people"
-    },
-    {
-      "handle": "CognitiveRevolutionPodcast",
-      "hint": "people"
-    }
-  ],
-  "bluesky": [
-    "simonwillison.net",
-    "emollick.bsky.social",
-    "yann-lecun.bsky.social",
-    "garymarcus.bsky.social",
-    "fchollet.bsky.social",
-    "jeremyphoward.bsky.social",
-    "karpathy.bsky.social",
-    "hardmaru.bsky.social"
-  ],
-  "hacker_news": {
-    "min_points": 100
+ "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers. 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models.",
+ "feeds": [
+  {
+   "name": "OpenAI",
+   "url": "https://openai.com/news/rss.xml",
+   "hint": "models"
   },
-  "hugging_face": {
-    "paper_min_upvotes": 15,
-    "papers": 12,
-    "trending_models": 12
+  {
+   "name": "Google DeepMind",
+   "url": "https://deepmind.google/blog/rss.xml",
+   "hint": "models"
+  },
+  {
+   "name": "Google AI blog",
+   "url": "https://blog.google/technology/ai/rss/",
+   "hint": "industry"
+  },
+  {
+   "name": "Google Research",
+   "url": "https://research.google/blog/rss/",
+   "hint": "research"
+  },
+  {
+   "name": "Hugging Face blog",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "hint": "opensource"
+  },
+  {
+   "name": "NVIDIA blog",
+   "url": "https://blogs.nvidia.com/feed/",
+   "hint": "industry"
+  },
+  {
+   "name": "Microsoft AI blog",
+   "url": "https://blogs.microsoft.com/ai/feed/",
+   "hint": "industry"
+  },
+  {
+   "name": "Berkeley AI Research",
+   "url": "https://bair.berkeley.edu/blog/feed.xml",
+   "hint": "research"
+  },
+  {
+   "name": "TechCrunch",
+   "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+   "hint": "industry"
+  },
+  {
+   "name": "The Verge",
+   "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+   "hint": "industry"
+  },
+  {
+   "name": "VentureBeat",
+   "url": "https://venturebeat.com/category/ai/feed/",
+   "hint": "industry"
+  },
+  {
+   "name": "MIT Technology Review",
+   "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+   "hint": "industry"
+  },
+  {
+   "name": "Ars Technica",
+   "url": "https://arstechnica.com/ai/feed/",
+   "hint": "industry"
+  },
+  {
+   "name": "Wired",
+   "url": "https://www.wired.com/feed/tag/ai/latest/rss",
+   "hint": "industry"
+  },
+  {
+   "name": "The Robot Report",
+   "url": "https://www.therobotreport.com/feed/",
+   "hint": "robotics"
+  },
+  {
+   "name": "IEEE Spectrum Robotics",
+   "url": "https://spectrum.ieee.org/feeds/topic/robotics.rss",
+   "hint": "robotics"
+  },
+  {
+   "name": "Simon Willison",
+   "url": "https://simonwillison.net/atom/everything/",
+   "hint": "people",
+   "author": "Simon Willison"
+  },
+  {
+   "name": "One Useful Thing",
+   "url": "https://www.oneusefulthing.org/feed",
+   "hint": "people",
+   "author": "Ethan Mollick"
+  },
+  {
+   "name": "Sam Altman's blog",
+   "url": "https://blog.samaltman.com/posts.atom",
+   "hint": "people",
+   "author": "Sam Altman"
+  },
+  {
+   "name": "Import AI",
+   "url": "https://jack-clark.net/feed/",
+   "hint": "people",
+   "author": "Jack Clark"
+  },
+  {
+   "name": "Interconnects",
+   "url": "https://www.interconnects.ai/feed",
+   "hint": "people",
+   "author": "Nathan Lambert"
+  },
+  {
+   "name": "Andrej Karpathy's blog",
+   "url": "https://karpathy.bearblog.dev/feed/",
+   "hint": "people",
+   "author": "Andrej Karpathy"
+  },
+  {
+   "name": "Gary Marcus",
+   "url": "https://garymarcus.substack.com/feed",
+   "hint": "people",
+   "author": "Gary Marcus"
+  },
+  {
+   "name": "Latent Space",
+   "url": "https://www.latent.space/feed",
+   "hint": "people"
+  },
+  {
+   "name": "AI News (smol.ai)",
+   "url": "https://news.smol.ai/rss.xml",
+   "hint": ""
+  },
+  {
+   "name": "Don't Worry About the Vase",
+   "url": "https://thezvi.wordpress.com/feed/",
+   "hint": "people",
+   "author": "Zvi Mowshowitz"
+  },
+  {
+   "name": "Exponential View",
+   "url": "https://www.exponentialview.co/feed",
+   "hint": "people",
+   "author": "Azeem Azhar"
+  },
+  {
+   "name": "Understanding AI",
+   "url": "https://www.understandingai.org/feed",
+   "hint": "people",
+   "author": "Timothy B. Lee"
+  },
+  {
+   "name": "Dwarkesh Podcast",
+   "url": "https://www.dwarkesh.com/feed",
+   "hint": "people",
+   "author": "Dwarkesh Patel"
+  },
+  {
+   "name": "METR",
+   "url": "https://metr.org/feed.xml",
+   "hint": "research"
+  },
+  {
+   "name": "r/LocalLLaMA",
+   "url": "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day",
+   "hint": "uses"
+  },
+  {
+   "name": "r/ChatGPT",
+   "url": "https://www.reddit.com/r/ChatGPT/top/.rss?t=day",
+   "hint": "uses"
+  },
+  {
+   "name": "r/singularity",
+   "url": "https://www.reddit.com/r/singularity/top/.rss?t=day",
+   "hint": "industry"
+  },
+  {
+   "name": "r/robotics",
+   "url": "https://www.reddit.com/r/robotics/top/.rss?t=day",
+   "hint": "robotics"
+  },
+  {
+   "name": "Hackaday · AI",
+   "url": "https://hackaday.com/category/artificial-intelligence/feed/",
+   "hint": "uses"
+  },
+  {
+   "name": "Hackaday",
+   "url": "https://hackaday.com/blog/feed/",
+   "hint": "uses",
+   "ai_only": true
+  },
+  {
+   "name": "Lobsters · AI",
+   "url": "https://lobste.rs/t/ai.rss",
+   "hint": "uses"
+  },
+  {
+   "name": "Product Hunt",
+   "url": "https://www.producthunt.com/feed",
+   "hint": "uses",
+   "ai_only": true,
+   "max": 40
   }
+ ],
+ "github_releases": [
+  "ollama/ollama",
+  "vllm-project/vllm",
+  "huggingface/transformers",
+  "ggml-org/llama.cpp",
+  "openai/codex",
+  "anthropics/claude-code",
+  "sst/opencode",
+  "google-gemini/gemini-cli",
+  "langchain-ai/langgraph",
+  "comfyanonymous/ComfyUI"
+ ],
+ "youtube": [
+  {
+   "handle": "BostonDynamics",
+   "hint": "robotics"
+  },
+  {
+   "handle": "unitreerobotics",
+   "hint": "robotics"
+  },
+  {
+   "handle": "figureai",
+   "hint": "robotics"
+  },
+  {
+   "handle": "agilityrobotics",
+   "hint": "robotics"
+  },
+  {
+   "handle": "1XTechnologies",
+   "hint": "robotics"
+  },
+  {
+   "handle": "OpenAI",
+   "hint": "models"
+  },
+  {
+   "handle": "googledeepmind",
+   "hint": "models"
+  },
+  {
+   "handle": "anthropic-ai",
+   "hint": "models"
+  },
+  {
+   "handle": "NVIDIA",
+   "hint": "industry"
+  },
+  {
+   "handle": "TwoMinutePapers",
+   "hint": "research"
+  },
+  {
+   "handle": "aiexplained-official",
+   "hint": "models"
+  },
+  {
+   "handle": "DwarkeshPatel",
+   "hint": "people"
+  },
+  {
+   "handle": "lexfridman",
+   "hint": "people"
+  },
+  {
+   "handle": "NoPriorsPodcast",
+   "hint": "people"
+  },
+  {
+   "handle": "BigTechnologyPodcast",
+   "hint": "people"
+  },
+  {
+   "handle": "ycombinator",
+   "hint": "people"
+  },
+  {
+   "handle": "a16z",
+   "hint": "people"
+  },
+  {
+   "handle": "sequoiacapital",
+   "hint": "people"
+  },
+  {
+   "handle": "LatentSpacePod",
+   "hint": "people"
+  },
+  {
+   "handle": "CognitiveRevolutionPodcast",
+   "hint": "people"
+  },
+  {
+   "handle": "TheoreticallyMedia",
+   "hint": "models"
+  },
+  {
+   "handle": "CuriousRefuge",
+   "hint": "models"
+  },
+  {
+   "handle": "MattVidProAI",
+   "hint": "models"
+  },
+  {
+   "handle": "theAIsearch",
+   "hint": "models"
+  },
+  {
+   "handle": "Kling_AI",
+   "hint": "models"
+  },
+  {
+   "handle": "RunwayML",
+   "hint": "models"
+  },
+  {
+   "handle": "LumaLabsAI",
+   "hint": "models"
+  },
+  {
+   "handle": "elevenlabsio",
+   "hint": "models"
+  },
+  {
+   "handle": "sentdex",
+   "hint": "uses"
+  },
+  {
+   "handle": "AIJasonZ",
+   "hint": "uses"
+  },
+  {
+   "handle": "rileybrownai",
+   "hint": "uses"
+  },
+  {
+   "handle": "AllAboutAI",
+   "hint": "uses"
+  }
+ ],
+ "bluesky": [
+  "simonwillison.net",
+  "emollick.bsky.social",
+  "yann-lecun.bsky.social",
+  "garymarcus.bsky.social",
+  "fchollet.bsky.social",
+  "jeremyphoward.bsky.social",
+  "karpathy.bsky.social",
+  "hardmaru.bsky.social"
+ ],
+ "hacker_news": {
+  "min_points": 100
+ },
+ "hugging_face": {
+  "paper_min_upvotes": 15,
+  "papers": 12,
+  "trending_models": 12,
+  "trending_spaces": 8
+ },
+ "github_new_repos": {
+  "topics": [
+   "llm",
+   "ai-agents",
+   "generative-ai",
+   "agents",
+   "robotics"
+  ],
+  "min_stars": 150,
+  "days": 10,
+  "max": 12
+ },
+ "google_news": {
+  "hint": "models",
+  "per_query": 8,
+  "queries": [
+   "new AI model release",
+   "AI video model OR \"video generation model\"",
+   "AI image model OR \"image generator\" new version",
+   "AI voice model OR AI music model launch",
+   "open-source AI model released",
+   "Kling OR Runway OR Veo OR Sora OR Midjourney OR Seedance OR Hailuo",
+   "Flux OR Ideogram OR ElevenLabs OR Suno OR Udio OR \"Nano Banana\"",
+   "Qwen OR Kimi OR GLM OR DeepSeek OR Grok OR Llama new model"
+  ]
+ }
 }
