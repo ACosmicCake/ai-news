@@ -62,9 +62,10 @@ release output and leaderboards for stories already on the site; `images` adds p
 
 ## Limits
 
-- **Posts on X (Twitter)** can't be collected for free: X charges for API access. The site shows
-  AI figures' posts from Bluesky and their blogs instead, and when an article embeds a post from X,
-  the story gets a "Show post from X" button that plays it on the page.
+- **Posts on X (Twitter)** can't be read for free: X charges for API access. The site covers X
+  indirectly: the daily AI News roundup (in the Latent Space feed) links the big X posts, and each
+  becomes a story with the roundup's text and a "Show post from X" button; Bluesky search finds the
+  most-liked AI posts there; and articles that embed an X post get the same button.
 - Free models can be slow, rate-limited or withdrawn. The free tier may use what you send it to
   improve the model; the job only sends public news text.
 - Some sites block automated readers. Those show as failed in "Sources and status".
