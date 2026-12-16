@@ -1756,11 +1756,19 @@ def repair_model(i):
         # the story never links to the maker: search the web for the launch page
         i["wtry"] = i.get("wtry", 0) + 1
         found_ = web_search(f"{i['mn']} {i['t'][:60]}") + web_search(f'"{i["mn"]}" announcement')
-        hits = list(dict.fromkeys(u for u in found_ if official(u, i) and not any(h in u for h in LINK_SKIP)))
-        log(f"  web search for {i['mn']}: {len(found_)} results ({', '.join(sorted({urlsplit(u).netloc for u in found_}))[:200]}); "
-            f"maker pages {hits[:3]}")
-        for u in hits[:2]:
-            add(page_info(u), u)
+        hits = list(dict.fromkeys(u for u in found_ if official(u, i) and not any(h in u for h in LINK_SKIP)
+                                  and "arxiv.org" not in u))
+        used = []
+        for u in hits[:4]:
+            info = page_info(u)
+            if not info:
+                log(f"  could not open {u}")
+            elif has_words(info["text"][:30000], search_words(i["mn"])[:2]):  # the page must name the model
+                add(info, u)
+                used.append(u)
+            if len(used) >= 2:
+                break
+        log(f"  web search for {i['mn']}: {len(found_)} results; maker pages that name it: {used}")
     if not i.get("bench") and i["imp"] >= 3 and not any(has_scores(p_["text"]) for p_ in pages):
         for p_ in news_pages(i["mn"]):
             add(p_, p_["url"], news=True)
@@ -1807,7 +1815,7 @@ def repair_model(i):
         f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
 
 
-REPAIR_VERSION = 6  # raise this after improving the release search, so releases that ran out of tries get new ones
+REPAIR_VERSION = 7  # raise this after improving the release search, so releases that ran out of tries get new ones
 
 
 def repair(items, cfg):
