@@ -224,7 +224,7 @@ const ytTile=(id,label)=>`<div class="tile16" data-yt="${id}"><img alt="" loadin
 function civTile(c){
  const cap=`<div class="vt">${esc(c.t||'No prompt shared')}</div><div class="vc">${esc(c.ch)} · <a href="${esc(c.cv)}" target="_blank" rel="noopener">on Civitai</a></div>`;
  if(c.video)return `<div><div class="tile16"><video src="${esc(c.u)}" controls playsinline muted loop preload="metadata"></video></div>${cap}</div>`;
- return `<div><button type="button" class="tile16 shot1" data-full="${esc(c.u)}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(c.u)}" onerror="this.closest('.strip>div').remove()"></button>${cap}</div>`;
+ return `<div><button type="button" class="tile16 shot1" data-full="${esc(c.u)}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(c.u.replace('/original=true/','/width=450/'))}" onerror="this.closest('.strip>div').remove()"></button>${cap}</div>`;
 }
 function bskyTile(v){
  const pics=(Array.isArray(v.img)?v.img:[]).filter(u=>/^https:\/\//.test(u));
