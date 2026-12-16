@@ -30,8 +30,8 @@ robotics (with videos you can play on the page), posts from AI figures, and how 
 
 ## Changing things
 
-- **Model:** the job uses `deepseek-v4.1-flash-free`. If OpenCode renames or ends that free model,
-  the run fails with a message listing the free models that exist. Set the one you want under
+- **Model:** the job uses `deepseek-v4.1-flash`. This is the paid model (about $0.30 per million words in); add credit on OpenCode Zen. If OpenCode renames it,
+  the run fails with a message listing the models that exist. Set the one you want under
   Settings → Secrets and variables → Actions → Variables → `AI_MODEL`.
   Any OpenAI-compatible service also works: set `AI_API_BASE` to its URL.
 - **Sources:** edit `config/sources.json`. Sources that fail are skipped and listed under
