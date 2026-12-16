@@ -545,7 +545,9 @@ def bsky_output(name, words):
         r = HTTP.get("https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts", timeout=20, params={
             "q": name, "sort": "top", "limit": 50, "since": (NOW - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")})
         if not r.ok:
+            status["Bluesky search (for model output)"] = f"failed: HTTP {r.status_code}"
             return None
+        status["Bluesky search (for model output)"] = "ok"
         posts = r.json().get("posts", [])
     except (requests.RequestException, ValueError, AttributeError, TypeError):
         return None
@@ -1133,6 +1135,15 @@ def main():
     state = load(STATE, {"seen": {}, "yt": {}})
     feed = load(FEED, {"items": []})
     seen = state.setdefault("seen", {})
+
+    if MODE == "probe":  # free check of the output searches for one model name
+        name = os.environ.get("PROBE") or "Seedance 2.6"
+        w = search_words(name)
+        b = bsky_output(name, w)
+        log(f"Bluesky: {status.get('Bluesky search (for model output)')}; {len(b or [])} posts with media")
+        y = youtube_search(name + " showcase", w)
+        log(f"YouTube: {len(y or [])} results; shorts among them: {sum(1 for v in (y or []) if v['len'] == 59)}")
+        return
 
     if MODE == "images":
         need = [i for i in feed["items"] if not i.get("img") and not i.get("yt")
