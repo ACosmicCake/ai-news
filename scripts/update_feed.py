@@ -568,6 +568,8 @@ def bsky_output(name, words):
     """Bluesky posts that name the model and carry images or a video (people posting what they generated)."""
     try:
         tok = bsky_token()
+        if not tok and MODE != "probe":
+            return []  # Bluesky search needs a signed-in account; without one, skip it quietly
         host = "https://bsky.social" if tok else "https://public.api.bsky.app"
         r = HTTP.get(f"{host}/xrpc/app.bsky.feed.searchPosts", timeout=20,
                      headers={"Authorization": f"Bearer {tok}"} if tok else {}, params={
