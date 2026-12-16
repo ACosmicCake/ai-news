@@ -59,9 +59,12 @@ AI_RE = re.compile(
     r"OpenAI|Anthropic|DeepMind|Hugging ?Face|agents?|agentic|robots?|robotics|humanoids?|neural|"
     r"transformers?|diffusion|machine learning|ML|inference|fine-?tun\w*|prompt\w*|embeddings?|"
     r"Copilot|Cursor|vibe.cod\w*|MCP|Ollama|Stable Diffusion|Sora|Veo|Midjourney|chatbots?|"
-    r"Kling|Runway|Luma|Pika|Hailuo|MiniMax|Seedance|Seedream|ByteDance|Higgsfield|Flux|Black Forest Labs|Ideogram|"
-    r"Recraft|Suno|Udio|ElevenLabs|Imagen|Lyria|Nano Banana|Kimi|Moonshot|GLM|Zhipu|Hunyuan|Wan|Kuaishou|Firefly|"
-    r"text-to-(?:video|image|speech|music)|image model|video model|voice model|world model|Genie)\b",
+    r"Kling|Hailuo|MiniMax|Seedance|Seedream|Higgsfield|Black Forest Labs|Ideogram|Recraft|Suno|Udio|ElevenLabs|"
+    r"Imagen|Lyria|Nano Banana|Kimi|Moonshot AI|GLM-?\d[\w.]*|Zhipu|Hunyuan|"
+    # names that are also ordinary words only count in their AI form
+    r"Runway (?:Gen|AI|ML|Aleph|Act)[\w.-]*|Flux[ .-]?(?:\d|Kontext|Pro|Dev|AI)[\w.]*|Luma (?:AI|Labs|Ray)\w*|"
+    r"Pika ?(?:\d|Labs)[\w.]*|Wan ?\d[\w.]*|Genie ?\d|Firefly (?:Image|Video|\d)\w*|"
+    r"text-to-(?:video|image|speech|music)|image model|video model|voice model|music model|world model)\b",
     re.I,
 )
 YT_RE = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/|live/)|youtu\.be/)([\w-]{11})")

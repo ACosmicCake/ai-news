@@ -308,7 +308,7 @@
    "hint": "models"
   },
   {
-   "handle": "MattVidProAI",
+   "handle": "MattVidPro",
    "hint": "models"
   },
   {
@@ -328,7 +328,7 @@
    "hint": "models"
   },
   {
-   "handle": "elevenlabsio",
+   "handle": "ElevenLabs",
    "hint": "models"
   },
   {
@@ -388,8 +388,8 @@
    "AI image model OR \"image generator\" new version",
    "AI voice model OR AI music model launch",
    "open-source AI model released",
-   "Kling OR Runway OR Veo OR Sora OR Midjourney OR Seedance OR Hailuo",
-   "Flux OR Ideogram OR ElevenLabs OR Suno OR Udio OR \"Nano Banana\"",
+   "Kling OR \"Runway AI\" OR \"Runway Gen\" OR Veo OR \"OpenAI Sora\" OR Midjourney OR Seedance OR Hailuo",
+   "\"Black Forest Labs\" OR \"Flux AI\" OR Ideogram OR ElevenLabs OR Suno OR Udio OR \"Nano Banana\"",
    "Qwen OR Kimi OR GLM OR DeepSeek OR Grok OR Llama new model"
   ]
  }
