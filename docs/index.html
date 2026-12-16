@@ -117,6 +117,22 @@ blockquote{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);
 .more button{height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;color:var(--accent)}
 .intro{margin:-6px 0 12px;color:var(--soft);font-size:14px}
 
+/* launch images: uncropped, full width; tap opens the viewer */
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;align-items:flex-start}
+.shot{flex:0 0 100%;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;padding:0;background:#fff;overflow:hidden;cursor:zoom-in}
+.shots.many .shot{flex-basis:88%}
+.shot img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.zoom{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.95);display:flex;flex-direction:column}
+#lb[hidden]{display:none}
+#lbs{flex:1;overflow:auto;display:flex;padding:8px}
+#lbi{flex:none;margin:auto;max-width:100%;max-height:calc(100vh - 80px);background:#fff;border-radius:8px;cursor:zoom-in}
+#lbi.big{max-width:none;max-height:none;width:220%;cursor:zoom-out}
+@media(min-width:900px){#lbi.big{width:160%}}
+.lbbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:12px}
+.lbbar a{color:#cfd6e4;font-size:14px}
+#lbx{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1}
+
 /* release showcase */
 .show>p{margin:4px 0 6px;font-size:13px;font-weight:600;color:var(--soft)}
 .strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:thin}
@@ -152,6 +168,10 @@ footer ul{columns:2 240px;padding-left:18px}
   </div>
 </header>
 <main class="in" id="main" aria-live="polite"></main>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="lbbar"><a id="lbo" href="#" target="_blank" rel="noopener">Open original</a><button type="button" id="lbx" aria-label="Close">&times;</button></div>
+  <div id="lbs"><img id="lbi" alt="" referrerpolicy="no-referrer"></div>
+</div>
 <footer class="in"><details><summary>Sources and status</summary><div id="src"></div></details></footer>
 <script>
 {
@@ -199,10 +219,14 @@ function bench(i){
 const ytTile=(id,label)=>`<div class="tile16" data-yt="${id}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" onerror="this.style.visibility='hidden'"><button type="button" class="play" aria-label="Play ${esc(label)}"><span></span></button></div>`;
 function showcase(i){
  const top=topVideo(i);
- const gal=(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='yt'?/^[\w-]{11}$/.test(m.u)&&m.u!==top:/^https:\/\//.test(m.u)).slice(0,10);
+ const all=(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='yt'?/^[\w-]{11}$/.test(m.u)&&m.u!==top:/^https:\/\//.test(m.u));
+ const shots=all.filter(m=>m.t==='img'&&m.u!==i.img&&!/[-_=.](?:w|width)[-_=]?(?:[1-9]\d|[12]\d\d)\b/i.test(m.u)).slice(0,6);
+ const gal=all.filter(m=>m.t!=='img').slice(0,6);
  const tests=(Array.isArray(i.demos)?i.demos:[]).filter(v=>/^[\w-]{11}$/.test(v.id)&&v.id!==top).slice(0,4);
  let h='';
- if(gal.length)h+=`<div class="show"><p>From the launch</p><div class="strip">${gal.map(m=>
+ if(shots.length)h+=`<div class="show"><p>From the launch${shots.length>1?` · ${shots.length} images, swipe`:''}</p><div class="shots${shots.length>1?' many':''}">${shots.map(m=>
+  `<button type="button" class="shot" data-full="${esc(m.u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onload="if(this.naturalWidth<300)this.parentElement.remove()" onerror="this.parentElement.remove()"></button>`).join('')}</div></div>`;
+ if(gal.length)h+=`<div class="show"><p>${shots.length?'Launch videos':'From the launch'}</p><div class="strip">${gal.map(m=>
   m.t==='yt'?`<div>${ytTile(m.u,'launch video')}</div>`:
   m.t==='video'?`<div><div class="tile16"><video src="${esc(m.u)}" controls playsinline muted preload="metadata"></video></div></div>`:
   `<div><a class="tile16" href="${esc(m.u)}" target="_blank" rel="noopener" aria-label="Open image"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onerror="this.closest('.strip>div').remove()"></a></div>`).join('')}</div></div>`;
@@ -229,7 +253,7 @@ function media(i,c){
  if(yt)
   return `<div class="media" data-yt="${yt}">${icon(c)}<img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" onerror="this.remove()">${pill}<button type="button" class="play" aria-label="Play video"><span></span></button></div>`;
  if(/^https:\/\//i.test(i.img||''))
-  return `<div class="media">${icon(c)}<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(i.img)}" onerror="this.parentElement.classList.add('ph');this.remove()">${pill}</div>`;
+  return `<div class="media zoom" data-full="${esc(i.img)}" role="button" tabindex="0" aria-label="View picture full size">${icon(c)}<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(i.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/9)>.35)this.style.objectFit='contain'" onerror="this.parentElement.classList.add('ph');this.parentElement.classList.remove('zoom');this.remove()">${pill}</div>`;
  return `<div class="media ph">${icon(c)}${pill}</div>`;
 }
 function card(i,lead){
@@ -286,7 +310,25 @@ function renderSources(){
 let twLoading=null;
 function loadTwitter(){return twLoading||(twLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
 
+function openViewer(src){
+ if(!/^https:\/\//.test(src))return;
+ const lb=$('#lb'),im=$('#lbi');im.classList.remove('big');im.src=src;$('#lbo').href=src;lb.hidden=false;
+ document.body.style.overflow='hidden';history.pushState({viewer:1},'');$('#lbx').focus();
+}
+function closeViewer(fromHistory){
+ const lb=$('#lb');if(lb.hidden)return;lb.hidden=true;$('#lbi').removeAttribute('src');document.body.style.overflow='';
+ if(!fromHistory&&history.state&&history.state.viewer)history.back();
+}
+window.addEventListener('popstate',()=>closeViewer(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer();
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.media.zoom')){e.preventDefault();openViewer(e.target.dataset.full)}});
 document.addEventListener('click',e=>{
+ if(e.target.closest('#lb')){
+  if(e.target.id==='lbi'){e.target.classList.toggle('big');return}
+  if(e.target.closest('#lbo'))return;
+  closeViewer();return}
+ const z=e.target.closest('.shot,.media.zoom');
+ if(z&&!e.target.closest('.play')){openViewer(z.dataset.full);return}
  const mb=e.target.closest('.chip.mod');
  if(mb){mod=mb.dataset.m;store.set('mod',mod);render();return}
  const chip=e.target.closest('.chip,.chip-go');

@@ -936,7 +936,8 @@ def page_info(url):
         if src.startswith("data:"):
             src = im.get("data-src") or ""
         w = re.sub(r"\D", "", str(im.get("width") or "")) or "999"
-        if int(w) < 300:
+        tiny = re.search(r"[-_=.](?:w|width)[-_=]?(\d{2,4})\b", src, re.I)
+        if int(w) < 300 or (tiny and int(tiny.group(1)) < 300):
             continue
         add("img", clean_img(src, base))
     yt = YT_RE.search(html_str)
