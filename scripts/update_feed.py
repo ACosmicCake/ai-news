@@ -266,8 +266,9 @@ def youtube(cfg, since, cache):
             status[name] = "failed: channel not found"
             return []
         cid = cache[handle] = m.group(1)
-    return from_feed({"name": name, "url": f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
-                      "hint": cfg.get("hint", ""), "talk": cfg.get("talk")}, since)
+    items = from_feed({"name": name, "url": f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
+                       "hint": cfg.get("hint", ""), "talk": cfg.get("talk")}, since)
+    return [c for c in items if "/shorts/" not in c["url"] and "#short" not in c["title"].lower()]  # no Shorts
 
 
 def bluesky(handle, since):
@@ -509,15 +510,6 @@ def youtube_search(query, words, limit=20):
             v = o.get("videoRenderer")
             if isinstance(v, dict) and v.get("videoId"):
                 found.append(v)
-            r = o.get("reelItemRenderer")  # a Short (older layout)
-            if isinstance(r, dict) and r.get("videoId"):
-                found.append({"videoId": r["videoId"], "title": r.get("headline") or {}, "short": True})
-            sl = o.get("shortsLockupViewModel")  # a Short (newer layout)
-            if isinstance(sl, dict):
-                vid = (((sl.get("onTap") or {}).get("innertubeCommand") or {}).get("reelWatchEndpoint") or {}).get("videoId")
-                title = ((sl.get("overlayMetadata") or {}).get("primaryText") or {}).get("content")
-                if vid and title:
-                    found.append({"videoId": vid, "title": {"simpleText": title}, "short": True})
             for x in o.values():
                 walk(x)
         elif isinstance(o, list):
@@ -531,10 +523,10 @@ def youtube_search(query, words, limit=20):
         low = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", title.lower()))
         if not re.fullmatch(r"[\w-]{11}", v["videoId"]) or not all(w in low for w in words):
             continue
+        if "#short" in title.lower() or "/shorts/" in json.dumps(v.get("navigationEndpoint") or {}):
+            continue  # YouTube Shorts are not used
         length = txt(v.get("lengthText"))
         secs = sum(int(x) * 60 ** k for k, x in enumerate(reversed(length.split(":")))) if re.fullmatch(r"[\d:]+", length) else None
-        if v.get("short"):
-            secs = secs or 59
         out.append({"id": v["videoId"], "t": title[:120], "ch": txt(v.get("ownerText"))[:60],
                     "ago": txt(v.get("publishedTimeText"))[:30], "views": txt(v.get("shortViewCountText"))[:20],
                     "len": secs})
@@ -560,8 +552,7 @@ DEMO_QUERIES = {
 }
 DEMO_PROMPT = """You choose YouTube videos that show what a new AI model actually produces, for a viewer who wants to
 judge its output with their own eyes. Keep only videos that ARE the output: AI-generated short films, music videos or
-songs, showcase reels, sample compilations, official launch clips from the model's maker, YouTube Shorts that are
-just a generated clip or song, or screen recordings of the model working with no presenter. Reject every video where a person talks or narrates: reviews, news, tutorials,
+songs, showcase reels, sample compilations, official launch clips from the model's maker, or screen recordings of the model working with no presenter. Reject every video where a person talks or narrates: reviews, news, tutorials,
 explainers, reactions, commentary comparisons, "is here", "changes everything" and other clickbait. Use the title,
 channel and length (pure output is usually short; videos over 10 minutes are almost never pure output).
 When unsure, reject. Never invent ids.
@@ -735,7 +726,7 @@ def demo_videos(item):
     log(f"  demos for {name}: {named} videos name it, {len(found)} are not talk by title, {len(posts)} Bluesky posts with media")
     if not found and not posts:
         return []
-    rows = [{"id": v["id"], "title": v["t"], "channel": v["ch"] or "(a YouTube Short)",
+    rows = [{"id": v["id"], "title": v["t"], "channel": v["ch"],
              "length": f"{v['len'] // 60}:{v['len'] % 60:02d}" if v["len"] else "?"} for v in list(found.values())[:30]]
     by_post = {f"b{n}": p_ for n, p_ in enumerate(posts)}
     rows += [{"id": k, "title": p_["t"], "channel": p_["ch"] + " on Bluesky",
@@ -1303,7 +1294,7 @@ def main():
         b = bsky_output(name, w)
         log(f"Bluesky: {status.get('Bluesky search (for model output)')}; {len(b or [])} posts with media")
         y = youtube_search(name + " showcase", w)
-        log(f"YouTube: {len(y or [])} results; shorts among them: {sum(1 for v in (y or []) if v['len'] == 59)}")
+        log(f"YouTube: {len(y or [])} results")
         cfg_ = load(CONFIG, {})
         since_ = NOW - timedelta(days=WINDOW_DAYS)
         bs_ = bluesky_search(cfg_.get("bluesky_search", {}), since_)

@@ -22,7 +22,7 @@ plus "Try it" links to demo apps. Releases whose model is in the top 5 of a publ
    writes a short summary of each. For new model releases it reads the announcement page and pulls
    out the benchmark scores. A score is kept only if the same number appears on that page.
 4. For each release it searches for real output: the announcement page (following news articles'
-   links to the maker's page), YouTube (including Shorts), Bluesky (when signed in) and
+   links to the maker's page), YouTube (regular videos, not Shorts), Bluesky (when signed in) and
    Hugging Face demo apps. The model keeps only items that are the output itself. Releases with
    fewer than two outputs are searched again on the next runs (up to 6), as people post results.
 5. It reads LMArena's public leaderboards; a model newly entering a top 10 becomes a story.
