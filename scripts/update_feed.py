@@ -1335,12 +1335,17 @@ def as_data_url(url):
 def chart_scores(name, urls):
     """Benchmark scores read from launch pictures, for releases that publish them only as a chart.
     Returns (bench, picture url) or ([], None)."""
-    urls = sorted(dict.fromkeys(urls), key=lambda u: not CHART_RE.search(u))[:3]
-    pics = [(u, d) for u in urls for d in [as_data_url(u)] if d]
+    urls = sorted(dict.fromkeys(urls), key=lambda u: not CHART_RE.search(u))[:4]
+    pics = [(u, d) for u in urls for d in [as_data_url(u)] if d][:3]
+    log(f"  charts for {name}: downloaded {len(pics)} of {len(urls)} pictures ({', '.join(u.rsplit('/', 1)[-1][:40] for u, _ in pics)})")
     if not pics:
         return [], None
-    data = parse_json(chat(CHART_PROMPT, f"The new model is {name}. Report only its own results.",
-                           max_tokens=4000, images=[d for _, d in pics]))
+    try:
+        data = parse_json(chat(CHART_PROMPT, f"The new model is {name}. Report only its own results.",
+                               max_tokens=4000, images=[d for _, d in pics]))
+    except (RuntimeError, ValueError) as e:
+        log(f"  chart reading failed for {name}: {e}")
+        return [], None
     bench = []
     for b in data.get("benchmarks", [])[:8]:
         nm, value = str(b.get("name", "")).strip()[:70], str(b.get("value", "")).strip()[:20]
@@ -1412,8 +1417,13 @@ def official(url, item):
     """A page from the maker: its Hugging Face card, GitHub, or the site the release links to (not a news site)."""
     host = urlsplit(url or "").netloc.lower().removeprefix("www.")
     maker = re.sub(r"[^a-z]", "", (item.get("mn") or "").split()[0].split("-")[0].lower()) if item.get("mn") else ""
-    return bool(host) and (host in ("huggingface.co", "github.com", "arxiv.org") or host.endswith(MAKER_HOSTS)
-                           or (len(maker) >= 3 and maker[:5] in host.replace(".", "")) or url == item.get("lk"))
+    if not host or host.endswith(NEWS_HOSTS):
+        return False
+    title = re.sub(r"[^a-z0-9]", "", plain(item.get("t", "")))
+    named = any(len(lab) >= 5 and lab in title for lab in host.split(".")[:-1]
+                if lab not in ("blog", "news", "www", "research", "developer", "docs"))  # 'steelmanlabs' in the headline
+    return (host in ("huggingface.co", "github.com", "arxiv.org") or host.endswith(MAKER_HOSTS) or named
+            or (len(maker) >= 3 and maker[:5] in host.replace(".", "")) or url == item.get("lk"))
 
 
 MAKER_HOSTS = ("openai.com", "anthropic.com", "blog.google", "deepmind.google", "research.google", "ai.google.dev",
@@ -1424,6 +1434,12 @@ MAKER_HOSTS = ("openai.com", "anthropic.com", "blog.google", "deepmind.google", 
                "suno.com", "udio.com", "bfl.ai", "ideogram.ai", "midjourney.com", "stability.ai", "physicalintelligence.company",
                "pi.website", "figure.ai", "1x.tech", "thinkingmachines.ai", "ai2.org", "allenai.org", "cohere.com",
                "github.io")
+
+
+NEWS_HOSTS = ("techcrunch.com", "theverge.com", "wired.com", "arstechnica.com", "venturebeat.com", "reuters.com",
+              "bloomberg.com", "fortune.com", "cnbc.com", "forbes.com", "businessinsider.com", "zdnet.com", "engadget.com",
+              "siliconangle.com", "technode.com", "pandaily.com", "the-decoder.com", "marktechpost.com", "yahoo.com",
+              "medium.com", "substack.com", "wikipedia.org", "reddit.com", "aiweekly.co", "testingcatalog.com")
 
 
 def has_scores(text):
@@ -1514,6 +1530,27 @@ def news_pages(name, limit=3):
         if len(out) >= limit:
             break
     return out
+
+
+def web_search(query, limit=8):
+    """Result links from DuckDuckGo's plain HTML search (no key). [] if it refuses."""
+    try:
+        r = HTTP.post("https://html.duckduckgo.com/html/", data={"q": query}, timeout=20)
+        if not r.ok:
+            status["Web search (for official pages)"] = f"failed: HTTP {r.status_code}"
+            return []
+    except requests.RequestException as e:
+        status["Web search (for official pages)"] = f"failed: {type(e).__name__}"
+        return []
+    out = []
+    for a in BeautifulSoup(r.text, "html.parser").select("a.result__a"):
+        href = a.get("href", "")
+        m = re.search(r"[?&]uddg=([^&]+)", href)
+        u = requests.utils.unquote(m.group(1)) if m else href
+        if u.startswith("https://") and "duckduckgo.com" not in u and u not in out:
+            out.append(u)
+    status["Web search (for official pages)"] = "ok"
+    return out[:limit]
 
 
 def bsky_post(url):
@@ -1697,6 +1734,13 @@ def repair_model(i):
     card = hf_model_card(i)
     if card:
         add(card, card["url"])
+    if not any(official(p_["url"], i) for p_ in pages) and i.get("wtry", 0) < 2:
+        # the story never links to the maker: search the web for the launch page
+        i["wtry"] = i.get("wtry", 0) + 1
+        hits = [u for u in web_search(f"{i['mn']} {i['t'][:60]}") if official(u, i) and not any(h in u for h in LINK_SKIP)]
+        log(f"  web search for {i['mn']}: maker pages {hits[:3]}")
+        for u in hits[:2]:
+            add(page_info(u), u)
     if not i.get("bench") and i["imp"] >= 3 and not any(has_scores(p_["text"]) for p_ in pages):
         for p_ in news_pages(i["mn"]):
             add(p_, p_["url"], news=True)
@@ -1720,6 +1764,7 @@ def repair_model(i):
         # no scores from the maker's text: they may only be in a picture (Qwen and Gemini put their tables in images)
         pics = [m["u"] for p_ in pages if official(p_["url"], i) and not p_["news"] for m in p_.get("media", [])
                 if m["t"] == "img" and not BADGE_RE.search(m["u"])]
+        pics += [m["u"] for m in i.get("gal", []) if m["t"] == "img" and not BADGE_RE.search(m["u"])]
         if pics and i.get("ctry2", 0) < 2:
             i["ctry2"] = i.get("ctry2", 0) + 1
             bench, pic = chart_scores(i["mn"], pics)
