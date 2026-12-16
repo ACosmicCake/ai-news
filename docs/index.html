@@ -200,13 +200,13 @@ const ytTile=(id,label)=>`<div class="tile16" data-yt="${id}"><img alt="" loadin
 function showcase(i){
  const top=topVideo(i);
  const gal=(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='yt'?/^[\w-]{11}$/.test(m.u)&&m.u!==top:/^https:\/\//.test(m.u)).slice(0,10);
- const tests=(Array.isArray(i.tests)?i.tests:[]).filter(v=>/^[\w-]{11}$/.test(v.id)&&v.id!==top).slice(0,4);
+ const tests=(Array.isArray(i.demos)?i.demos:[]).filter(v=>/^[\w-]{11}$/.test(v.id)&&v.id!==top).slice(0,4);
  let h='';
  if(gal.length)h+=`<div class="show"><p>From the launch</p><div class="strip">${gal.map(m=>
   m.t==='yt'?`<div>${ytTile(m.u,'launch video')}</div>`:
   m.t==='video'?`<div><div class="tile16"><video src="${esc(m.u)}" controls playsinline muted preload="metadata"></video></div></div>`:
   `<div><a class="tile16" href="${esc(m.u)}" target="_blank" rel="noopener" aria-label="Open image"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onerror="this.closest('.strip>div').remove()"></a></div>`).join('')}</div></div>`;
- if(tests.length)h+=`<div class="show"><p>People testing ${esc(i.mn||'it')}</p><div class="strip">${tests.map(v=>
+ if(tests.length)h+=`<div class="show"><p>Made with ${esc(i.mn||'it')}</p><div class="strip">${tests.map(v=>
   `<div>${ytTile(v.id,v.t)}<div class="vt">${esc(v.t)}</div><div class="vc">${esc([v.ch,v.views,v.ago].filter(Boolean).join(' · '))}</div></div>`).join('')}</div></div>`;
  return h;
 }
@@ -214,12 +214,13 @@ function notes(i){
  if(!i.how&&!i.sh)return'';
  return `<dl class="notes">${i.how?`<div><dt>How</dt><dd>${esc(i.how)}</dd></div>`:''}${i.sh?`<div><dt>Shows</dt><dd>${esc(i.sh)}</dd></div>`:''}</dl>`;
 }
-// the video shown on top of a card: its own, else a launch clip, else (for releases with no picture) a test video
+// the video shown on top of a card: its own, else a launch clip, else a demo of the model's output
 function topVideo(i){
  if(/^[\w-]{11}$/.test(i.yt||''))return i.yt;
  const g=(Array.isArray(i.gal)?i.gal:[]).find(m=>m.t==='yt'&&/^[\w-]{11}$/.test(m.u));
  if(g)return g.u;
- const t=!/^https:\/\//i.test(i.img||'')&&Array.isArray(i.tests)&&i.tests.find(v=>/^[\w-]{11}$/.test(v.id));
+ // releases lead with real output, even over an article picture
+ const t=(i.c==='models'||!/^https:\/\//i.test(i.img||''))&&Array.isArray(i.demos)&&i.demos.find(v=>/^[\w-]{11}$/.test(v.id));
  return t?t.id:'';
 }
 function media(i,c){
@@ -243,7 +244,7 @@ ${i.fr&&i.fr.rank?`<a class="fr" href="${esc(safe(i.fr.url))}" target="_blank" r
 <h3><a href="${esc(safe(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
 ${i.q?`<blockquote>${esc(i.q)}</blockquote>`:''}${i.s?`<p class="sum">${esc(i.s)}</p>`:''}
 ${Array.isArray(i.facts)&&i.facts.length?`<ul class="facts">${i.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
-${notes(i)}${showcase(i)}${i.bench&&i.bench.length?(i.gal||i.tests?`<details class="bd"><summary>Benchmark scores</summary>${bench(i)}</details>`:bench(i)):''}${links?`<p class="links">${links}</p>`:''}<div class="twbox"></div></div></article>`;
+${notes(i)}${showcase(i)}${i.bench&&i.bench.length?(i.gal||i.demos?`<details class="bd"><summary>Benchmark scores</summary>${bench(i)}</details>`:bench(i)):''}${links?`<p class="links">${links}</p>`:''}<div class="twbox"></div></div></article>`;
 }
 
 function visible(){const q=query.trim().toLowerCase();return feed.items.filter(i=>(cat==='all'||i.c===cat)&&(cat!=='models'||mod==='all'||i.mo===mod)&&(!q||[i.t,i.s,i.src,i.au,i.q].join(' ').toLowerCase().includes(q)))}

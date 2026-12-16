@@ -171,7 +171,8 @@ def from_feed(cfg, since):
             m = YT_RE.search(body)
             yt = m.group(1) if m else None
         out.append(cand(link, e.title, text_of(body), name, cfg.get("hint", ""), d,
-                        author=cfg.get("author"), yt=yt, img=None if yt else feed_image(e, body, link)))
+                        author=cfg.get("author"), yt=yt, img=None if yt else feed_image(e, body, link),
+                        talk=bool(cfg.get("talk"))))
     ok(name, len(out))
     return out
 
@@ -234,7 +235,7 @@ def youtube(cfg, since, cache):
             return []
         cid = cache[handle] = m.group(1)
     return from_feed({"name": name, "url": f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
-                      "hint": cfg.get("hint", "")}, since)
+                      "hint": cfg.get("hint", ""), "talk": cfg.get("talk")}, since)
 
 
 def bluesky(handle, since):
@@ -411,8 +412,8 @@ def google_news(cfg, since):
 YT_DATA_RE = re.compile(r"(?:var ytInitialData|window\[\"ytInitialData\"\])\s*=\s*(\{.+?\});\s*</script>", re.S)
 
 
-def youtube_search(query, words, limit=4):
-    """Recent YouTube videos about a release: launch clips, tests and reviews by other people."""
+def youtube_search(query, words, limit=20):
+    """Recent YouTube videos whose title names the model (all kinds; demo_videos() picks the output-only ones)."""
     try:
         r = HTTP.get("https://www.youtube.com/results", timeout=20, cookies={"CONSENT": "YES+1"},
                      params={"search_query": query, "sp": "EgIIBA=="})  # uploaded this month
@@ -442,11 +443,67 @@ def youtube_search(query, words, limit=4):
         low = re.sub(r"[^a-z0-9.]+", " ", title.lower())
         if not re.fullmatch(r"[\w-]{11}", v["videoId"]) or not all(w in low for w in words):
             continue
+        length = txt(v.get("lengthText"))
+        secs = sum(int(x) * 60 ** k for k, x in enumerate(reversed(length.split(":")))) if re.fullmatch(r"[\d:]+", length) else None
         out.append({"id": v["videoId"], "t": title[:120], "ch": txt(v.get("ownerText"))[:60],
-                    "ago": txt(v.get("publishedTimeText"))[:30], "views": txt(v.get("shortViewCountText"))[:20]})
+                    "ago": txt(v.get("publishedTimeText"))[:30], "views": txt(v.get("shortViewCountText"))[:20],
+                    "len": secs})
         if len(out) >= limit:
             break
     return out
+
+
+# titles that announce talking: reviews, news, tutorials, reactions, clickbait
+TALK_RE = re.compile(
+    r"\b(reviews?|tutorials?|how to|explained|explains?|guide|course|news|reacts?|reaction|vs\.?|versus|compar\w*|"
+    r"beats?|insane|crazy|wild|changes everything|game.?changer|is here|just dropped|dropped|you need|free|tips|"
+    r"breakdown|first look|hands.on|tested|testing|i tried|honest|worth it|should you|everything you|"
+    r"podcast|interview|live ?stream|webinar|walkthrough|step by step|prompting|unlimited|secret)\b|[!?]{2,}|\?",
+    re.I)
+DEMO_QUERIES = {
+    "video": ["{n} AI short film", "{n} showcase", "{n} official"],
+    "image": ["{n} showcase", "{n} examples"],
+    "audio": ["{n} AI song", "{n} demo"],
+}
+DEMO_PROMPT = """You choose YouTube videos that show what a new AI model actually produces, for a viewer who wants to
+judge its output with their own eyes. Keep only videos that ARE the output: AI-generated short films, music videos or
+songs, showcase reels, sample compilations, official launch clips from the model's maker, or screen recordings of the
+model working with no presenter. Reject every video where a person talks or narrates: reviews, news, tutorials,
+explainers, reactions, commentary comparisons, "is here", "changes everything" and other clickbait. Use the title,
+channel and length (pure output is usually short; videos over 10 minutes are almost never pure output).
+When unsure, reject. Never invent ids.
+Reply with only JSON: {"keep": ["id1", "id2"]}, best first, at most 4. Reply {"keep": []} if none qualify."""
+
+
+def demo_videos(item):
+    """YouTube videos that show the model's real output (no talking heads). None if YouTube could not be searched."""
+    name = item.get("mn") or ""
+    words = search_words(name)
+    if not words:
+        return []
+    found, ok_any = {}, False
+    for q in DEMO_QUERIES.get(item.get("mo"), ["{n} demo", "{n} official"]):
+        vids = youtube_search(q.format(n=name), words)
+        if vids is None:
+            continue
+        ok_any = True
+        for v in vids:
+            if v["id"] in found or TALK_RE.search(v["t"]) or (v["len"] and v["len"] > 15 * 60):
+                continue
+            found[v["id"]] = v
+    if not ok_any:
+        return None
+    if not found:
+        return []
+    rows = [{"id": v["id"], "title": v["t"], "channel": v["ch"],
+             "length": f"{v['len'] // 60}:{v['len'] % 60:02d}" if v["len"] else "?"} for v in list(found.values())[:25]]
+    try:
+        keep = parse_json(chat(DEMO_PROMPT, json.dumps({"model": name, "kind": item.get("mo") or "", "videos": rows},
+                                                       ensure_ascii=False), max_tokens=4000)).get("keep", [])
+    except (RuntimeError, ValueError) as e:
+        log(f"  demo video choice failed for {name}: {e}")
+        return None
+    return [{k: found[i][k] for k in ("id", "t", "ch", "ago", "views")} for i in keep if i in found][:4]
 
 
 def search_words(name):
@@ -1039,6 +1096,8 @@ def main():
         for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
+        if c.get("talk") and sec in ("models", "uses"):
+            item.pop("yt", None)  # someone talking about it; the card shows real output instead
         if sec == "models" and (name or c.get("mn")):
             item["mn"] = name or c["mn"]
         mod = v.get("modality") or c.get("mo")
@@ -1101,7 +1160,7 @@ def main():
     log(f"Opened {len(to_open)} article pages ({elapsed()})")
 
     if MODE in ("normal", "notes"):
-        recent_models = [i for i in feed["items"] if i["c"] == "models" and "tests" not in i
+        recent_models = [i for i in feed["items"] if i["c"] == "models" and "demos" not in i
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
         unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
                    and "named" not in i][:80]
@@ -1128,15 +1187,20 @@ def main():
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(old_showcase, [i for i in recent_models if "gal" not in i]))
 
-        def tests(i):
-            if i.get("mn") and "tests" not in i:
-                words = search_words(i["mn"])
-                vids = youtube_search(i["mn"], words) if words else []
+        talkers = {f"YouTube · @{y['handle']}" for y in cfg.get("youtube", []) if y.get("talk")}
+        for i in feed["items"]:
+            i.pop("tests", None)  # older talking-head test videos
+            if i["c"] in ("models", "uses") and i["src"] in talkers:
+                i.pop("yt", None)
+
+        def demos(i):
+            if i.get("mn") and "demos" not in i:
+                vids = demo_videos(i)
                 if vids is not None:
-                    i["tests"] = [v for v in vids if v["id"] != i.get("yt")]
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            list(pool.map(tests, [i for i in new_items + recent_models if i["c"] == "models"]))
-        log(f"Looked for launch media and test videos ({elapsed()})")
+                    i["demos"] = [v for v in vids if v["id"] != i.get("yt")]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(demos, [i for i in new_items + recent_models if i["c"] == "models"]))
+        log(f"Looked for launch media and output-only demo videos ({elapsed()})")
 
         backfill = [i for i in feed["items"] if i["c"] == "uses" and "k" not in i][:40]
 
@@ -1202,6 +1266,8 @@ def fake_chat(user):
                                       "summary": "Test summary.", "is_release": r["hint"] == "models",
                                       "model_name": "Model X" if r["hint"] == "models" else "",
                                       "modality": "text" if r["hint"] == "models" else ""} for r in rows]})
+    if '"videos"' in user:
+        return json.dumps({"keep": [v["id"] for v in json.loads(user)["videos"]][:2]})
     if '"page"' in user:
         return json.dumps({"kind": "weird", "how": "Built in a weekend with a small model.", "shows": "Test shows."})
     return json.dumps({"benchmarks": [], "facts": []})
