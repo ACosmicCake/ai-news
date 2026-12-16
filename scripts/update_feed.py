@@ -1309,6 +1309,12 @@ def main():
         bs_ = bluesky_search(cfg_.get("bluesky_search", {}), since_)
         log(f"Bluesky search: {len(bs_)} posts; top: {[c['title'][:50] for c in bs_[:3]]}")
         for f_ in [f for f in cfg_.get("feeds", []) if f.get("x_links")]:
+            r_ = get(f_["url"], f_["name"])
+            ents = feedparser.parse(r_.content).entries if r_ is not None else []
+            for e_ in ents[:3]:
+                body_ = (e_.get("content") or [{}])[0].get("value") or e_.get("summary") or ""
+                log(f"  {f_['name']} entry {e_.get('published', '?')}: {len(body_)} chars, "
+                    f"{len(TWEET_RE.findall(body_))} X links, {e_.get('link', '')[:60]}")
             got = from_feed(f_, since_)
             log(f"{f_['name']}: {status.get(f_['name'])}; X posts: {sum(1 for c in got if c.get('tw'))}")
         for n_ in (os.environ.get("PROBE_CIVITAI") or "Flux.2,HiDream,Wan 2.5,Qwen Image").split(","):
