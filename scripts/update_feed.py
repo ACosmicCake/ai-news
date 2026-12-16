@@ -1802,7 +1802,7 @@ def repair_model(i):
         f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
 
 
-REPAIR_VERSION = 5  # raise this after improving the release search, so releases that ran out of tries get new ones
+REPAIR_VERSION = 6  # raise this after improving the release search, so releases that ran out of tries get new ones
 
 
 def repair(items, cfg):
@@ -1884,7 +1884,7 @@ def repair(items, cfg):
     for i in items:  # when the search gets better, every release gets a fresh round of tries
         if i["c"] == "models" and i.get("rv", 0) < REPAIR_VERSION:
             i["rv"] = REPAIR_VERSION
-            for k in ("rtry", "ctry2", "dtry", "gtry", "ctry", "xtry"):
+            for k in ("rtry", "ctry2", "dtry", "gtry", "ctry", "xtry", "wtry"):
                 i.pop(k, None)
         if i.get("mn") and re.search(r"[^\x00-\x7f]", i["mn"]) and "tl" not in i:
             i["tl"] = 1
