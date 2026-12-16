@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -37,6 +38,9 @@ MAX_ITEMS = 500          # cap on stories kept in feed.json
 MAX_CANDIDATES = 240     # cap on new stories sent to the model per run
 BATCH = 20               # stories per model call
 MAX_PAGE_FETCHES = 25    # article pages opened per run (videos, benchmarks)
+PARALLEL = int(os.environ.get("AI_PARALLEL") or 4)  # model requests at the same time
+TIME_BUDGET = 25 * 60    # seconds; after this no new batches start (the job limit is 45 min)
+START = time.monotonic()
 
 UTC = timezone.utc
 NOW = datetime.now(UTC)
@@ -59,6 +63,11 @@ status = {}  # source name -> "ok: n" or "failed: reason"
 
 def log(*a):
     print(*a, flush=True)
+
+
+def elapsed():
+    m, sec = divmod(int(time.monotonic() - START), 60)
+    return f"{m}m {sec:02d}s"
 
 
 # ---------------------------------------------------------------- helpers
@@ -272,22 +281,30 @@ def hf_trending(cfg):
 
 
 def collect(cfg, state, since):
-    found = []
-    for f in cfg.get("feeds", []):
-        found += from_feed(f, since)
-    for repo in cfg.get("github_releases", []):
-        found += github_releases(repo, since)
+    """Read every source, several at a time."""
     yt_cache = state.setdefault("yt", {})
-    for y in cfg.get("youtube", []):
-        found += youtube(y, since, yt_cache)
-    for h in cfg.get("bluesky", []):
-        found += bluesky(h, since)
+    jobs = [lambda f=f: from_feed(f, since) for f in cfg.get("feeds", [])]
+    jobs += [lambda r=r: github_releases(r, since) for r in cfg.get("github_releases", [])]
+    jobs += [lambda y=y: youtube(y, since, yt_cache) for y in cfg.get("youtube", [])]
+    jobs += [lambda h=h: bluesky(h, since) for h in cfg.get("bluesky", [])]
     if "hacker_news" in cfg:
-        found += hacker_news(cfg["hacker_news"], since)
+        jobs.append(lambda: hacker_news(cfg["hacker_news"], since))
     if "hugging_face" in cfg:
-        found += hf_papers(cfg["hugging_face"], since)
-        found += hf_trending(cfg["hugging_face"])
+        jobs.append(lambda: hf_papers(cfg["hugging_face"], since))
+        jobs.append(lambda: hf_trending(cfg["hugging_face"]))
+    found = []
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for result in pool.map(safely, jobs):
+            found += result
     return found
+
+
+def safely(job):
+    try:
+        return job()
+    except Exception as e:  # one broken source must not stop the run
+        log(f"  source error: {type(e).__name__}: {e}")
+        return []
 
 
 # ---------------------------------------------------------------- model
@@ -299,7 +316,7 @@ def chat(system, user, max_tokens=6000):
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     for attempt in range(5):
         try:
-            r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=300,
+            r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=150,
                           headers={"Authorization": f"Bearer {API_KEY}"})
         except requests.RequestException as e:
             log(f"  model request error: {e}; retrying")
@@ -434,6 +451,7 @@ def main():
 
     since = NOW - timedelta(days=WINDOW_DAYS)
     found = collect(cfg, state, since)
+    log(f"Read {len(status)} sources ({elapsed()})")
 
     have = {i["id"] for i in feed["items"]}
     fresh, ids = [], set()
@@ -446,28 +464,36 @@ def main():
     fresh = fresh[:MAX_CANDIDATES]
     log(f"{len(found)} stories found, {len(fresh)} new to review")
 
-    kept = []
-    for n in range(0, len(fresh), BATCH):
-        batch = fresh[n: n + BATCH]
-        try:
-            verdicts = sort_batch(batch)
-        except (RuntimeError, ValueError, KeyError) as e:
-            log(f"  batch {n // BATCH + 1} failed: {e}")
-            if "Model API error" in str(e):
-                break
-            continue
-        for c in batch:
-            v = verdicts.get(c["id"])
-            if not v:
-                continue  # not answered: try again next run
-            seen[c["id"]] = int(NOW.timestamp())
-            if v.get("keep") and v.get("section") in CATS:
-                kept.append((c, v))
-        log(f"  batch {n // BATCH + 1}: {len(batch)} reviewed, {len(kept)} kept so far")
+    # Ask the model about several batches at once; stop starting new ones when time runs
+    # short, so the run always saves what it has. Unreviewed stories wait for the next run.
+    batches = [fresh[n: n + BATCH] for n in range(0, len(fresh), BATCH)]
+    kept, done = [], 0
 
-    fetches = 0
-    new_items = []
-    for c, v in kept:
+    def review(batch):
+        if time.monotonic() - START > TIME_BUDGET:
+            return batch, None, "skipped: out of time, left for the next run"
+        try:
+            return batch, sort_batch(batch), None
+        except (RuntimeError, ValueError, KeyError) as e:
+            return batch, None, f"failed: {e}"
+
+    with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+        for batch, verdicts, err in pool.map(review, batches):
+            done += 1
+            if err:
+                log(f"  batch {done}/{len(batches)} {err}")
+                continue
+            for c in batch:
+                v = verdicts.get(c["id"])
+                if not v:
+                    continue  # not answered: try again next run
+                seen[c["id"]] = int(NOW.timestamp())
+                if v.get("keep") and v.get("section") in CATS:
+                    kept.append((c, v))
+            log(f"  batch {done}/{len(batches)} reviewed; {len(kept)} kept so far ({elapsed()})")
+
+    def build(cv):
+        c, v = cv
         sec = v["section"]
         item = {
             "id": c["id"], "t": str(v.get("title") or c["title"])[:140], "s": str(v.get("summary") or "")[:500],
@@ -477,26 +503,41 @@ def main():
         for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
-        wants_page = sec in ("models", "robotics", "uses") or v.get("is_release")
-        if wants_page and fetches < MAX_PAGE_FETCHES and "news.ycombinator.com" not in c["url"] \
-                and "bsky.app" not in c["url"] and "youtube.com" not in c["url"]:
-            fetches += 1
-            info = page_info(c["url"])
-            if info:
-                if info["yt"] and not item.get("yt"):
-                    item["yt"] = info["yt"]
-                if info["tweet"]:
-                    item["tw"] = info["tweet"]
-                if v.get("is_release") and len(info["text"]) > 500:
-                    try:
-                        bench, facts = benchmarks(info["text"])
-                        if bench:
-                            item["bench"] = bench
-                        if facts:
-                            item["facts"] = facts
-                    except (RuntimeError, ValueError) as e:
-                        log(f"  benchmarks failed for {c['url']}: {e}")
-        new_items.append(item)
+        return item
+
+    def wants_page(cv):
+        c, v = cv
+        return (v["section"] in ("models", "robotics", "uses") or v.get("is_release")) and \
+            not any(h in c["url"] for h in ("news.ycombinator.com", "bsky.app", "youtube.com"))
+
+    def enrich(cv):
+        c, v = cv
+        item = build(cv)
+        if time.monotonic() - START > TIME_BUDGET + 300:
+            return item
+        info = page_info(c["url"])
+        if info:
+            if info["yt"] and not item.get("yt"):
+                item["yt"] = info["yt"]
+            if info["tweet"]:
+                item["tw"] = info["tweet"]
+            if v.get("is_release") and len(info["text"]) > 500:
+                try:
+                    bench, facts = benchmarks(info["text"])
+                    if bench:
+                        item["bench"] = bench
+                    if facts:
+                        item["facts"] = facts
+                except (RuntimeError, ValueError) as e:
+                    log(f"  benchmarks failed for {c['url']}: {e}")
+        return item
+
+    to_open = [cv for cv in kept if wants_page(cv)][:MAX_PAGE_FETCHES]
+    opened = {cv[0]["id"] for cv in to_open}
+    with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+        new_items = list(pool.map(enrich, to_open))
+    new_items += [build(cv) for cv in kept if cv[0]["id"] not in opened]
+    log(f"Opened {len(to_open)} article pages ({elapsed()})")
 
     cut = (NOW - timedelta(days=KEEP_DAYS)).isoformat()
     items = [i for i in new_items + feed["items"] if i["d"] >= cut]
