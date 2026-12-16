@@ -1787,7 +1787,7 @@ def repair_model(i):
         f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
 
 
-REPAIR_VERSION = 2  # raise this after improving the release search, so releases that ran out of tries get new ones
+REPAIR_VERSION = 3  # raise this after improving the release search, so releases that ran out of tries get new ones
 
 
 def repair(items, cfg):
