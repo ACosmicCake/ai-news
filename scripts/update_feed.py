@@ -41,6 +41,11 @@ MAX_PAGE_FETCHES = 25    # article pages opened per run (videos, benchmarks)
 PARALLEL = int(os.environ.get("AI_PARALLEL") or 4)  # model requests at the same time
 TIME_BUDGET = 25 * 60    # seconds; after this no new batches start (the job limit is 45 min)
 START = time.monotonic()
+# RUN_MODE: "normal" (default); "collect" saves new stories to data/pending.json without
+# using the model; "apply" publishes data/pending.json using write-ups in data/verdicts.json.
+MODE = os.environ.get("RUN_MODE") or "normal"
+PENDING = STATE.parent / "pending.json"
+VERDICTS = STATE.parent / "verdicts.json"
 
 UTC = timezone.utc
 NOW = datetime.now(UTC)
@@ -443,15 +448,22 @@ def load(path, default):
 
 
 def main():
-    check_model()
+    if MODE == "normal":
+        check_model()
+    log(f"Mode: {MODE}")
     cfg = load(CONFIG, {})
     state = load(STATE, {"seen": {}, "yt": {}})
     feed = load(FEED, {"items": []})
     seen = state.setdefault("seen", {})
 
-    since = NOW - timedelta(days=WINDOW_DAYS)
-    found = collect(cfg, state, since)
-    log(f"Read {len(status)} sources ({elapsed()})")
+    if MODE == "apply":
+        found = load(PENDING, [])
+        for c in found:
+            c["date"] = parse_time(c["date"]) or NOW
+        status.update(feed.get("sources") or {})
+    else:
+        found = collect(cfg, state, NOW - timedelta(days=WINDOW_DAYS))
+        log(f"Read {len(status)} sources ({elapsed()})")
 
     have = {i["id"] for i in feed["items"]}
     fresh, ids = [], set()
@@ -464,17 +476,34 @@ def main():
     fresh = fresh[:MAX_CANDIDATES]
     log(f"{len(found)} stories found, {len(fresh)} new to review")
 
+    if MODE == "collect":
+        PENDING.parent.mkdir(parents=True, exist_ok=True)
+        PENDING.write_text(json.dumps([{**c, "date": c["date"].isoformat()} for c in fresh],
+                                      ensure_ascii=False, indent=1))
+        feed["sources"] = dict(sorted(status.items()))
+        FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
+        STATE.write_text(json.dumps(state, indent=0))
+        log(f"Saved {len(fresh)} stories to {PENDING.name} for review")
+        return
+
     # Ask the model about several batches at once; stop starting new ones when time runs
     # short, so the run always saves what it has. Unreviewed stories wait for the next run.
     batches = [fresh[n: n + BATCH] for n in range(0, len(fresh), BATCH)]
-    kept, done = [], 0
+    kept, done, give_up = [], 0, []
+    given = load(VERDICTS, {}) if MODE == "apply" else {}
 
     def review(batch):
+        if MODE == "apply":
+            return batch, {c["id"]: given[c["id"]] for c in batch if c["id"] in given}, None
+        if give_up:
+            return batch, None, "skipped: the model is refusing requests, left for the next run"
         if time.monotonic() - START > TIME_BUDGET:
             return batch, None, "skipped: out of time, left for the next run"
         try:
             return batch, sort_batch(batch), None
         except (RuntimeError, ValueError, KeyError) as e:
+            if "kept failing" in str(e) or "Model API error" in str(e):
+                give_up.append(True)  # don't spend the whole run waiting on a refusing model
             return batch, None, f"failed: {e}"
 
     with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
@@ -521,7 +550,7 @@ def main():
                 item["yt"] = info["yt"]
             if info["tweet"]:
                 item["tw"] = info["tweet"]
-            if v.get("is_release") and len(info["text"]) > 500:
+            if v.get("is_release") and MODE == "normal" and len(info["text"]) > 500:
                 try:
                     bench, facts = benchmarks(info["text"])
                     if bench:
@@ -556,6 +585,9 @@ def main():
     STATE.parent.mkdir(parents=True, exist_ok=True)
     FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
     STATE.write_text(json.dumps(state, indent=0))
+    if MODE == "apply":
+        PENDING.unlink(missing_ok=True)
+        VERDICTS.unlink(missing_ok=True)
     failed = [k for k, s in status.items() if s.startswith("failed")]
     log(f"Added {len(new_items)} stories; {len(feed['items'])} on the site. "
         f"{len(status) - len(failed)} sources ok, {len(failed)} failed: {', '.join(failed) or 'none'}")

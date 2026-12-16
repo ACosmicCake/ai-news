@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "17 */6 * * *"   # every 6 hours
   workflow_dispatch:          # lets you run it by hand from the Actions tab
+    inputs:
+      mode:
+        description: "normal, collect (save stories without the model) or apply (publish saved write-ups)"
+        default: normal
 
 permissions:
   contents: write
@@ -28,10 +32,11 @@ jobs:
           AI_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_API_BASE: ${{ vars.AI_API_BASE }}
+          RUN_MODE: ${{ inputs.mode || 'normal' }}
         run: python scripts/update_feed.py
       - name: Publish the new stories
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add docs/feed.json data/state.json
+          git add -A docs/feed.json data/
           git diff --cached --quiet || (git commit -m "Update AI news feed" && git pull --rebase origin main && git push)
