@@ -1537,6 +1537,10 @@ def news_pages(name, limit=3):
     return out
 
 
+LOCK = threading.Lock()
+WEB_SEARCHES = {True: 0, False: 0}
+
+
 def web_search(query, limit=8):
     """Result links for a web search, with no key: Bing's RSS results, else DuckDuckGo's plain HTML page."""
     name = "Web search (for official pages)"
@@ -1560,9 +1564,10 @@ def web_search(query, limit=8):
                     out.append(u)
             if out:
                 break
-    prev = status.get(name, "")
-    n = int(re.search(r"\d+", prev).group(0)) if prev.startswith("ok") else 0
-    status[name] = f"ok: {n + 1} searches answered" if out else (prev if prev.startswith("ok") else "failed: no results (search engines refused)")
+    with LOCK:
+        WEB_SEARCHES[bool(out)] += 1
+        status[name] = (f"ok: {WEB_SEARCHES[True]} of {sum(WEB_SEARCHES.values())} searches answered" if WEB_SEARCHES[True]
+                        else "failed: no results (search engines refused)")
     return out[:limit]
 
 
