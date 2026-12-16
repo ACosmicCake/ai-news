@@ -1,0 +1,61 @@
+{
+  "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site.",
+  "feeds": [
+    {"name": "OpenAI", "url": "https://openai.com/news/rss.xml", "hint": "models"},
+    {"name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "hint": "models"},
+    {"name": "Google AI blog", "url": "https://blog.google/technology/ai/rss/", "hint": "industry"},
+    {"name": "Google Research", "url": "https://research.google/blog/rss/", "hint": "research"},
+    {"name": "Hugging Face blog", "url": "https://huggingface.co/blog/feed.xml", "hint": "opensource"},
+    {"name": "NVIDIA blog", "url": "https://blogs.nvidia.com/feed/", "hint": "industry"},
+    {"name": "Microsoft AI blog", "url": "https://blogs.microsoft.com/ai/feed/", "hint": "industry"},
+    {"name": "Berkeley AI Research", "url": "https://bair.berkeley.edu/blog/feed.xml", "hint": "research"},
+
+    {"name": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "hint": "industry"},
+    {"name": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "hint": "industry"},
+    {"name": "VentureBeat", "url": "https://venturebeat.com/category/ai/feed/", "hint": "industry"},
+    {"name": "MIT Technology Review", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "hint": "industry"},
+    {"name": "Ars Technica", "url": "https://arstechnica.com/ai/feed/", "hint": "industry"},
+    {"name": "Wired", "url": "https://www.wired.com/feed/tag/ai/latest/rss", "hint": "industry"},
+
+    {"name": "The Robot Report", "url": "https://www.therobotreport.com/feed/", "hint": "robotics"},
+    {"name": "IEEE Spectrum Robotics", "url": "https://spectrum.ieee.org/feeds/topic/robotics.rss", "hint": "robotics"},
+
+    {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "hint": "people", "author": "Simon Willison"},
+    {"name": "One Useful Thing", "url": "https://www.oneusefulthing.org/feed", "hint": "people", "author": "Ethan Mollick"},
+    {"name": "Sam Altman's blog", "url": "https://blog.samaltman.com/posts.atom", "hint": "people", "author": "Sam Altman"},
+    {"name": "Import AI", "url": "https://importai.substack.com/feed", "hint": "people", "author": "Jack Clark"},
+    {"name": "Interconnects", "url": "https://www.interconnects.ai/feed", "hint": "people", "author": "Nathan Lambert"},
+    {"name": "Andrej Karpathy's blog", "url": "https://karpathy.bearblog.dev/feed/", "hint": "people", "author": "Andrej Karpathy"},
+    {"name": "Gary Marcus", "url": "https://garymarcus.substack.com/feed", "hint": "people", "author": "Gary Marcus"},
+    {"name": "Latent Space", "url": "https://www.latent.space/feed", "hint": "people"},
+
+    {"name": "r/LocalLLaMA", "url": "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day", "hint": "uses"},
+    {"name": "r/ChatGPT", "url": "https://www.reddit.com/r/ChatGPT/top/.rss?t=day", "hint": "uses"},
+    {"name": "r/singularity", "url": "https://www.reddit.com/r/singularity/top/.rss?t=day", "hint": "industry"},
+    {"name": "r/robotics", "url": "https://www.reddit.com/r/robotics/top/.rss?t=day", "hint": "robotics"}
+  ],
+  "github_releases": [
+    "ollama/ollama", "vllm-project/vllm", "huggingface/transformers", "ggml-org/llama.cpp",
+    "openai/codex", "anthropics/claude-code", "sst/opencode", "google-gemini/gemini-cli",
+    "langchain-ai/langgraph", "comfyanonymous/ComfyUI"
+  ],
+  "youtube": [
+    {"handle": "BostonDynamics", "hint": "robotics"},
+    {"handle": "unitreerobotics", "hint": "robotics"},
+    {"handle": "figureai", "hint": "robotics"},
+    {"handle": "agilityrobotics", "hint": "robotics"},
+    {"handle": "1XTechnologies", "hint": "robotics"},
+    {"handle": "OpenAI", "hint": "models"},
+    {"handle": "googledeepmind", "hint": "models"},
+    {"handle": "anthropic-ai", "hint": "models"},
+    {"handle": "NVIDIA", "hint": "industry"},
+    {"handle": "TwoMinutePapers", "hint": "research"},
+    {"handle": "aiexplained-official", "hint": "models"}
+  ],
+  "bluesky": [
+    "simonwillison.net", "emollick.bsky.social", "yann-lecun.bsky.social", "garymarcus.bsky.social",
+    "fchollet.bsky.social", "jeremyphoward.bsky.social", "karpathy.bsky.social", "hardmaru.bsky.social"
+  ],
+  "hacker_news": {"min_points": 100},
+  "hugging_face": {"paper_min_upvotes": 15, "papers": 12, "trending_models": 12}
+}
