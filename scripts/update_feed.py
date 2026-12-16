@@ -602,6 +602,13 @@ def bsky_output(name, words):
     return out[:12]
 
 
+def app_matches(space_id, words):
+    """A demo app counts only if its name has every word of the model name, version included
+    ('ideogram-4.6' matches Ideogram 4.6; 'seedance-2-5' does not match Seedance 2.6)."""
+    flat = re.sub(r"[^a-z0-9]", "", space_id.split("/")[-1].lower())
+    return all(re.sub(r"[^a-z0-9]", "", w) in flat for w in words)
+
+
 def hf_apps(item):
     """Hugging Face Spaces (demo apps) where the model can be tried."""
     words = search_words(item.get("mn") or "")
@@ -611,12 +618,11 @@ def hf_apps(item):
     try:
         if m:  # an open model: Spaces that use it
             r = HTTP.get(f"https://huggingface.co/api/models/{m.group(1)}", params={"expand[]": "spaces"}, timeout=20)
-            ids = (r.json().get("spaces") or [])[:5] if r.ok else []
+            ids = [sid for sid in (r.json().get("spaces") or []) if app_matches(sid, words)] if r.ok else []
         else:
             r = HTTP.get("https://huggingface.co/api/spaces", timeout=20,
                          params={"search": words[0], "sort": "likes", "direction": -1, "limit": 20})
-            ids = [sp["id"] for sp in (r.json() if r.ok else []) if all(
-                w in re.sub(r"[^a-z0-9.]+", " ", sp["id"].lower().replace("-", " ")) for w in words[:1])]
+            ids = [sp["id"] for sp in (r.json() if r.ok else []) if app_matches(sp["id"], words)]
     except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
         return None
     return [{"n": sid.split("/")[-1].replace("-", " ")[:60], "u": f"https://huggingface.co/spaces/{sid}"} for sid in ids[:3]]
@@ -1360,7 +1366,7 @@ def main():
     log(f"Opened {len(to_open)} article pages ({elapsed()})")
 
     if MODE in ("normal", "notes"):
-        recent_models = [i for i in feed["items"] if i["c"] == "models" and (len(i.get("demos") or []) < 2 or "apps" not in i)
+        recent_models = [i for i in feed["items"] if i["c"] == "models" and (len(i.get("demos") or []) < 2 or not i.get("apps"))
                          and i.get("dtry", 0) < 6
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
         unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
@@ -1416,7 +1422,7 @@ def main():
                     i["demos"] = (old + [v for v in vids if (v.get("id") or v.get("bs")) not in have
                                          and not (v.get("id") and v["id"] == i.get("yt"))])[:6]
                     i["dtry"] = i.get("dtry", 0) + 1
-            if i.get("mn") and "apps" not in i:
+            if i.get("mn") and not i.get("apps"):
                 apps = hf_apps(i)
                 if apps is not None:
                     i["apps"] = apps
