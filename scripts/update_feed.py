@@ -1129,9 +1129,11 @@ Rules:
 Reply with only JSON:
 {"items": [{"id": "...", "keep": true, "section": "models", "importance": 3, "title": "...", "summary": "...", "is_release": false, "model_name": "", "modality": ""}]}"""
 
-NAMES_PROMPT = """You receive AI news headlines as JSON. For each one that is about a specific new AI model, give the
-model's short searchable name with its version, like "Kling 4.5" or "Gemini 3 Pro" ("" when there is no specific model),
-and its modality: "text" (language, chat, coding, reasoning), "image", "video", "audio" (speech, voice, music),
+NAMES_PROMPT = """You receive AI news headlines as JSON (with a summary, and sometimes the story's text). For each one
+that is about a new AI model, give the model's short searchable name with its version, like "Kling 4.5" or
+"Gemini 3 Pro". If the headline does not say the name, find it in the summary or text; if the story never names it,
+use the maker and kind, like "Phonon TTS" or "Alibaba world model". Use "" only when the story is about no model.
+Also give its modality: "text" (language, chat, coding, reasoning), "image", "video", "audio" (speech, voice, music),
 "robotics" (robot foundation or control models) or "3d" (3D and world models).
 Reply with only JSON: {"models": {"id1": {"name": "Kling 4.5", "modality": "video"}, "id2": {"name": "", "modality": "text"}}}"""
 
@@ -1400,6 +1402,29 @@ def bsky_post(url):
     return {"link": ext.get("uri"), "img": img}
 
 
+def x_post(url):
+    """An X post's picture and the page it links to, from the free FxTwitter mirror (X's own API is paid)."""
+    m = TWEET_RE.search(url or "")
+    if not m:
+        return None
+    try:
+        r = HTTP.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=15)
+        tw = (r.json() or {}).get("tweet") if r.ok else None
+    except (requests.RequestException, ValueError):
+        return None
+    if not tw:
+        return None
+    media = tw.get("media") or {}
+    photos, videos = media.get("photos") or [], media.get("videos") or []
+    img = clean_img((photos[0].get("url") if photos else None) or (videos[0].get("thumbnail_url") if videos else None))
+    links = re.findall(r"https://[^\s<>\"]+", tw.get("text") or "")
+    for ent in ((tw.get("raw_text") or {}).get("facets") or []):
+        if isinstance(ent, dict) and str(ent.get("replacement") or "").startswith("https://"):
+            links.append(ent["replacement"])
+    link = next((l_ for l_ in links if not any(d in l_ for d in ("x.com/", "twitter.com/", "t.co/"))), None)
+    return {"link": link, "img": img, "text": tw.get("text") or ""}
+
+
 def model_key(name):
     """'Nano Banana 3', 'nano-banana-3' and 'Nano Banana v3' are the same model."""
     return re.sub(r"[^a-z0-9.]", "", re.sub(r"\bv(?=\d)", "", (name or "").lower())).strip(".")
@@ -1581,6 +1606,22 @@ def repair(items, cfg):
             i["xl"] = 1
             if by_post.get(i.get("tw") or i["u"]):
                 i["lk"] = by_post[i.get("tw") or i["u"]]
+    xp = [i for i in items if TWEET_RE.search(i["u"]) and i.get("xtry", 0) < 2
+          and (not i.get("img") or (i["c"] == "models" and not i.get("lk")))][:40]
+
+    def x_fix(i):
+        i["xtry"] = i.get("xtry", 0) + 1
+        got = x_post(i["u"])
+        if got:
+            if got["link"] and not i.get("lk"):
+                i["lk"] = got["link"]
+            if got["img"] and not i.get("img") and not i.get("yt"):
+                i["img"] = got["img"]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(safe(x_fix), xp))
+    if xp:
+        log(f"  X posts read through FxTwitter: {sum(1 for i in xp if i.get('img'))} of {len(xp)} have a picture, "
+            f"{sum(1 for i in xp if i.get('lk'))} link to a page")
     bs = [i for i in items if "bsky.app" in i["u"] and i.get("btry", 0) < 2
           and (not i.get("img") or (i["c"] == "models" and not i.get("lk")))][:40]
 
@@ -1620,12 +1661,13 @@ def repair(items, cfg):
             if info and info["yt"] and i["c"] not in ("models", "uses"):
                 i["yt"] = info["yt"]
                 return
-            if info and info["img"]:
-                i["img"] = info["img"]
+            pic = info and (info["img"] or next((m["u"] for m in info["media"] if m["t"] == "img"), None))
+            if pic:
+                i["img"] = pic
                 return
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(safe(picture), bare))
-    log(f"Repair pass: {len(gn)} Google News links, {len(xs) + len(bs)} post links, {len(need)} releases, "
+    log(f"Repair pass: {len(gn)} Google News links, {len(xs) + len(bs) + len(xp)} post links, {len(need)} releases, "
         f"{len(bare)} stories without a picture ({elapsed()})")
     return items
 
@@ -1866,8 +1908,17 @@ def main():
         unnamed = [i for i in new_items + feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
                    and i.get("ntry", 0) < 3][:80]
         if unnamed:
+            def name_row(i):
+                row = {"id": i["id"], "title": i["t"], "summary": i.get("s", "")[:300]}
+                if i.get("ntry") and not any(h in i["u"] for h in NO_PAGE):  # the headline was not enough: read the story
+                    info = page_info(i["u"])
+                    if info:
+                        row["text"] = info["text"][:1200]
+                return row
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                rows_ = list(pool.map(name_row, unnamed))
             try:
-                names = parse_json(chat(NAMES_PROMPT, json.dumps([{"id": i["id"], "title": i["t"], "summary": i.get("s", "")[:200]} for i in unnamed],
+                names = parse_json(chat(NAMES_PROMPT, json.dumps(rows_,
                                                                   ensure_ascii=False), max_tokens=8000)).get("models", {})
             except (RuntimeError, ValueError) as e:
                 log(f"  model names failed: {e}")
