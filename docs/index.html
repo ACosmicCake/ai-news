@@ -220,6 +220,12 @@ function bench(i){
 
 const ytTile=(id,label)=>`<div class="tile16" data-yt="${id}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" onerror="this.style.visibility='hidden'"><button type="button" class="play" aria-label="Play ${esc(label)}"><span></span></button></div>`;
 // a Bluesky post with generated images (open in the viewer) or a video (opens the post)
+// an image or video someone made with the model on Civitai
+function civTile(c){
+ const cap=`<div class="vt">${esc(c.t||'No prompt shared')}</div><div class="vc">${esc(c.ch)} · <a href="${esc(c.cv)}" target="_blank" rel="noopener">on Civitai</a></div>`;
+ if(c.video)return `<div><div class="tile16"><video src="${esc(c.u)}" controls playsinline muted loop preload="metadata"></video></div>${cap}</div>`;
+ return `<div><button type="button" class="tile16 shot1" data-full="${esc(c.u)}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(c.u)}" onerror="this.closest('.strip>div').remove()"></button>${cap}</div>`;
+}
 function bskyTile(v){
  const pics=(Array.isArray(v.img)?v.img:[]).filter(u=>/^https:\/\//.test(u));
  const cap=`<div class="vt">${esc(v.t)}</div><div class="vc">${esc(v.ch)} on Bluesky</div>`;
@@ -244,6 +250,8 @@ function showcase(i){
   `<div><a class="tile16" href="${esc(m.u)}" target="_blank" rel="noopener" aria-label="Open image"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onerror="this.closest('.strip>div').remove()"></a></div>`).join('')}</div></div>`;
  if(tests.length)h+=`<div class="show"><p>Made with ${esc(i.mn||'it')}</p><div class="strip">${tests.map(v=>
   v.id?`<div>${ytTile(v.id,v.t)}<div class="vt">${esc(v.t)}</div><div class="vc">${esc([v.ch,v.views,v.ago].filter(Boolean).join(' · '))}</div></div>`:bskyTile(v)).join('')}</div></div>`;
+ const civ=(Array.isArray(i.civ)?i.civ:[]).filter(c=>/^https:\/\//.test(c.u||'')&&/^https:\/\/civitai\.com\//.test(c.cv||'')).slice(0,6);
+ if(civ.length)h+=`<div class="show"><p>Made by people on Civitai</p><div class="strip">${civ.map(civTile).join('')}</div></div>`;
  if(apps.length)h+=`<p class="links">${apps.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener">Try it: ${esc(a.n)}</a>`).join('')}</p>`;
  return h;
 }

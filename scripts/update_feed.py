@@ -604,6 +604,54 @@ def bsky_output(name, words):
     return out[:12]
 
 
+CIVITAI = "https://civitai.com/api/v1"
+
+
+def civitai_safe(x):
+    """Only images Civitai rates safe for everyone (its gallery also holds adult content)."""
+    lvl = x.get("nsfwLevel")
+    return (lvl in (1, "None") or (lvl is None and x.get("nsfw") is False)) and not x.get("nsfw") is True
+
+
+def civitai_output(item, limit=6):
+    """Most-liked safe images and videos people made with the model on Civitai (mostly open image/video models).
+    None if Civitai could not be reached; [] if it has no matching model."""
+    words = search_words(item.get("mn") or "")
+    if not words:
+        return []
+    try:
+        r = HTTP.get(f"{CIVITAI}/models", timeout=25, params={"query": " ".join(words[:2]), "limit": 20, "nsfw": "false"})
+        if not r.ok:
+            status["Civitai (for model output)"] = f"failed: HTTP {r.status_code}"
+            return None
+        status["Civitai (for model output)"] = "ok"
+        versions = []
+        for m in r.json().get("items", []):
+            for v in m.get("modelVersions") or []:
+                label = f"{m.get('name', '')} {v.get('name', '')} {v.get('baseModel', '')}"
+                if app_matches(label, words):
+                    versions.append(v["id"])
+        out, seen_u = [], set()
+        for vid in versions[:3]:
+            r = HTTP.get(f"{CIVITAI}/images", timeout=25, params={
+                "modelVersionId": vid, "sort": "Most Reactions", "period": "Month", "nsfw": "None", "limit": 30})
+            if not r.ok:
+                continue
+            for x in r.json().get("items", []):
+                url = x.get("url") or ""
+                if not url.startswith("https://") or url in seen_u or not civitai_safe(x):
+                    continue
+                seen_u.add(url)
+                prompt = str((x.get("meta") or {}).get("prompt") or "")[:160]
+                out.append({"cv": f"https://civitai.com/images/{x.get('id')}", "t": prompt, "ch": f"@{x.get('username') or 'someone'}",
+                            "u": url, "video": x.get("type") == "video",
+                            "likes": sum((x.get("stats") or {}).get(k, 0) for k in ("likeCount", "heartCount"))})
+        out.sort(key=lambda x: -x["likes"])
+        return [{k: x[k] for k in ("cv", "t", "ch", "u", "video")} for x in out[:limit]]
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 def app_matches(space_id, words):
     """A demo app counts only if its name has every word of the model name, version included
     ('ideogram-4.6' matches Ideogram 4.6; 'seedance-2-5' does not match Seedance 2.6)."""
@@ -1181,6 +1229,10 @@ def main():
         log(f"Bluesky: {status.get('Bluesky search (for model output)')}; {len(b or [])} posts with media")
         y = youtube_search(name + " showcase", w)
         log(f"YouTube: {len(y or [])} results; shorts among them: {sum(1 for v in (y or []) if v['len'] == 59)}")
+        for n_ in (os.environ.get("PROBE_CIVITAI") or "Flux.2,HiDream,Wan 2.5,Qwen Image").split(","):
+            c = civitai_output({"mn": n_})
+            log(f"Civitai {n_}: {status.get('Civitai (for model output)')}; {len(c or [])} safe items; "
+                f"{[x['u'][-50:] for x in (c or [])[:2]]}")
         return
 
     if MODE == "images":
@@ -1368,7 +1420,8 @@ def main():
     log(f"Opened {len(to_open)} article pages ({elapsed()})")
 
     if MODE in ("normal", "notes"):
-        recent_models = [i for i in feed["items"] if i["c"] == "models" and (len(i.get("demos") or []) < 2 or not i.get("apps"))
+        recent_models = [i for i in feed["items"] if i["c"] == "models" and (len(i.get("demos") or []) < 2 or not i.get("apps")
+                                                                            or len(i.get("civ") or []) < 2)
                          and i.get("dtry", 0) < 6
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
         unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
@@ -1428,6 +1481,12 @@ def main():
                 apps = hf_apps(i)
                 if apps is not None:
                     i["apps"] = apps
+            if i.get("mn") and i.get("mo") in ("image", "video", "3d") and len(i.get("civ") or []) < 2 and i.get("ctry", 0) < 6:
+                civ = civitai_output(i)
+                if civ is not None:
+                    i["civ"] = civ
+                    i["ctry"] = i.get("ctry", 0) + 1
+                    log(f"  Civitai for {i['mn']}: {len(civ)} safe images or videos")
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(demos, [i for i in new_items + recent_models if i["c"] == "models"]))
         log(f"Looked for launch media and output-only demo videos ({elapsed()})")
