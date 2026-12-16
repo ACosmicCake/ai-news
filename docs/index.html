@@ -146,7 +146,7 @@ function render(){
  $('#chips').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cat===k}">${esc(n)} <b>${k==='all'?feed.items.length:counts[k]||0}</b></button>`).join('');
  const list=visible();
  const recent=Date.now()-3*864e5;
- const top=cat==='all'&&!query?[...feed.items].filter(i=>new Date(i.d)>recent&&i.imp>=4).sort((a,b)=>b.imp-a.imp||(b.d>a.d?1:-1)).slice(0,5):[];
+ const top=cat==='all'&&!query?[...feed.items].filter(i=>new Date(i.d)>recent&&i.imp>=4).sort((a,b)=>b.imp-a.imp||(b.d>a.d?1:-1)).slice(0,8):[];
  $('#top').innerHTML=top.length?`<h2>Top stories</h2>${top.map(card).join('')}`:'';
  const skip=new Set(top.map(i=>i.id));
  const rest=list.filter(i=>!skip.has(i.id)).sort((a,b)=>dayKey(b.d)-dayKey(a.d)||(b.imp||0)-(a.imp||0)||(b.d>a.d?1:-1));

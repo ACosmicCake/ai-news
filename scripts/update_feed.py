@@ -383,7 +383,10 @@ Rules:
   striking demos, benchmark records, forecasts and AGI timelines from credible people, and big-picture impact.
   Keep rumors, unsourced leaks, hype and engagement bait out (keep=false), and rank evidence-backed stories higher.
 - The "hint" is the section the source usually belongs to; override it when the story fits another section better.
-- importance: 1 to 5, where 5 is major news that anyone following AI should know today.
+- importance: 1 to 5. Use the whole scale.
+  5 = major news anyone following AI should know: a flagship model or product launch from a leading lab (OpenAI, Google,
+      Anthropic, Meta, xAI, DeepSeek, Qwen, Mistral), a record-breaking result, a huge deal or a landmark ruling.
+  4 = important news in its area. 3 = worth reading. 2 = niche. 1 = barely notable.
 - title: a clear factual headline of at most 90 characters. For people posts, say who and the topic, like "Ethan Mollick on AI tutors".
 - summary: 1 or 2 plain sentences: what happened and why it matters. Use only the given text; never invent details or numbers. No hype words.
 - Write titles and summaries in English, even when the source is in another language.
