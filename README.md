@@ -26,7 +26,17 @@ plus "Try it" links to demo apps. Releases whose model is in the top 5 of a publ
    Hugging Face demo apps. The model keeps only items that are the output itself. Releases with
    fewer than two outputs are searched again on the next runs (up to 6), as people post results.
 5. It reads LMArena's public leaderboards; a model newly entering a top 10 becomes a story.
-6. The results go into `docs/feed.json`, which the website in `docs/` shows.
+6. A repair pass then goes over every story from the last weeks, new and old, and fills in gaps:
+   - releases without scores or launch pictures: it reads the release's official pages (links in the
+     story, the page a newsletter or Bluesky post points to, the model's own Hugging Face card, and
+     news coverage when those have no numbers) and pulls out scores, key facts and launch pictures;
+   - stories about the same model are merged into one card ("Also covered by ...");
+   - Google News links are swapped for the real article; stories with no picture get one from the
+     page they point to; releases without a model name are named.
+   Each gap is retried on the next runs and given up on only after several tries.
+7. A site check counts what is still missing. It is printed at the end of the run log and shown on
+   the site under "Sources and status".
+8. The results go into `docs/feed.json`, which the website in `docs/` shows.
 
 ## Setup (one time)
 

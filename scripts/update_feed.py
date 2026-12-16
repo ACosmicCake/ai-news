@@ -203,10 +203,20 @@ def x_posts_from(entries, cfg, since):
             seen_tw.add(url)
             out.append(cand(url, f"@{m.group(1)}: {text[:110]}", f"Post on X by @{m.group(1)}, as summarised by "
                             f"{cfg['name']}: {text}", f"X via {cfg['name']}", "people", d,
-                            author=f"@{m.group(1)}", quote=text, tw=url))
+                            author=f"@{m.group(1)}", quote=text, tw=url, link=box_link(box)))
             if len(out) >= cfg.get("x_max", 25):
                 return out
     return out
+
+
+def box_link(box):
+    """The first outside link next to a post in a newsletter (the blog, model card or paper it points to)."""
+    for a in box.find_all("a", href=True) if hasattr(box, "find_all") else []:
+        h = a["href"]
+        if h.startswith("https://") and not TWEET_RE.search(h) and not any(
+                d in h for d in ("x.com/", "twitter.com/", "t.co/", "bsky.app", "substack.com/subscribe", "news.smol.ai")):
+            return h
+    return None
 
 
 IMG_RE = re.compile(r'<img[^>]+src="(https://[^"]+)"', re.I)
@@ -298,7 +308,7 @@ def bluesky(handle, since):
         m = YT_RE.search(ext.get("uri", "") + " " + text)
         out.append(cand(url, text[:120], text + link_note, "Bluesky", "people", d,
                         author=author.get("displayName") or handle, quote=text[:600],
-                        yt=m.group(1) if m else None, img=img))
+                        yt=m.group(1) if m else None, img=img, link=ext.get("uri")))
     ok(name, len(out))
     return out
 
@@ -954,7 +964,7 @@ def bluesky_search(cfg, since):
             m = YT_RE.search(ext.get("uri", "") + " " + text)
             out.append(cand(url, text[:120], f"{post.get('likeCount', 0)} likes on Bluesky. " + text + note, "Bluesky",
                             "people", parse_time(rec.get("createdAt")) or NOW, author=author.get("displayName") or handle,
-                            quote=text[:600], yt=m.group(1) if m else None, img=img))
+                            quote=text[:600], yt=m.group(1) if m else None, img=img, link=ext.get("uri")))
     out.sort(key=lambda c: -int(re.match(r"\d+", c["text"]).group(0)))
     out = out[: cfg.get("max", 30)]
     status.setdefault(name, f"ok: {len(out)} new")
@@ -1270,6 +1280,356 @@ def add_notes(item, text):
     item.setdefault("k", "build")
 
 
+# ---------------------------------------------------------------- repair pass helpers
+# Every run goes back over recent stories, new and old, and fills in what is missing. Each kind of fix keeps its
+# own try counter on the story, so a gap is retried on later runs and given up on only after several tries.
+
+LINK_SKIP = ("twitter.com", "x.com", "facebook.com", "linkedin.com", "reddit.com", "instagram.com", "threads.net",
+             "t.co", "bsky.app", "news.google.com", "apple.com/app", "play.google.com", "youtube.com", "youtu.be")
+QUANT_RE = re.compile(r"gguf|awq|gptq|mlx|bnb|\d-?bits?\b|fp8|int[48]|exl\d|quant|unsloth|lmstudio|bartowski|onnx|"
+                      r"abliterat|uncensor|heretic|lora\b", re.I)
+SCORE_RE = re.compile(r"\d{1,3}(?:\.\d+)?\s?%|\bElo\b|benchmark|MMLU|GPQA|SWE-?bench|AIME|LiveCodeBench|HumanEval|"
+                      r"Arena|leaderboard|\bWER\b|\bFID\b|VBench|Terminal-?Bench|HLE\b|BrowseComp|MATH-?500|tau-?bench", re.I)
+BADGE_RE = re.compile(r"shields\.io|badge|logo|icon|avatar|\.svg(\?|$)|emoji|button|discord|wechat|twitter", re.I)
+
+
+def has_scores(text):
+    """Text that probably reports benchmark results."""
+    return len(SCORE_RE.findall(text or "")) >= 3
+
+
+def naming_links(links, words, limit=3):
+    """Outside links (blog, model card, launch page) whose address or text names the model."""
+    out = []
+    for href, label in links or []:
+        hay = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", (href + " " + label).lower()))
+        flat = re.sub(r"[^a-z0-9]", "", hay)
+        if not words or words[0] not in hay or any(d in href for d in LINK_SKIP):
+            continue
+        if len(words) > 1 and re.sub(r"[^a-z0-9]", "", words[1]) not in flat:
+            continue  # the version must match too (a link to Kling 2.1 is no help for Kling 4.5)
+        if href not in out:
+            out.append(href)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def hf_model_card(item):
+    """The model's own Hugging Face card (the original, not a quantized copy): its text and pictures."""
+    words = search_words(item.get("mn") or "")
+    if not words:
+        return None
+    m = re.match(r"https://huggingface\.co/(?!spaces/|papers/|blog/|datasets/)([\w.-]+/[\w.-]+)", item.get("u", ""))
+    repo = m.group(1) if m else None
+    try:
+        if not repo:
+            r = HTTP.get("https://huggingface.co/api/models", timeout=20,
+                         params={"search": words[0], "sort": "likes", "direction": -1, "limit": 60})
+            ids = [x.get("id") or x.get("modelId") for x in (r.json() if r.ok else [])]
+            ids = [i for i in ids if i and app_matches(i, words) and not QUANT_RE.search(i)]
+            if not ids:
+                return None
+            repo = ids[0]
+        r = HTTP.get(f"https://huggingface.co/{repo}/raw/main/README.md", timeout=20)
+        if not r.ok:
+            return None
+    except (requests.RequestException, ValueError, AttributeError, TypeError):
+        return None
+    md = re.sub(r"\A---.*?\n---\s*\n", "", r.text, flags=re.S)[:60000]
+    media, base = [], f"https://huggingface.co/{repo}/resolve/main/"
+    for src in re.findall(r"!\[[^\]]*\]\(\s*([^)\s]+)", md) + re.findall(r"<img[^>]+src=[\"']([^\"']+)", md, re.I):
+        u = urljoin(base, src)
+        if u.startswith("https://") and not BADGE_RE.search(u) and {"t": "img", "u": u} not in media:
+            media.append({"t": "img", "u": u})
+    for vid in YT_RE.findall(md):
+        if {"t": "yt", "u": vid} not in media:
+            media.append({"t": "yt", "u": vid})
+    text = re.sub(r"<[^>]+>", " ", md)
+    return {"text": re.sub(r"[ \t]+", " ", text)[:20000], "media": media[:8], "links": [], "img": None, "yt": None,
+            "tweet": None, "url": f"https://huggingface.co/{repo}"}
+
+
+def news_pages(name, limit=3):
+    """Articles about the model from a Google News search, for releases whose own story had no numbers."""
+    r = get("https://news.google.com/rss/search", "Google News (for release details)",
+            params={"q": f'"{name}" when:21d', "hl": "en-US", "gl": "US", "ceid": "US:en"})
+    if r is None:
+        return []
+    status.pop("Google News (for release details)", None)
+    out = []
+    for e in feedparser.parse(r.content).entries[:6]:
+        real = decode_google_news(e.link)
+        if not real or any(h in real for h in NO_PAGE):
+            continue
+        info = page_info(real)
+        if info:
+            info["url"] = real
+            out.append(info)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def bsky_post(url):
+    """A Bluesky post's linked page and first picture, read from Bluesky's public API."""
+    m = re.match(r"https://bsky\.app/profile/([^/]+)/post/(\w+)", url)
+    if not m:
+        return None
+    try:
+        did = m.group(1)
+        if not did.startswith("did:"):
+            r = HTTP.get("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle",
+                         params={"handle": did}, timeout=15)
+            did = r.json().get("did") if r.ok else None
+        if not did:
+            return None
+        r = HTTP.get("https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts", timeout=15,
+                     params={"uris": f"at://{did}/app.bsky.feed.post/{m.group(2)}"})
+        posts = r.json().get("posts", []) if r.ok else []
+    except (requests.RequestException, ValueError):
+        return None
+    if not posts:
+        return None
+    embed = posts[0].get("embed") or {}
+    media = embed.get("media") or embed
+    ext = embed.get("external") or media.get("external") or {}
+    pics = media.get("images") or []
+    img = clean_img((pics[0].get("fullsize") or pics[0].get("thumb") if pics else None)
+                    or media.get("thumbnail") or ext.get("thumb"))
+    return {"link": ext.get("uri"), "img": img}
+
+
+def model_key(name):
+    """'Nano Banana 3', 'nano-banana-3' and 'Nano Banana v3' are the same model."""
+    return re.sub(r"[^a-z0-9.]", "", re.sub(r"\bv(?=\d)", "", (name or "").lower())).strip(".")
+
+
+def merge_duplicates(items):
+    """One card per model: stories about the same model (from different runs or sources) are folded into the
+    best one, which keeps every video, picture and score and lists the others as 'Also covered by'."""
+    groups = {}
+    for i in items:
+        if i["c"] == "models" and model_key(i.get("mn")):
+            groups.setdefault(model_key(i["mn"]), []).append(i)
+    weak = ("Google News", "Bluesky", "X via", "Hacker News", "LMArena", "Artificial Analysis")
+    drop = set()
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        group.sort(key=lambda i: (-i["imp"], any(w in i["src"] for w in weak), not i.get("bench"), i["d"]))
+        best = group[0]
+        more = best.setdefault("more", [])
+        for o in group[1:]:
+            for k in ("demos", "gal", "civ", "apps", "bench", "facts"):
+                have = best.get(k) or []
+                add = [x for x in (o.get(k) or []) if x not in have]
+                if add and (k != "bench" or not have):
+                    best[k] = (have + add)[:{"demos": 6, "gal": 10, "civ": 6, "apps": 3, "bench": 8, "facts": 4}[k]]
+            for k in ("img", "yt", "fr", "mo", "lk", "tw"):
+                if o.get(k) and not best.get(k):
+                    best[k] = o[k]
+            for ref in [{"src": o["src"], "u": o["u"]}] + (o.get("more") or []):
+                if ref["u"] != best["u"] and ref not in more:
+                    more.append(ref)
+            best["imp"] = max(best["imp"], o["imp"])
+            drop.add(o["id"])
+        best["more"] = more[:6]
+    return [i for i in items if i["id"] not in drop], len(drop)
+
+
+def health(items, sources):
+    """What is still missing on the site, so problems show up without anyone having to look for them."""
+    models = [i for i in items if i["c"] == "models"]
+    keys = {}
+    for i in models:
+        if model_key(i.get("mn")):
+            keys.setdefault(model_key(i["mn"]), []).append(i)
+    checks = [
+        ("Releases without benchmarks or launch pictures",
+         [i for i in models if i["imp"] >= 3 and not i.get("bench") and not any(g["t"] == "img" for g in i.get("gal", []))],
+         "rtry", 4),
+        ("Image, video, audio, robot and 3D releases without real output",
+         [i for i in models if i.get("mo") in ("image", "video", "audio", "robotics", "3d")
+          and not (i.get("demos") or i.get("civ") or i.get("yt") or any(g["t"] != "img" for g in i.get("gal", [])))],
+         "dtry", 6),
+        ("Model stories without a model name", [i for i in models if not i.get("mn")], "ntry", 3),
+        ("Same model on more than one card", [g[1] for g in keys.values() if len(g) > 1], None, 0),
+        ("Google News links not turned into the real article", [i for i in items if "news.google.com" in i["u"]], "gnt", 4),
+        ("Stories with no picture or video",
+         [i for i in items if not (i.get("img") or i.get("yt") or i.get("gal") or i.get("demos") or i.get("civ"))],
+         "ptry", 2),
+        ("Built with AI stories without notes", [i for i in items if i["c"] == "uses" and not (i.get("how") or i.get("sh"))],
+         None, 0),
+        ("Output videos that look like talk", [i for i in models if any(
+            d.get("id") and TALK_RE.search(d.get("t", "")) for d in i.get("demos", []))], None, 0),
+    ]
+    out = []
+    for name, rows, counter, tries in checks:
+        gave_up = sum(1 for i in rows if counter and i.get(counter, 0) >= tries)
+        out.append({"check": name, "n": len(rows), "gave_up": gave_up,
+                    "ex": [i.get("mn") or i["t"][:70] for i in rows[:5]]})
+    bad = sorted(k for k, v in sources.items() if str(v).startswith("failed"))
+    out.append({"check": "Sources that failed", "n": len(bad), "gave_up": 0, "ex": bad[:8]})
+    return {"at": NOW.isoformat(timespec="minutes"), "checks": out}
+
+
+def x_links_by_post(cfg):
+    """Re-read the newsletters that round up X posts: the outside link next to each post (for older stories)."""
+    out = {}
+    for f in [f for f in cfg.get("feeds", []) if f.get("x_links")]:
+        r = get(f["url"], f["name"])
+        for e in (feedparser.parse(r.content).entries[:8] if r is not None else []):
+            body = (e.get("content") or [{}])[0].get("value") or e.get("summary") or ""
+            for a in BeautifulSoup(body, "html.parser").find_all("a", href=True):
+                m = TWEET_RE.search(a["href"])
+                if m:
+                    lk = box_link(a.find_parent(["li", "p", "blockquote"]) or a)
+                    if lk:
+                        out.setdefault(f"https://x.com/{m.group(1)}/status/{m.group(2)}", lk)
+    return out
+
+
+def repair_model(i):
+    """Find a release's official pages (its links, the pages they point to, its Hugging Face card, and news
+    coverage if those have no numbers), then fill in benchmark scores, key facts and launch pictures."""
+    words = search_words(i["mn"])
+    pages = []
+
+    def add(info, url, news=False):
+        if info and url not in [p_["url"] for p_ in pages]:
+            info.update(url=url, news=news)
+            pages.append(info)
+    if "news.google.com" in i["u"] or not any(h in i["u"] for h in NO_PAGE):
+        add(open_page(i), i["u"])
+    if i.get("lk") and not any(h in i["lk"] for h in NO_PAGE):
+        add(page_info(i["lk"]), i["lk"])
+    for href in naming_links([l_ for p_ in pages for l_ in p_.get("links", [])], words, 2):
+        if href not in [p_["url"] for p_ in pages]:
+            add(page_info(href), href)
+    card = hf_model_card(i)
+    if card:
+        add(card, card["url"])
+    if not i.get("bench") and i["imp"] >= 3 and not any(has_scores(p_["text"]) for p_ in pages):
+        for p_ in news_pages(i["mn"]):
+            add(p_, p_["url"], news=True)
+    found = ""
+    if not i.get("bench"):
+        scored = sorted([p_ for p_ in pages if has_scores(p_["text"])], key=lambda p_: -len(SCORE_RE.findall(p_["text"])))
+        if scored:
+            text = f"The new model is {i['mn']}. Only report results for {i['mn']}.\n\n" + "\n\n".join(
+                p_["text"][:9000] for p_ in scored[:2])
+            bench, facts = benchmarks(text)
+            if bench:
+                i["bench"] = bench
+                found += f" {len(bench)} benchmarks"
+            if facts and not i.get("facts"):
+                i["facts"] = facts
+    gal = i.get("gal") or []
+    for p_ in pages:
+        if not p_["news"]:
+            gal += [m for m in p_.get("media", []) if m not in gal and m["u"] not in (i.get("yt"), i.get("img"))]
+    if len(gal) > len(i.get("gal") or []):
+        found += f" {len(gal) - len(i.get('gal') or [])} launch pictures or videos"
+        i["gal"] = gal[:10]
+    pic = next((p_["img"] for p_ in pages if p_.get("img")), None)
+    if pic and not i.get("img") and not i.get("yt"):
+        i["img"] = pic
+    log(f"  release details for {i['mn']}: read {len(pages)} pages "
+        f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
+
+
+def repair(items, cfg):
+    """Go over every recent story, new and old, and fill in what is missing. Each fix has a try counter on the
+    story, so gaps are retried on later runs (and given up on only after several tries)."""
+    if time.monotonic() - START > TIME_BUDGET + 600:
+        log("Repair pass skipped: out of time")
+        return items
+    recent = (NOW - timedelta(days=21)).isoformat()
+
+    def safe(fn):
+        def run(i):
+            try:
+                fn(i)
+            except Exception as e:  # one story must never stop the run
+                log(f"  repair failed for {i['t'][:50]}: {type(e).__name__}: {e}")
+        return run
+
+    # 1. one card per model
+    items, merged = merge_duplicates(items)
+    if merged:
+        log(f"Merged {merged} repeat stories into the card for the same model")
+
+    # 2. Google News links become the real article
+    gn = [i for i in items if "news.google.com" in i["u"] and i.get("gnt", 0) < 4][:40]
+
+    def decode(i):
+        real = decode_google_news(i["u"])
+        if real:
+            i["u"] = real
+            i.pop("gnt", None)
+        else:
+            i["gnt"] = i.get("gnt", 0) + 1
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(safe(decode), gn))
+
+    # 3. the outside page that a Bluesky or X post points to
+    xs = [i for i in items if not i.get("lk") and i["src"].startswith("X via") and "xl" not in i]
+    if xs:
+        by_post = x_links_by_post(cfg)
+        for i in xs:
+            i["xl"] = 1
+            if by_post.get(i.get("tw") or i["u"]):
+                i["lk"] = by_post[i.get("tw") or i["u"]]
+    bs = [i for i in items if "bsky.app" in i["u"] and i.get("btry", 0) < 2
+          and (not i.get("img") or (i["c"] == "models" and not i.get("lk")))][:40]
+
+    def bsky_fix(i):
+        i["btry"] = i.get("btry", 0) + 1
+        got = bsky_post(i["u"])
+        if got:
+            if got["link"] and not i.get("lk"):
+                i["lk"] = got["link"]
+            if got["img"] and not i.get("img") and not i.get("yt"):
+                i["img"] = got["img"]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(safe(bsky_fix), bs))
+
+    # 4. releases: benchmarks, key facts and launch pictures from official pages
+    need = [i for i in items if i["c"] == "models" and i.get("mn") and i["d"] >= recent and i.get("rtry", 0) < 4
+            and (not i.get("bench") or not any(g["t"] == "img" for g in i.get("gal", [])))]
+    need.sort(key=lambda i: (-i["imp"], i.get("rtry", 0)))
+    need = need[:25]
+
+    def fix_release(i):
+        i["rtry"] = i.get("rtry", 0) + 1
+        repair_model(i)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(safe(fix_release), need))
+
+    # 5. a picture for stories with none
+    bare = [i for i in items if not (i.get("img") or i.get("yt") or i.get("gal") or i.get("demos") or i.get("civ"))
+            and i.get("ptry", 0) < 2][:40]
+
+    def picture(i):
+        i["ptry"] = i.get("ptry", 0) + 1
+        for u in (i.get("lk"), i["u"]):
+            if not u or any(h in u for h in NO_PAGE):
+                continue
+            info = page_info(u)
+            if info and info["yt"] and i["c"] not in ("models", "uses"):
+                i["yt"] = info["yt"]
+                return
+            if info and info["img"]:
+                i["img"] = info["img"]
+                return
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(safe(picture), bare))
+    log(f"Repair pass: {len(gn)} Google News links, {len(xs) + len(bs)} post links, {len(need)} releases, "
+        f"{len(bare)} stories without a picture ({elapsed()})")
+    return items
+
+
 # ---------------------------------------------------------------- main
 
 def load(path, default):
@@ -1419,7 +1779,8 @@ def main():
             "src": c["source"], "u": c["url"], "d": c["date"].isoformat(timespec="minutes"),
             "c": sec, "imp": max(1, min(5, int(v.get("importance") or 2))), "a": NOW.isoformat(timespec="minutes"),
         }
-        for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img"), ("tw", "tw")):
+        for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img"), ("tw", "tw"),
+                            ("link", "lk")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
         if c.get("talk") and sec in ("models", "uses"):
@@ -1436,20 +1797,11 @@ def main():
         words = search_words(item.get("mn") or "")
         if info and words and not [m for m in gal if m["t"] != "img"]:
             # news articles often only link to the launch: follow links that name the model
-            skip = ("twitter.com", "x.com", "facebook.com", "linkedin.com", "reddit.com", "instagram.com",
-                    "threads.net", "t.co", "bsky.app", "news.google.com", "apple.com/app", "play.google.com")
-            followed = 0
             for href, label in info.get("links", []):
-                hay = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", (href + " " + label).lower()))
-                if words[0] not in hay or any(d in href for d in skip):
-                    continue
                 y = YT_RE.search(href)
-                if y:
+                if y and words[0] in (href + " " + label).lower().replace("-", " ") and {"t": "yt", "u": y.group(1)} not in gal:
                     gal.append({"t": "yt", "u": y.group(1)})
-                    continue
-                if followed >= 2:
-                    continue
-                followed += 1
+            for href in naming_links(info.get("links"), words, 2):
                 sub = page_info(href)
                 gal += [m for m in (sub or {}).get("media", []) if m not in gal]
         if gal:
@@ -1484,7 +1836,7 @@ def main():
                 showcase(item, info)
             if v["section"] == "uses" and MODE == "normal":
                 add_notes(item, info["text"] if len(info["text"]) > 200 else c["text"])
-            if v.get("is_release") and MODE == "normal" and len(info["text"]) > 500:
+            if (v.get("is_release") or v["section"] == "models") and MODE == "normal" and has_scores(info["text"]):
                 try:
                     bench, facts = benchmarks(info["text"])
                     if bench:
@@ -1493,6 +1845,8 @@ def main():
                         item["facts"] = facts
                 except (RuntimeError, ValueError) as e:
                     log(f"  benchmarks failed for {c['url']}: {e}")
+        elif "news.google.com" in item["u"]:
+            item["gnt"] = 1
         return item
 
     to_open = [cv for cv in kept if wants_page(cv)][:MAX_PAGE_FETCHES]
@@ -1509,20 +1863,21 @@ def main():
                                                                             or len(i.get("civ") or []) < 2)
                          and i.get("dtry", 0) < 6
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
-        unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
-                   and "named" not in i][:80]
+        unnamed = [i for i in new_items + feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
+                   and i.get("ntry", 0) < 3][:80]
         if unnamed:
             try:
-                names = parse_json(chat(NAMES_PROMPT, json.dumps([{"id": i["id"], "title": i["t"]} for i in unnamed],
+                names = parse_json(chat(NAMES_PROMPT, json.dumps([{"id": i["id"], "title": i["t"], "summary": i.get("s", "")[:200]} for i in unnamed],
                                                                   ensure_ascii=False), max_tokens=8000)).get("models", {})
             except (RuntimeError, ValueError) as e:
                 log(f"  model names failed: {e}")
                 names = {}
             for i in unnamed:
                 got = names.get(i["id"])
+                i["ntry"] = i.get("ntry", 0) + 1
+                i.pop("named", None)
                 if not isinstance(got, dict):
                     continue
-                i["named"] = 1
                 if got.get("name") and not i.get("mn"):
                     i["mn"] = str(got["name"])[:60]
                 if got.get("modality") in MODALITIES and not i.get("mo"):
@@ -1587,9 +1942,13 @@ def main():
         if backfill:
             log(f"Wrote 'how / what it shows' notes for {len(backfill)} older Built with AI stories ({elapsed()})")
 
+    everything = new_items + feed["items"]
+    if MODE in ("normal", "notes"):
+        everything = repair(everything, cfg)
+
     frontier = frontier_of(state) if MODE in ("normal", "notes") else feed.get("frontier") or {}
     if frontier:
-        for i in new_items + feed["items"]:
+        for i in everything:
             if i["c"] != "models":
                 continue
             badge = frontier_badge(i, frontier)
@@ -1601,8 +1960,9 @@ def main():
                 i.pop("fr", None)
 
     cut = (NOW - timedelta(days=KEEP_DAYS)).isoformat()
-    items = [i for i in new_items + feed["items"] if i["d"] >= cut]
+    items = [i for i in everything if i["d"] >= cut]
     items.sort(key=lambda i: i["d"], reverse=True)
+    report = health(items[:MAX_ITEMS], status) if MODE in ("normal", "notes") else feed.get("health")
     feed = {
         "generated": feed.get("generated") if MODE == "notes" else NOW.isoformat(timespec="minutes"),
         "model": MODEL,
@@ -1610,6 +1970,8 @@ def main():
         "sources": dict(sorted(status.items())),
         "frontier": frontier,
     }
+    if report:
+        feed["health"] = report
     old = int((NOW - timedelta(days=KEEP_DAYS + 10)).timestamp())
     state["seen"] = {k: t for k, t in seen.items() if t >= old}
     state["last_run"] = feed["generated"]
@@ -1624,6 +1986,11 @@ def main():
     failed = [k for k, s in status.items() if s.startswith("failed")]
     log(f"Added {len(new_items)} stories; {len(feed['items'])} on the site. "
         f"{len(status) - len(failed)} sources ok, {len(failed)} failed: {', '.join(failed) or 'none'}")
+    if report and MODE in ("normal", "notes"):
+        log("Site check (what is still missing; each gap is retried on the next runs):")
+        for c in report["checks"]:
+            log(f"  {c['n']:3d}  {c['check']}" + (f" ({c['gave_up']} given up after several tries)" if c["gave_up"] else "")
+                + (f": {'; '.join(c['ex'][:4])}" if c["n"] else ""))
 
 
 # ---------------------------------------------------------------- offline test helper
