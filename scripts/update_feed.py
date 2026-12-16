@@ -1324,10 +1324,15 @@ def as_data_url(url):
     """Download a picture for the model to look at (it may not be able to fetch it itself)."""
     try:
         r = HTTP.get(url, timeout=20)
-        kind = r.headers.get("content-type", "").split(";")[0]
-        if not r.ok or not kind.startswith("image/") or kind == "image/svg+xml" or len(r.content) > 6_000_000:
+        if not r.ok or len(r.content) > 6_000_000:
             return None
     except requests.RequestException:
+        return None
+    head = r.content[:12]  # some hosts (Google's storage) label pictures as plain files: look at the bytes
+    kind = ("image/png" if head.startswith(b"\x89PNG") else "image/jpeg" if head.startswith(b"\xff\xd8")
+            else "image/gif" if head.startswith(b"GIF8") else "image/webp" if head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+            else None)
+    if not kind:
         return None
     return f"data:{kind};base64," + base64.b64encode(r.content).decode()
 
@@ -1737,8 +1742,10 @@ def repair_model(i):
     if not any(official(p_["url"], i) for p_ in pages) and i.get("wtry", 0) < 2:
         # the story never links to the maker: search the web for the launch page
         i["wtry"] = i.get("wtry", 0) + 1
-        hits = [u for u in web_search(f"{i['mn']} {i['t'][:60]}") if official(u, i) and not any(h in u for h in LINK_SKIP)]
-        log(f"  web search for {i['mn']}: maker pages {hits[:3]}")
+        found_ = web_search(f"{i['mn']} {i['t'][:60]}") + web_search(f'"{i["mn"]}" announcement')
+        hits = list(dict.fromkeys(u for u in found_ if official(u, i) and not any(h in u for h in LINK_SKIP)))
+        log(f"  web search for {i['mn']}: {len(found_)} results ({', '.join(sorted({urlsplit(u).netloc for u in found_}))[:200]}); "
+            f"maker pages {hits[:3]}")
         for u in hits[:2]:
             add(page_info(u), u)
     if not i.get("bench") and i["imp"] >= 3 and not any(has_scores(p_["text"]) for p_ in pages):
@@ -1787,7 +1794,7 @@ def repair_model(i):
         f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
 
 
-REPAIR_VERSION = 3  # raise this after improving the release search, so releases that ran out of tries get new ones
+REPAIR_VERSION = 4  # raise this after improving the release search, so releases that ran out of tries get new ones
 
 
 def repair(items, cfg):
