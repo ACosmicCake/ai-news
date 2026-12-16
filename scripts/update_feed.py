@@ -1538,23 +1538,31 @@ def news_pages(name, limit=3):
 
 
 def web_search(query, limit=8):
-    """Result links from DuckDuckGo's plain HTML search (no key). [] if it refuses."""
-    try:
-        r = HTTP.post("https://html.duckduckgo.com/html/", data={"q": query}, timeout=20)
-        if not r.ok:
-            status["Web search (for official pages)"] = f"failed: HTTP {r.status_code}"
-            return []
-    except requests.RequestException as e:
-        status["Web search (for official pages)"] = f"failed: {type(e).__name__}"
-        return []
+    """Result links for a web search, with no key: Bing's RSS results, else DuckDuckGo's plain HTML page."""
+    name = "Web search (for official pages)"
     out = []
-    for a in BeautifulSoup(r.text, "html.parser").select("a.result__a"):
-        href = a.get("href", "")
-        m = re.search(r"[?&]uddg=([^&]+)", href)
-        u = requests.utils.unquote(m.group(1)) if m else href
-        if u.startswith("https://") and "duckduckgo.com" not in u and u not in out:
-            out.append(u)
-    status["Web search (for official pages)"] = "ok"
+    try:
+        r = HTTP.get("https://www.bing.com/search", params={"q": query, "format": "rss", "count": 20}, timeout=20)
+        if r.ok:
+            out = [e.link for e in feedparser.parse(r.content).entries if str(e.get("link", "")).startswith("https://")]
+    except requests.RequestException:
+        pass
+    if not out:
+        for url in ("https://html.duckduckgo.com/html/", "https://lite.duckduckgo.com/lite/"):
+            try:
+                r = HTTP.get(url, params={"q": query}, timeout=20)
+            except requests.RequestException:
+                continue
+            for a in BeautifulSoup(r.text, "html.parser").find_all("a", href=True):
+                m = re.search(r"[?&]uddg=([^&]+)", a["href"])
+                u = requests.utils.unquote(m.group(1)) if m else a["href"]
+                if u.startswith("https://") and "duckduckgo.com" not in u and u not in out:
+                    out.append(u)
+            if out:
+                break
+    prev = status.get(name, "")
+    n = int(re.search(r"\d+", prev).group(0)) if prev.startswith("ok") else 0
+    status[name] = f"ok: {n + 1} searches answered" if out else (prev if prev.startswith("ok") else "failed: no results (search engines refused)")
     return out[:limit]
 
 
@@ -1794,7 +1802,7 @@ def repair_model(i):
         f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
 
 
-REPAIR_VERSION = 4  # raise this after improving the release search, so releases that ran out of tries get new ones
+REPAIR_VERSION = 5  # raise this after improving the release search, so releases that ran out of tries get new ones
 
 
 def repair(items, cfg):
