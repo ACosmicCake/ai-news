@@ -1742,6 +1742,9 @@ def repair_model(i):
         f"({', '.join(urlsplit(p_['url']).netloc for p_ in pages)}); found{found or ' nothing new'}")
 
 
+REPAIR_VERSION = 2  # raise this after improving the release search, so releases that ran out of tries get new ones
+
+
 def repair(items, cfg):
     """Go over every recent story, new and old, and fill in what is missing. Each fix has a try counter on the
     story, so gaps are retried on later runs (and given up on only after several tries)."""
@@ -1818,7 +1821,11 @@ def repair(items, cfg):
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(safe(bsky_fix), bs))
 
-    for i in items:
+    for i in items:  # when the search gets better, every release gets a fresh round of tries
+        if i["c"] == "models" and i.get("rv", 0) < REPAIR_VERSION:
+            i["rv"] = REPAIR_VERSION
+            for k in ("rtry", "ctry2", "dtry", "gtry", "ctry", "xtry"):
+                i.pop(k, None)
         if i.get("mn") and re.search(r"[^\x00-\x7f]", i["mn"]) and "tl" not in i:
             i["tl"] = 1
             for k in ("dtry", "gtry", "rtry", "ctry"):
