@@ -4,7 +4,7 @@ and write docs/feed.json for the website.
 
 Environment:
   AI_API_KEY   API key for the model service (the OPENCODE_API_KEY secret).
-  AI_MODEL     Model id. Default: deepseek-v4-flash-free (OpenCode Zen).
+  AI_MODEL     Model id. Default: deepseek-v4.1-flash-free (OpenCode Zen).
   AI_API_BASE  OpenAI-compatible base URL. Default: https://opencode.ai/zen/v1
 """
 import hashlib
@@ -28,7 +28,7 @@ STATE = Path(os.environ.get("STATE_PATH", ROOT / "data" / "state.json"))
 
 API_BASE = (os.environ.get("AI_API_BASE") or "https://opencode.ai/zen/v1").rstrip("/")
 API_KEY = os.environ.get("AI_API_KEY", "")
-MODEL = os.environ.get("AI_MODEL") or "deepseek-v4-flash-free"
+MODEL = os.environ.get("AI_MODEL") or "deepseek-v4.1-flash-free"
 
 CATS = ["models", "research", "industry", "opensource", "robotics", "people", "uses"]
 WINDOW_DAYS = 3          # how far back to look for new stories
