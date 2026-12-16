@@ -378,6 +378,9 @@ Sections:
 Rules:
 - keep=false for anything not about AI or robotics, minor items (bug-fix-only releases, listicles, ads, deals, job posts), and low-substance social posts.
 - If two candidates cover the same event, keep the one with the better source and set keep=false on the other.
+- Taste: like a well-run r/singularity or r/accelerate, but trustworthy. Favor the pace of AI progress: capability jumps,
+  striking demos, benchmark records, forecasts and AGI timelines from credible people, and big-picture impact.
+  Keep rumors, unsourced leaks, hype and engagement bait out (keep=false), and rank evidence-backed stories higher.
 - The "hint" is the section the source usually belongs to; override it when the story fits another section better.
 - importance: 1 to 5, where 5 is major news that anyone following AI should know today.
 - title: a clear factual headline of at most 90 characters. For people posts, say who and the topic, like "Ethan Mollick on AI tutors".
