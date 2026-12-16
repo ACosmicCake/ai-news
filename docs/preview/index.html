@@ -92,8 +92,9 @@ h3 a:hover{text-decoration:underline;text-underline-offset:3px}
 .sounds{display:grid;gap:8px}.sounds audio{width:100%;height:40px}
 .panel>.shot{display:block;width:100%}.src a{color:var(--accent);text-decoration:none}
 blockquote{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:15px;line-height:1.5;white-space:pre-line;border-left:3px solid var(--c);overflow-wrap:anywhere}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.facts li{font-size:13px;background:var(--chip);border-radius:8px;padding:3px 9px;color:var(--body)}
+.facts{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.facts li{font-size:14px;line-height:1.45;color:var(--body);padding-left:14px;position:relative}
+.facts li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.6}
 .links{display:flex;flex-wrap:wrap;gap:0 18px;margin:0}
 .links a,.links button{font-size:14px;font-weight:500;color:var(--accent);background:none;border:0;padding:8px 0;text-decoration:none}
 
