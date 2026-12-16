@@ -1798,6 +1798,11 @@ def main():
         return
 
     if MODE == "release_probe":  # show what the release-details search sees for some models (saves nothing)
+        try:
+            r = HTTP.get(f"{API_BASE}/models", headers={"Authorization": f"Bearer {API_KEY}"}, timeout=30)
+            log("Models offered: " + json.dumps(r.json().get("data", []))[:6000])
+        except (requests.RequestException, ValueError) as e:
+            log(f"Model list failed: {e}")
         for name in (os.environ.get("PROBE") or "Qwen4-35B-A3B").split(","):
             name = name.strip()
             item = next((i for i in feed["items"] if i.get("mn") == name), None) or {"mn": name, "u": "", "imp": 5, "t": name}
