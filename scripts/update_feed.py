@@ -1214,7 +1214,11 @@ def page_info(url):
     for tag in soup(["script", "style", "nav", "footer", "header", "aside", "form"]):
         tag.decompose()
     main = soup.find("article") or soup.find("main") or soup.body or soup
-    text = re.sub(r"\s+", " ", main.get_text(" ", strip=True))
+    for cell in main.find_all(["td", "th"]):
+        cell.append(" | ")
+    for row in main.find_all("tr"):
+        row.append(" \u2028 ")  # a row break that survives the whitespace clean-up
+    text = re.sub(r"\s+", " ", main.get_text(" ", strip=True)).replace("\u2028", "\n")
     base = getattr(r, "url", url)
     media, seen_m = [], set()
 
@@ -1247,7 +1251,7 @@ def page_info(url):
         href = urljoin(base, a["href"])
         if href.startswith("https://") and urlsplit(href).netloc != urlsplit(base).netloc:
             links.append((href, a.get_text(" ", strip=True)[:80]))
-    return {"text": text[:20000], "yt": yt.group(1) if yt else None, "img": img, "media": media, "links": links,
+    return {"text": text[:150000], "yt": yt.group(1) if yt else None, "img": img, "media": media, "links": links,
             "tweet": f"https://x.com/{tw.group(1)}/status/{tw.group(2)}" if tw else None}
 
 
@@ -1295,6 +1299,51 @@ SCORE_RE = re.compile(r"\d{1,3}(?:\.\d+)?\s?%|\bElo\b|benchmark|MMLU|GPQA|SWE-?b
 BADGE_RE = re.compile(r"shields\.io|badge|logo|icon|avatar|\.svg(\?|$)|emoji|button|discord|wechat|twitter", re.I)
 
 
+TABLE_ROW_RE = re.compile(r"(?m)^\s*\|.*\|")
+IMG_SRC_RE = re.compile(r"(?:src=|\]\()[\"']?([^\"') ]+)")
+
+
+def score_excerpt(pages, name, limit=16000):
+    """The parts of the pages where the scores are (tables are often far down a model card), plus each page's start."""
+    parts = []
+    for p_ in pages:
+        t = p_["text"]
+        hits = [m.start() for m in SCORE_RE.finditer(t)]
+        hits += [m.start() for m in re.finditer(r"(?m)^.*\|.*\d.*\|", t)]  # table rows with numbers
+        size, chosen = 2500, []
+        if hits:
+            starts = range(0, max(1, len(t) - size // 2), size // 2)
+            dens = sorted(((sum(1 for h in hits if a <= h < a + size), a) for a in starts), reverse=True)
+            for n, a in dens:
+                if n < 3 or len(chosen) >= 6:
+                    break
+                if all(abs(a - b) >= size for b in chosen):
+                    chosen.append(a)
+        chunks = [t[:1500]] + [t[a: a + size] for a in sorted(chosen)]
+        parts.append(f"--- From {p_.get('url', 'the page')}:\n" + "\n[...]\n".join(chunks))
+    head = (f"The new model is {name}. Report only results of {name} itself. In a table that compares several "
+            f"models, read the column or row of {name}; put another model's number only in 'compare'.\n\n")
+    return head + "\n\n".join(parts)[:limit]
+
+
+def official(url, item):
+    """A page from the maker: its Hugging Face card, GitHub, or the site the release links to (not a news site)."""
+    host = urlsplit(url or "").netloc.lower().removeprefix("www.")
+    maker = re.sub(r"[^a-z]", "", (item.get("mn") or "").split()[0].split("-")[0].lower()) if item.get("mn") else ""
+    return bool(host) and (host in ("huggingface.co", "github.com", "arxiv.org") or host.endswith(MAKER_HOSTS)
+                           or (len(maker) >= 3 and maker[:5] in host.replace(".", "")) or url == item.get("lk"))
+
+
+MAKER_HOSTS = ("openai.com", "anthropic.com", "blog.google", "deepmind.google", "research.google", "ai.google.dev",
+               "cloud.google.com", "ai.meta.com", "mistral.ai", "x.ai", "qwenlm.github.io", "qwen.ai", "alibabacloud.com",
+               "deepseek.com", "nvidia.com", "microsoft.com", "amazon.science", "aws.amazon.com", "apple.com",
+               "moonshot.ai", "moonshot.cn", "z.ai", "zhipuai.cn", "minimax.io", "minimaxi.com", "bytedance.com",
+               "seed.bytedance.com", "klingai.com", "kling.ai", "runwayml.com", "lumalabs.ai", "elevenlabs.io",
+               "suno.com", "udio.com", "bfl.ai", "ideogram.ai", "midjourney.com", "stability.ai", "physicalintelligence.company",
+               "pi.website", "figure.ai", "1x.tech", "thinkingmachines.ai", "ai2.org", "allenai.org", "cohere.com",
+               "github.io")
+
+
 def has_scores(text):
     """Text that probably reports benchmark results."""
     return len(SCORE_RE.findall(text or "")) >= 3
@@ -1322,8 +1371,12 @@ def hf_model_card(item):
     words = search_words(item.get("mn") or "")
     if not words:
         return None
-    m = re.match(r"https://huggingface\.co/(?!spaces/|papers/|blog/|datasets/)([\w.-]+/[\w.-]+)", item.get("u", ""))
-    repo = m.group(1) if m else None
+    repo = None
+    for u in (item.get("u", ""), item.get("lk") or ""):
+        m = re.match(r"https://huggingface\.co/(?!spaces/|papers/|blog/|datasets/|api/)([\w.-]+/[\w.-]+)", u)
+        if m and app_matches(m.group(1), words) and not QUANT_RE.search(m.group(1)):
+            repo = m.group(1)
+            break
     try:
         if not repo:
             r = HTTP.get("https://huggingface.co/api/models", timeout=20,
@@ -1338,7 +1391,10 @@ def hf_model_card(item):
             return None
     except (requests.RequestException, ValueError, AttributeError, TypeError):
         return None
-    md = re.sub(r"\A---.*?\n---\s*\n", "", r.text, flags=re.S)[:60000]
+    front = re.match(r"\A---\n(.*?)\n---\s*\n", r.text, flags=re.S)
+    md = r.text[front.end():] if front else r.text
+    md = md[:150000] + ("\n\nEvaluation results listed in the card's metadata:\n" + front.group(1)[:20000]
+                        if front and "model-index" in front.group(1) else "")
     media, base = [], f"https://huggingface.co/{repo}/resolve/main/"
     for src in re.findall(r"!\[[^\]]*\]\(\s*([^)\s]+)", md) + re.findall(r"<img[^>]+src=[\"']([^\"']+)", md, re.I):
         u = urljoin(base, src)
@@ -1347,8 +1403,11 @@ def hf_model_card(item):
     for vid in YT_RE.findall(md):
         if {"t": "yt", "u": vid} not in media:
             media.append({"t": "yt", "u": vid})
-    text = re.sub(r"<[^>]+>", " ", md)
-    return {"text": re.sub(r"[ \t]+", " ", text)[:20000], "media": media[:8], "links": [], "img": None, "yt": None,
+    text = re.sub(r"</t[dh]>", " | ", md, flags=re.I)          # HTML tables keep one row per line
+    text = re.sub(r"</tr>|<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t]+", " ", text))
+    return {"text": text[:150000], "media": media[:8], "links": [], "img": None, "yt": None,
             "tweet": None, "url": f"https://huggingface.co/{repo}"}
 
 
@@ -1474,6 +1533,8 @@ def health(items, sources):
         ("Releases without benchmarks or launch pictures",
          [i for i in models if i["imp"] >= 3 and not i.get("bench") and not any(g["t"] == "img" for g in i.get("gal", []))],
          "rtry", 4),
+        ("Releases whose scores are not from the maker's own page",
+         [i for i in models if i.get("bench") and not i.get("bo")], "rtry", 4),
         ("Image, video, audio, robot and 3D releases without real output",
          [i for i in models if i.get("mo") in ("image", "video", "audio", "robotics", "3d")
           and not (i.get("demos") or i.get("civ") or i.get("yt") or any(g["t"] != "img" for g in i.get("gal", [])))],
@@ -1522,9 +1583,17 @@ def repair_model(i):
     pages = []
 
     def add(info, url, news=False):
-        if info and url not in [p_["url"] for p_ in pages]:
-            info.update(url=url, news=news)
+        """Keep one copy per address: the fuller one (a model card's raw text beats its web page)."""
+        if not info:
+            return
+        info.update(url=url, news=news)
+        same = next((p_ for p_ in pages if p_["url"].rstrip("/") == url.rstrip("/")), None)
+        if same is None:
             pages.append(info)
+        elif len(SCORE_RE.findall(info["text"])) + len(info["text"]) / 1e5 > len(SCORE_RE.findall(same["text"])) + len(same["text"]) / 1e5:
+            info["links"] = info.get("links") or same.get("links", [])
+            info["media"] = info.get("media") or same.get("media", [])
+            pages[pages.index(same)] = info
     if "news.google.com" in i["u"] or not any(h in i["u"] for h in NO_PAGE):
         add(open_page(i), i["u"])
     if i.get("lk") and not any(h in i["lk"] for h in NO_PAGE):
@@ -1539,17 +1608,21 @@ def repair_model(i):
         for p_ in news_pages(i["mn"]):
             add(p_, p_["url"], news=True)
     found = ""
-    if not i.get("bench"):
-        scored = sorted([p_ for p_ in pages if has_scores(p_["text"])], key=lambda p_: -len(SCORE_RE.findall(p_["text"])))
-        if scored:
-            text = f"The new model is {i['mn']}. Only report results for {i['mn']}.\n\n" + "\n\n".join(
-                p_["text"][:9000] for p_ in scored[:2])
-            bench, facts = benchmarks(text)
-            if bench:
-                i["bench"] = bench
-                found += f" {len(bench)} benchmarks"
-            if facts and not i.get("facts"):
-                i["facts"] = facts
+    scored = [p_ for p_ in pages if has_scores(p_["text"])]
+    for p_ in scored:
+        p_["off"] = official(p_["url"], i) and not p_["news"]
+    scored.sort(key=lambda p_: (not p_["off"], -len(SCORE_RE.findall(p_["text"]))))
+    log(f"  pages for {i['mn']}: " + "; ".join(f"{urlsplit(p_['url']).netloc} {len(p_['text'])} chars "
+                                              f"{len(SCORE_RE.findall(p_['text']))} score words" for p_ in pages))
+    have_official = i.get("bench") and i.get("bo")
+    if scored and not have_official and (not i.get("bench") or scored[0]["off"]):
+        use = [p_ for p_ in scored if p_["off"]][:2] or scored[:2]
+        bench, facts = benchmarks(score_excerpt(use, i["mn"]))
+        if bench:
+            i["bench"], i["bsrc"], i["bo"] = bench, use[0]["url"], int(bool(use[0]["off"]))
+            found += f" {len(bench)} benchmarks from {urlsplit(use[0]['url']).netloc}"
+        if facts and (not i.get("facts") or use[0]["off"]):
+            i["facts"] = facts
     gal = i.get("gal") or []
     for p_ in pages:
         if not p_["news"]:
@@ -1570,8 +1643,6 @@ def repair(items, cfg):
     if time.monotonic() - START > TIME_BUDGET + 600:
         log("Repair pass skipped: out of time")
         return items
-    recent = (NOW - timedelta(days=21)).isoformat()
-
     def safe(fn):
         def run(i):
             try:
@@ -1637,10 +1708,14 @@ def repair(items, cfg):
         list(pool.map(safe(bsky_fix), bs))
 
     # 4. releases: benchmarks, key facts and launch pictures from official pages
-    need = [i for i in items if i["c"] == "models" and i.get("mn") and i["d"] >= recent and i.get("rtry", 0) < 4
-            and (not i.get("bench") or not any(g["t"] == "img" for g in i.get("gal", [])))]
+    need = [i for i in items if i["c"] == "models" and i.get("mn") and i.get("rtry", 0) < 4
+            and (not i.get("bench") or not i.get("bo") or not any(g["t"] == "img" for g in i.get("gal", [])))]
+    for i in items:  # scores saved before their source was recorded get one more look for the maker's own page
+        if i.get("bench") and "bsrc" not in i and i.get("rtry", 0) >= 4 and "oldb" not in i:
+            i["oldb"], i["rtry"] = 1, 3
+            need.append(i)
     need.sort(key=lambda i: (-i["imp"], i.get("rtry", 0)))
-    need = need[:25]
+    need = need[:30]
 
     def fix_release(i):
         i["rtry"] = i.get("rtry", 0) + 1
@@ -1720,6 +1795,39 @@ def main():
             c = civitai_output({"mn": n_})
             log(f"Civitai {n_}: {status.get('Civitai (for model output)')}; {len(c or [])} safe items; "
                 f"{[x['u'][-50:] for x in (c or [])[:2]]}")
+        return
+
+    if MODE == "release_probe":  # show what the release-details search sees for some models (saves nothing)
+        for name in (os.environ.get("PROBE") or "Qwen4-35B-A3B").split(","):
+            name = name.strip()
+            item = next((i for i in feed["items"] if i.get("mn") == name), None) or {"mn": name, "u": "", "imp": 5, "t": name}
+            words = search_words(name)
+            r = HTTP.get("https://huggingface.co/api/models", timeout=20,
+                         params={"search": words[0], "sort": "likes", "direction": -1, "limit": 60})
+            ids = [x.get("id") for x in (r.json() if r.ok else [])]
+            log(f"== {name}: HF search {r.status_code}, {len(ids)} ids; matching: "
+                f"{[i for i in ids if i and app_matches(i, words)][:8]}")
+            card = hf_model_card(item)
+            if not card:
+                log("  no card")
+                continue
+            t = card["text"]
+            hits = [(m.start(), m.group(0)) for m in SCORE_RE.finditer(t)]
+            log(f"  card {card['url']}: {len(t)} chars, {len(hits)} score words, first at {[h[0] for h in hits[:8]]}, "
+                f"tables at {[m.start() for m in TABLE_ROW_RE.finditer(t)][:5]}, media {card['media'][:6]}")
+            r2 = HTTP.get(card["url"] + "/raw/main/README.md", timeout=20)
+            raw = r2.text
+            log(f"  raw README {r2.status_code}: {len(raw)} chars; <table> at {[m.start() for m in re.finditer('<table', raw)][:5]}; "
+                f"pipe rows {len(TABLE_ROW_RE.findall(raw))}; images {IMG_SRC_RE.findall(raw)[:10]}")
+            i0 = hits[0][0] if hits else 0
+            log("  text around the first score words: " + t[max(0, i0 - 300): i0 + 1500].replace("\n", " / "))
+            ex = score_excerpt([card], name)
+            log(f"  excerpt sent to the model: {len(ex)} chars: {ex[:800]!r}")
+            try:
+                bench, facts = benchmarks(ex)
+                log(f"  benchmarks: {bench}; facts: {facts}")
+            except (RuntimeError, ValueError) as e:
+                log(f"  benchmarks failed: {e}")
         return
 
     if MODE == "images":
@@ -1880,9 +1988,11 @@ def main():
                 add_notes(item, info["text"] if len(info["text"]) > 200 else c["text"])
             if (v.get("is_release") or v["section"] == "models") and MODE == "normal" and has_scores(info["text"]):
                 try:
-                    bench, facts = benchmarks(info["text"])
+                    bench, facts = benchmarks(score_excerpt([{"text": info["text"], "url": item["u"]}],
+                                                            item.get("mn") or item["t"]))
                     if bench:
-                        item["bench"] = bench
+                        item["bench"], item["bsrc"] = bench, item["u"]
+                        item["bo"] = int(official(item["u"], item))
                     if facts:
                         item["facts"] = facts
                 except (RuntimeError, ValueError) as e:

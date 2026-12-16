@@ -8,6 +8,9 @@ on:
       mode:
         description: "normal, notes (fill in Built with AI notes and release showcases for stories already on the site), images, collect or apply"
         default: normal
+      probe:
+        description: "only for mode probe or release_probe: model names to check, comma separated"
+        default: ""
 
 permissions:
   contents: write
@@ -33,6 +36,7 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_API_BASE: ${{ vars.AI_API_BASE }}
           RUN_MODE: ${{ inputs.mode || 'normal' }}
+          PROBE: ${{ inputs.probe }}
           GITHUB_TOKEN: ${{ github.token }}
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
