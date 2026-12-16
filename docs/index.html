@@ -140,6 +140,8 @@ blockquote{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);
 .tile16{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--chip);display:block}
 .tile16 img,.tile16 video,.tile16 iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
 .tile16 img{background:var(--chip)}
+button.tile16{width:100%;border:0;padding:0;cursor:zoom-in}
+a.tile16 .play{pointer-events:none}
 .tile16 .play span{width:44px;height:44px}
 .tile16 .play span::after{border-width:8px 0 8px 13px;margin-left:4px}
 .vt{font-size:13px;line-height:1.35;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -217,12 +219,22 @@ function bench(i){
 }
 
 const ytTile=(id,label)=>`<div class="tile16" data-yt="${id}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" onerror="this.style.visibility='hidden'"><button type="button" class="play" aria-label="Play ${esc(label)}"><span></span></button></div>`;
+// a Bluesky post with generated images (open in the viewer) or a video (opens the post)
+function bskyTile(v){
+ const pics=(Array.isArray(v.img)?v.img:[]).filter(u=>/^https:\/\//.test(u));
+ const cap=`<div class="vt">${esc(v.t)}</div><div class="vc">${esc(v.ch)} on Bluesky</div>`;
+ if(/^https:\/\//.test(v.vthumb||''))
+  return `<div><a class="tile16" href="${esc(v.bs)}" target="_blank" rel="noopener" aria-label="Play video on Bluesky"><img alt="" loading="lazy" src="${esc(v.vthumb)}" onerror="this.style.visibility='hidden'"><span class="play" aria-hidden="true"><span></span></span></a>${cap}</div>`;
+ if(!pics.length)return'';
+ return `<div><button type="button" class="tile16 shot1" data-full="${esc(pics[0])}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(pics[0])}" onerror="this.closest('.strip>div').remove()"></button>${cap}${pics.length>1?`<div class="vc">${pics.length} images · <a href="${esc(v.bs)}" target="_blank" rel="noopener">see all</a></div>`:''}</div>`;
+}
 function showcase(i){
  const top=topVideo(i);
  const all=(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='yt'?/^[\w-]{11}$/.test(m.u)&&m.u!==top:/^https:\/\//.test(m.u));
  const shots=all.filter(m=>m.t==='img'&&m.u!==i.img&&!/[-_=.](?:w|width)[-_=]?(?:[1-9]\d|[12]\d\d)\b/i.test(m.u)).slice(0,6);
  const gal=all.filter(m=>m.t!=='img').slice(0,6);
- const tests=(Array.isArray(i.demos)?i.demos:[]).filter(v=>/^[\w-]{11}$/.test(v.id)&&v.id!==top).slice(0,4);
+ const tests=(Array.isArray(i.demos)?i.demos:[]).filter(v=>v.id?/^[\w-]{11}$/.test(v.id)&&v.id!==top:/^https:\/\/bsky\.app\//.test(v.bs||'')).slice(0,6);
+ const apps=(Array.isArray(i.apps)?i.apps:[]).filter(a=>/^https:\/\/huggingface\.co\/spaces\//.test(a.u||'')).slice(0,3);
  let h='';
  if(shots.length)h+=`<div class="show"><p>From the launch${shots.length>1?` · ${shots.length} images, swipe`:''}</p><div class="shots${shots.length>1?' many':''}">${shots.map(m=>
   `<button type="button" class="shot" data-full="${esc(m.u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onload="if(this.naturalWidth<300)this.parentElement.remove()" onerror="this.parentElement.remove()"></button>`).join('')}</div></div>`;
@@ -231,7 +243,8 @@ function showcase(i){
   m.t==='video'?`<div><div class="tile16"><video src="${esc(m.u)}" controls playsinline muted preload="metadata"></video></div></div>`:
   `<div><a class="tile16" href="${esc(m.u)}" target="_blank" rel="noopener" aria-label="Open image"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onerror="this.closest('.strip>div').remove()"></a></div>`).join('')}</div></div>`;
  if(tests.length)h+=`<div class="show"><p>Made with ${esc(i.mn||'it')}</p><div class="strip">${tests.map(v=>
-  `<div>${ytTile(v.id,v.t)}<div class="vt">${esc(v.t)}</div><div class="vc">${esc([v.ch,v.views,v.ago].filter(Boolean).join(' · '))}</div></div>`).join('')}</div></div>`;
+  v.id?`<div>${ytTile(v.id,v.t)}<div class="vt">${esc(v.t)}</div><div class="vc">${esc([v.ch,v.views,v.ago].filter(Boolean).join(' · '))}</div></div>`:bskyTile(v)).join('')}</div></div>`;
+ if(apps.length)h+=`<p class="links">${apps.map(a=>`<a href="${esc(a.u)}" target="_blank" rel="noopener">Try it: ${esc(a.n)}</a>`).join('')}</p>`;
  return h;
 }
 function notes(i){
@@ -327,7 +340,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='lbi'){e.target.classList.toggle('big');return}
   if(e.target.closest('#lbo'))return;
   closeViewer();return}
- const z=e.target.closest('.shot,.media.zoom');
+ const z=e.target.closest('.shot,.shot1,.media.zoom');
  if(z&&!e.target.closest('.play')){openViewer(z.dataset.full);return}
  const mb=e.target.closest('.chip.mod');
  if(mb){mod=mb.dataset.m;store.set('mod',mod);render();return}

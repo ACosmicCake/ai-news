@@ -477,6 +477,15 @@ def youtube_search(query, words, limit=20):
             v = o.get("videoRenderer")
             if isinstance(v, dict) and v.get("videoId"):
                 found.append(v)
+            r = o.get("reelItemRenderer")  # a Short (older layout)
+            if isinstance(r, dict) and r.get("videoId"):
+                found.append({"videoId": r["videoId"], "title": r.get("headline") or {}, "short": True})
+            sl = o.get("shortsLockupViewModel")  # a Short (newer layout)
+            if isinstance(sl, dict):
+                vid = (((sl.get("onTap") or {}).get("innertubeCommand") or {}).get("reelWatchEndpoint") or {}).get("videoId")
+                title = ((sl.get("overlayMetadata") or {}).get("primaryText") or {}).get("content")
+                if vid and title:
+                    found.append({"videoId": vid, "title": {"simpleText": title}, "short": True})
             for x in o.values():
                 walk(x)
         elif isinstance(o, list):
@@ -492,6 +501,8 @@ def youtube_search(query, words, limit=20):
             continue
         length = txt(v.get("lengthText"))
         secs = sum(int(x) * 60 ** k for k, x in enumerate(reversed(length.split(":")))) if re.fullmatch(r"[\d:]+", length) else None
+        if v.get("short"):
+            secs = secs or 59
         out.append({"id": v["videoId"], "t": title[:120], "ch": txt(v.get("ownerText"))[:60],
                     "ago": txt(v.get("publishedTimeText"))[:30], "views": txt(v.get("shortViewCountText"))[:20],
                     "len": secs})
@@ -517,12 +528,66 @@ DEMO_QUERIES = {
 }
 DEMO_PROMPT = """You choose YouTube videos that show what a new AI model actually produces, for a viewer who wants to
 judge its output with their own eyes. Keep only videos that ARE the output: AI-generated short films, music videos or
-songs, showcase reels, sample compilations, official launch clips from the model's maker, or screen recordings of the
-model working with no presenter. Reject every video where a person talks or narrates: reviews, news, tutorials,
+songs, showcase reels, sample compilations, official launch clips from the model's maker, YouTube Shorts that are
+just a generated clip or song, or screen recordings of the model working with no presenter. Reject every video where a person talks or narrates: reviews, news, tutorials,
 explainers, reactions, commentary comparisons, "is here", "changes everything" and other clickbait. Use the title,
 channel and length (pure output is usually short; videos over 10 minutes are almost never pure output).
 When unsure, reject. Never invent ids.
-Reply with only JSON: {"keep": ["id1", "id2"]}, best first, at most 4. Reply {"keep": []} if none qualify."""
+Bluesky posts (ids starting with "b") are posts with images or a video: keep those whose text shows the media is
+something the person generated with this model (a prompt, "made with", a result), not a screenshot of news, a chart
+or a meme about it.
+Reply with only JSON: {"keep": ["id1", "id2"]}, best first, at most 6. Reply {"keep": []} if none qualify."""
+
+
+def bsky_output(name, words):
+    """Bluesky posts that name the model and carry images or a video (people posting what they generated)."""
+    try:
+        r = HTTP.get("https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts", timeout=20, params={
+            "q": name, "sort": "top", "limit": 50, "since": (NOW - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")})
+        if not r.ok:
+            return None
+        posts = r.json().get("posts", [])
+    except (requests.RequestException, ValueError, AttributeError, TypeError):
+        return None
+    out = []
+    for post in posts:
+        text = (post.get("record") or {}).get("text") or ""
+        low = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", text.lower()))
+        if not all(w in low for w in words):
+            continue
+        embed = post.get("embed") or {}
+        media = embed.get("media") or embed  # recordWithMedia wraps the media
+        pics = [clean_img(i.get("fullsize") or i.get("thumb")) for i in (media.get("images") or [])]
+        pics = [x for x in pics if x][:4]
+        vthumb = clean_img(media.get("thumbnail")) if "video" in str(media.get("$type", "")) else None
+        if not pics and not vthumb:
+            continue
+        handle = (post.get("author") or {}).get("handle", "")
+        rkey = post.get("uri", "").rsplit("/", 1)[-1]
+        out.append({"bs": f"https://bsky.app/profile/{handle}/post/{rkey}", "t": text[:200], "ch": f"@{handle}",
+                    "img": pics, "vthumb": vthumb, "likes": post.get("likeCount", 0)})
+    out.sort(key=lambda x: -x["likes"])
+    return out[:12]
+
+
+def hf_apps(item):
+    """Hugging Face Spaces (demo apps) where the model can be tried."""
+    words = search_words(item.get("mn") or "")
+    if not words:
+        return []
+    m = re.match(r"https://huggingface\.co/(?!spaces/|papers/|blog/)([\w.-]+/[\w.-]+)", item.get("u", ""))
+    try:
+        if m:  # an open model: Spaces that use it
+            r = HTTP.get(f"https://huggingface.co/api/models/{m.group(1)}", params={"expand[]": "spaces"}, timeout=20)
+            ids = (r.json().get("spaces") or [])[:5] if r.ok else []
+        else:
+            r = HTTP.get("https://huggingface.co/api/spaces", timeout=20,
+                         params={"search": words[0], "sort": "likes", "direction": -1, "limit": 20})
+            ids = [sp["id"] for sp in (r.json() if r.ok else []) if all(
+                w in re.sub(r"[^a-z0-9.]+", " ", sp["id"].lower().replace("-", " ")) for w in words[:1])]
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return [{"n": sid.split("/")[-1].replace("-", " ")[:60], "u": f"https://huggingface.co/spaces/{sid}"} for sid in ids[:3]]
 
 
 def demo_videos(item):
@@ -544,24 +609,38 @@ def demo_videos(item):
             if v["id"] in found or TALK_RE.search(v["t"]) or (v["len"] and v["len"] > 15 * 60):
                 continue
             found[v["id"]] = v
-    if not ok_any:
+    posts = bsky_output(name, words)
+    if not ok_any and posts is None:
         return None
-    log(f"  demos for {name}: {named} videos name it, {len(found)} are not talk by title")
-    if not found:
+    posts = posts or []
+    log(f"  demos for {name}: {named} videos name it, {len(found)} are not talk by title, {len(posts)} Bluesky posts with media")
+    if not found and not posts:
         return []
-    rows = [{"id": v["id"], "title": v["t"], "channel": v["ch"],
-             "length": f"{v['len'] // 60}:{v['len'] % 60:02d}" if v["len"] else "?"} for v in list(found.values())[:25]]
+    rows = [{"id": v["id"], "title": v["t"], "channel": v["ch"] or "(a YouTube Short)",
+             "length": f"{v['len'] // 60}:{v['len'] % 60:02d}" if v["len"] else "?"} for v in list(found.values())[:30]]
+    by_post = {f"b{n}": p_ for n, p_ in enumerate(posts)}
+    rows += [{"id": k, "title": p_["t"], "channel": p_["ch"] + " on Bluesky",
+              "length": "video post" if p_["vthumb"] else f"{len(p_['img'])} image post"} for k, p_ in by_post.items()]
     try:
         keep = parse_json(chat(DEMO_PROMPT, json.dumps({"model": name, "kind": item.get("mo") or "", "videos": rows},
                                                        ensure_ascii=False), max_tokens=4000)).get("keep", [])
     except (RuntimeError, ValueError) as e:
         log(f"  demo video choice failed for {name}: {e}")
         return None
-    return [{k: found[i][k] for k in ("id", "t", "ch", "ago", "views")} for i in keep if i in found][:4]
+    picked = []
+    for k in keep:
+        if k in found:
+            picked.append({f: found[k][f] for f in ("id", "t", "ch", "ago", "views")})
+        elif k in by_post:
+            picked.append({f: by_post[k][f] for f in ("bs", "t", "ch", "img", "vthumb")})
+    picked = picked[:6]
+    log(f"  demos for {name}: kept {len(picked)} of {[r_['title'][:40] for r_ in rows][:14]}")
+    return picked
 
 
 def search_words(name):
     """'Kling 4.5' -> ['kling', '4.5']: words a video title must contain to count as about this model."""
+    name = re.split(r"[,;/]| and ", name)[0]  # "HiDream-O1-Video, HiDream-A1" -> the first model
     words = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", name.lower())).split()
     return [w for w in words if w not in ("ai", "the", "model", "preview", "beta")][:3]
 
@@ -997,7 +1076,12 @@ def page_info(url):
         add("img", clean_img(src, base))
     yt = YT_RE.search(html_str)
     tw = TWEET_RE.search(html_str)
-    return {"text": text[:20000], "yt": yt.group(1) if yt else None, "img": img, "media": media,
+    links = []
+    for a in main.find_all("a", href=True)[:300]:
+        href = urljoin(base, a["href"])
+        if href.startswith("https://") and urlsplit(href).netloc != urlsplit(base).netloc:
+            links.append((href, a.get_text(" ", strip=True)[:80]))
+    return {"text": text[:20000], "yt": yt.group(1) if yt else None, "img": img, "media": media, "links": links,
             "tweet": f"https://x.com/{tw.group(1)}/status/{tw.group(2)}" if tw else None}
 
 
@@ -1163,6 +1247,25 @@ def main():
 
     def showcase(item, info):
         gal = [m for m in (info or {}).get("media", []) if m["u"] not in (item.get("yt"), item.get("img"))]
+        words = search_words(item.get("mn") or "")
+        if info and words and not [m for m in gal if m["t"] != "img"]:
+            # news articles often only link to the launch: follow links that name the model
+            skip = ("twitter.com", "x.com", "facebook.com", "linkedin.com", "reddit.com", "instagram.com",
+                    "threads.net", "t.co", "bsky.app", "news.google.com", "apple.com/app", "play.google.com")
+            followed = 0
+            for href, label in info.get("links", []):
+                hay = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", (href + " " + label).lower()))
+                if words[0] not in hay or any(d in href for d in skip):
+                    continue
+                y = YT_RE.search(href)
+                if y:
+                    gal.append({"t": "yt", "u": y.group(1)})
+                    continue
+                if followed >= 2:
+                    continue
+                followed += 1
+                sub = page_info(href)
+                gal += [m for m in (sub or {}).get("media", []) if m not in gal]
         if gal:
             item["gal"] = gal[:10]
 
@@ -1216,7 +1319,8 @@ def main():
     log(f"Opened {len(to_open)} article pages ({elapsed()})")
 
     if MODE in ("normal", "notes"):
-        recent_models = [i for i in feed["items"] if i["c"] == "models" and not i.get("demos") and i.get("dtry", 0) < 6
+        recent_models = [i for i in feed["items"] if i["c"] == "models" and (len(i.get("demos") or []) < 2 or "apps" not in i)
+                         and i.get("dtry", 0) < 6
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
         unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
                    and "named" not in i][:80]
@@ -1239,13 +1343,16 @@ def main():
 
         def old_showcase(i):
             info = open_page(i)
+            had = i.get("gal", [])
             showcase(i, info)
+            if had and i.get("gal") is not had:  # keep earlier images, add what was found now
+                i["gal"] = (had + [m for m in i["gal"] if m not in had])[:10]
             if info and info["img"] and not i.get("img"):
                 i["img"] = info["img"]
             i["gtry"] = i.get("gtry", 0) + 1
         with ThreadPoolExecutor(max_workers=8) as pool:
-            list(pool.map(old_showcase, [i for i in feed["items"] if i["c"] == "models" and "gal" not in i
-                                         and i.get("gtry", 0) < 2 and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]))
+            list(pool.map(old_showcase, [i for i in feed["items"] if i["c"] == "models"
+                                         and not any(m["t"] != "img" for m in i.get("gal", [])) and i.get("gtry", 0) < 3 and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]))
 
         talkers = {f"YouTube · @{y['handle']}" for y in cfg.get("youtube", []) if y.get("talk")}
         for i in feed["items"]:
@@ -1254,11 +1361,24 @@ def main():
                 i.pop("yt", None)
 
         def demos(i):
-            if i.get("mn") and not i.get("demos") and i.get("dtry", 0) < 6:
+            try:
+                find_output(i)
+            except Exception as e:  # one release's search must never stop the run
+                log(f"  output search failed for {i.get('mn')}: {type(e).__name__}: {e}")
+
+        def find_output(i):
+            if i.get("mn") and len(i.get("demos") or []) < 2 and i.get("dtry", 0) < 6:
                 vids = demo_videos(i)
                 if vids is not None:
-                    i["demos"] = [v for v in vids if v["id"] != i.get("yt")]
+                    old = i.get("demos") or []
+                    have = {v.get("id") or v.get("bs") for v in old}
+                    i["demos"] = (old + [v for v in vids if (v.get("id") or v.get("bs")) not in have
+                                         and not (v.get("id") and v["id"] == i.get("yt"))])[:6]
                     i["dtry"] = i.get("dtry", 0) + 1
+            if i.get("mn") and "apps" not in i:
+                apps = hf_apps(i)
+                if apps is not None:
+                    i["apps"] = apps
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(demos, [i for i in new_items + recent_models if i["c"] == "models"]))
         log(f"Looked for launch media and output-only demo videos ({elapsed()})")
