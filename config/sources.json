@@ -101,7 +101,7 @@
     },
     {
       "name": "Import AI",
-      "url": "https://importai.substack.com/feed",
+      "url": "https://jack-clark.net/feed/",
       "hint": "people",
       "author": "Jack Clark"
     },
@@ -135,7 +135,7 @@
     },
     {
       "name": "Don't Worry About the Vase",
-      "url": "https://thezvi.substack.com/feed",
+      "url": "https://thezvi.wordpress.com/feed/",
       "hint": "people",
       "author": "Zvi Mowshowitz"
     },
@@ -159,19 +159,13 @@
     },
     {
       "name": "Epoch AI",
-      "url": "https://epochai.substack.com/feed",
+      "url": "https://epoch.ai/feed.xml",
       "hint": "research"
     },
     {
       "name": "METR",
       "url": "https://metr.org/feed.xml",
       "hint": "research"
-    },
-    {
-      "name": "Rising Tide",
-      "url": "https://helentoner.substack.com/feed",
-      "hint": "people",
-      "author": "Helen Toner"
     },
     {
       "name": "r/LocalLLaMA",
@@ -253,6 +247,38 @@
     },
     {
       "handle": "DwarkeshPatel",
+      "hint": "people"
+    },
+    {
+      "handle": "lexfridman",
+      "hint": "people"
+    },
+    {
+      "handle": "NoPriorsPodcast",
+      "hint": "people"
+    },
+    {
+      "handle": "BigTechnologyPodcast",
+      "hint": "people"
+    },
+    {
+      "handle": "ycombinator",
+      "hint": "people"
+    },
+    {
+      "handle": "a16z",
+      "hint": "people"
+    },
+    {
+      "handle": "sequoiacapital",
+      "hint": "people"
+    },
+    {
+      "handle": "LatentSpacePod",
+      "hint": "people"
+    },
+    {
+      "handle": "CognitiveRevolutionPodcast",
       "hint": "people"
     }
   ],

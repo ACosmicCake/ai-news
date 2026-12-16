@@ -369,10 +369,11 @@ For each candidate, decide whether it belongs in the feed and write it up.
 Sections:
 - models: a new AI model or major model version announced or released (language, image, video, audio, open-weight).
 - research: research papers and scientific results.
-- industry: companies, products and features, funding, acquisitions, chips and compute, policy, regulation, lawsuits.
+- industry: companies, product and feature launches, funding, acquisitions, chips and compute, policy, regulation, lawsuits.
 - opensource: open-source projects, developer tools, frameworks, libraries, SDK and app releases.
 - robotics: robots, humanoids, self-driving, embodied AI.
-- people: commentary, opinions or announcements written or posted by a known AI figure themselves.
+- people: commentary, opinions or announcements by a known AI figure themselves, and interviews, podcasts and talks
+  with AI leaders (for example Demis Hassabis, Dario Amodei, Sam Altman). Keep interviews with major AI leaders.
 - uses: how people actually use AI: things people built, workflows, case studies, usage surveys, viral uses.
 
 Rules:

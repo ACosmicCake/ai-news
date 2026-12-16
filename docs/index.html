@@ -96,7 +96,7 @@ footer ul{columns:2 220px;padding-left:18px}
 <footer class="pad"><details><summary>Sources and status</summary><div id="src"></div></details></footer>
 <script>
 {
-const CATS=[['models','Model releases'],['research','Research'],['industry','Industry'],['opensource','Open source & tools'],['robotics','Robotics'],['people','AI figures'],['uses','How people use AI']];
+const CATS=[['models','Model releases'],['research','Research'],['industry','Products & industry'],['opensource','Open source & tools'],['robotics','Robotics'],['people','AI figures & interviews'],['uses','How people use AI']];
 const NAME=Object.fromEntries(CATS);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,11 +145,11 @@ function render(){
  const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
  $('#chips').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cat===k}">${esc(n)} <b>${k==='all'?feed.items.length:counts[k]||0}</b></button>`).join('');
  const list=visible();
- const recent=Date.now()-2*864e5;
- const top=cat==='all'&&!query?[...feed.items].filter(i=>new Date(i.d)>recent&&i.imp>=4).sort((a,b)=>b.imp-a.imp||(b.d>a.d?1:-1)).slice(0,3):[];
+ const recent=Date.now()-3*864e5;
+ const top=cat==='all'&&!query?[...feed.items].filter(i=>new Date(i.d)>recent&&i.imp>=4).sort((a,b)=>b.imp-a.imp||(b.d>a.d?1:-1)).slice(0,5):[];
  $('#top').innerHTML=top.length?`<h2>Top stories</h2>${top.map(card).join('')}`:'';
  const skip=new Set(top.map(i=>i.id));
- const rest=list.filter(i=>!skip.has(i.id));
+ const rest=list.filter(i=>!skip.has(i.id)).sort((a,b)=>dayKey(b.d)-dayKey(a.d)||(b.imp||0)-(a.imp||0)||(b.d>a.d?1:-1));
  if(!feed.items.length){$('#feed').innerHTML=`<div class="empty"><p>No stories yet.</p><p>The news job runs every 3 days. After its first run, stories appear here.</p></div>`;return}
  if(!rest.length&&!top.length){$('#feed').innerHTML=`<div class="empty"><p>Nothing matches.</p><p>Try another section or clear the search.</p></div>`;return}
  let html='',day=0;
