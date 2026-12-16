@@ -7,6 +7,7 @@ Environment:
   AI_MODEL     Model id. Default: deepseek-v4.1-flash (OpenCode Zen).
   AI_API_BASE  OpenAI-compatible base URL. Default: https://opencode.ai/zen/v1
 """
+import base64
 import hashlib
 import io
 import json
@@ -1031,11 +1032,15 @@ def safely(job):
 
 # ---------------------------------------------------------------- model
 
-def chat(system, user, max_tokens=6000):
+def chat(system, user, max_tokens=6000, images=None):
+    """images: data URLs of pictures for the model to look at (benchmark charts)."""
     if os.environ.get("AI_FAKE"):  # offline testing
-        return fake_chat(user)
-    body = {"model": MODEL, "max_tokens": max_tokens, "temperature": 0.2,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        return fake_chat(("[with %d images] " % len(images) if images else "") + user)
+    content = [{"type": "text", "text": user}] + [{"type": "image_url", "image_url": {"url": u}} for u in images] \
+        if images else user
+    body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
+            "temperature": 0.1 if images else 0.2,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
     for attempt in range(5):
         try:
             r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=150,
@@ -1223,7 +1228,7 @@ def page_info(url):
     media, seen_m = [], set()
 
     def add(kind, u):
-        if u and u not in seen_m and sum(1 for m in media if m["t"] == kind) < {"yt": 4, "video": 4, "img": 8}[kind]:
+        if u and u not in seen_m and sum(1 for m in media if m["t"] == kind) < {"yt": 4, "video": 4, "img": 8, "audio": 6}[kind]:
             seen_m.add(u)
             media.append({"t": kind, "u": u})
     for vid in YT_RE.findall(str(main)):
@@ -1234,6 +1239,13 @@ def page_info(url):
                 u = urljoin(base, src)
                 if u.startswith("https://") and re.search(r"\.(mp4|webm|mov)(\?|$)", u, re.I):
                     add("video", u)
+                    break
+    for au in main.find_all("audio"):
+        for src in [au.get("src")] + [s_.get("src") for s_ in au.find_all("source")]:
+            if src:
+                u = urljoin(base, src)
+                if u.startswith("https://") and re.search(r"\.(mp3|wav|ogg|m4a|flac|opus)(\?|$)", u, re.I):
+                    add("audio", u)
                     break
     for im in main.find_all("img"):
         src = im.get("src") or im.get("data-src") or ""
@@ -1268,6 +1280,49 @@ def benchmarks(text):
         bench.append({"name": name, "value": value, "pct": pct, "vs": str(b.get("compare") or "")[:70]})
     facts = [str(f).strip()[:70] for f in data.get("facts", [])[:4] if str(f).strip()]
     return bench, facts
+
+
+CHART_PROMPT = """You see pictures from the launch page of a new AI model. If a picture is a benchmark chart or
+table, read the results of the new model from it. Only report numbers you can read clearly in the picture; never guess
+or estimate a bar's height. If no picture shows benchmark results, reply {"benchmarks": [], "facts": []}.
+- benchmarks: at most 8, best-known first. "value" exactly as printed (for example "78.2" or "78.2%"). "pct" is the
+  number when the benchmark is a percentage or a 0-100 score, otherwise null. "compare": the best other model in the
+  same chart with its number, like "GPT-5: 74.1", or "".
+- facts: [].
+Reply with only JSON: {"benchmarks": [{"name": "", "value": "", "pct": null, "compare": ""}], "facts": []}"""
+CHART_RE = re.compile(r"score|bench|perf|eval|result|chart|compar|leaderboard|metric|radar|table", re.I)
+
+
+def as_data_url(url):
+    """Download a picture for the model to look at (it may not be able to fetch it itself)."""
+    try:
+        r = HTTP.get(url, timeout=20)
+        kind = r.headers.get("content-type", "").split(";")[0]
+        if not r.ok or not kind.startswith("image/") or kind == "image/svg+xml" or len(r.content) > 6_000_000:
+            return None
+    except requests.RequestException:
+        return None
+    return f"data:{kind};base64," + base64.b64encode(r.content).decode()
+
+
+def chart_scores(name, urls):
+    """Benchmark scores read from launch pictures, for releases that publish them only as a chart.
+    Returns (bench, picture url) or ([], None)."""
+    urls = sorted(dict.fromkeys(urls), key=lambda u: not CHART_RE.search(u))[:3]
+    pics = [(u, d) for u in urls for d in [as_data_url(u)] if d]
+    if not pics:
+        return [], None
+    data = parse_json(chat(CHART_PROMPT, f"The new model is {name}. Report only its own results.",
+                           max_tokens=4000, images=[d for _, d in pics]))
+    bench = []
+    for b in data.get("benchmarks", [])[:8]:
+        nm, value = str(b.get("name", "")).strip()[:70], str(b.get("value", "")).strip()[:20]
+        if not nm or not re.search(r"\d", value):
+            continue
+        pct = b.get("pct")
+        pct = float(pct) if isinstance(pct, (int, float)) and 0 <= pct <= 100 else None
+        bench.append({"name": nm, "value": value, "pct": pct, "vs": str(b.get("compare") or "")[:70]})
+    return bench, (pics[0][0] if bench else None)
 
 
 def build_notes(title, summary, text):
@@ -1407,7 +1462,9 @@ def hf_model_card(item):
     text = re.sub(r"</tr>|<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t]+", " ", text))
-    return {"text": text[:150000], "media": media[:8], "links": [], "img": None, "yt": None,
+    links = [(u, label[:80]) for label, u in re.findall(r"\[([^\]]*)\]\((https://[^)\s]+)\)", md)]
+    links += [(u, "") for u in re.findall(r"<a[^>]+href=[\"'](https://[^\"']+)", md, re.I)]
+    return {"text": text[:150000], "media": media[:8], "links": links[:200], "img": None, "yt": None,
             "tweet": None, "url": f"https://huggingface.co/{repo}"}
 
 
@@ -1623,6 +1680,16 @@ def repair_model(i):
             found += f" {len(bench)} benchmarks from {urlsplit(use[0]['url']).netloc}"
         if facts and (not i.get("facts") or use[0]["off"]):
             i["facts"] = facts
+    if not i.get("bo") and not (i.get("bench") and not i.get("bimg") and scored and scored[0]["off"]):
+        # the scores may only be in a picture (Qwen puts its benchmark table in an image)
+        pics = [m["u"] for p_ in pages if official(p_["url"], i) and not p_["news"] for m in p_.get("media", [])
+                if m["t"] == "img" and not BADGE_RE.search(m["u"])]
+        if pics and i.get("ctry2", 0) < 2:
+            i["ctry2"] = i.get("ctry2", 0) + 1
+            bench, pic = chart_scores(i["mn"], pics)
+            if bench:
+                i.update(bench=bench, bsrc=pic, bo=1, bimg=1)
+                found += f" {len(bench)} benchmarks read from a launch chart"
     gal = i.get("gal") or []
     for p_ in pages:
         if not p_["news"]:
