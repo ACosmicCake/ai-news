@@ -417,8 +417,8 @@ def hf_trending(cfg):
     for m in r.json():
         mid = m.get("id") or m.get("modelId")
         d = parse_time(m.get("createdAt"))
-        if not mid or not d or d < NOW - timedelta(days=10):
-            continue
+        if not mid or not d or d < NOW - timedelta(days=10) or QUANT_RE.search(mid):
+            continue  # quantized and uncensored copies of a model are not new models
         out.append(cand(f"https://huggingface.co/{mid}", f"{mid} is trending on Hugging Face",
                         f"New model on Hugging Face. Task: {m.get('pipeline_tag') or 'unknown'}. "
                         f"Likes: {m.get('likes', 0)}. Downloads: {m.get('downloads', 0)}.",
@@ -531,8 +531,7 @@ def youtube_search(query, words, limit=20):
     out = []
     for v in found:
         title = txt(v.get("title"))
-        low = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", title.lower()))
-        if not re.fullmatch(r"[\w-]{11}", v["videoId"]) or not all(w in low for w in words):
+        if not re.fullmatch(r"[\w-]{11}", v["videoId"]) or not has_words(title, words):
             continue
         if "#short" in title.lower() or "/shorts/" in json.dumps(v.get("navigationEndpoint") or {}):
             continue  # YouTube Shorts are not used
@@ -619,8 +618,7 @@ def bsky_output(name, words):
     out = []
     for post in posts:
         text = (post.get("record") or {}).get("text") or ""
-        low = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", text.lower()))
-        if not all(w in low for w in words):
+        if not has_words(text, words):
             continue
         embed = post.get("embed") or {}
         media = embed.get("media") or embed  # recordWithMedia wraps the media
@@ -688,7 +686,10 @@ def civitai_output(item, limit=6):
 def app_matches(space_id, words):
     """A demo app counts only if its name has every word of the model name, version included
     ('ideogram-4.6' matches Ideogram 4.6; 'seedance-2-5' does not match Seedance 2.6)."""
-    flat = re.sub(r"[^a-z0-9]", "", space_id.split("/")[-1].lower())
+    flat = re.sub(r"[^a-z0-9]", "", plain(space_id.split("/")[-1]))
+    joined = "".join(re.sub(r"[^a-z0-9]", "", w) for w in words)
+    if len(joined) < 6:  # 'pi 1': the name must appear as one piece ('pi1', 'pi-1')
+        return joined in flat
     return all(re.sub(r"[^a-z0-9]", "", w) in flat for w in words)
 
 
@@ -759,11 +760,36 @@ def demo_videos(item):
     return picked
 
 
+GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "θ": "theta", "λ": "lambda",
+         "μ": "mu", "π": "pi", "σ": "sigma", "τ": "tau", "φ": "phi", "χ": "chi", "ψ": "psi", "ω": "omega"}
+
+
+def plain(text):
+    """Lower case, Greek letters spelled out ('π1' -> 'pi 1'), 'v6.1' -> '6.1', other symbols -> spaces."""
+    t = (text or "").lower()
+    for g, w in GREEK.items():
+        t = t.replace(g, f" {w} ")
+    return re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", t))
+
+
+def has_words(text, words):
+    """Every word of the model name is in the text (short words like 'pi' or '1' only as whole words)."""
+    low = plain(text)
+
+    def one(w):
+        if len(w) > 3:
+            return w in low
+        before = r"(?<![0-9.])" if w[0].isdigit() else r"(?<![a-z0-9])"   # 'kling4.5' still counts for '4.5'
+        after = r"(?![0-9]|\.\d)" if w[-1].isdigit() else r"(?![a-z])"
+        return re.search(before + re.escape(w) + after, low) is not None
+    return all(one(w) for w in words)
+
+
 def search_words(name):
     """'Kling 4.5' -> ['kling', '4.5']: words a video title must contain to count as about this model."""
     name = re.split(r"[,;/]| and ", name)[0]  # "HiDream-O1-Video, HiDream-A1" -> the first model
-    words = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", name.lower())).split()
-    return [w for w in words if w not in ("ai", "the", "model", "preview", "beta")][:3]
+    words = plain(name).split()
+    return [w for w in words if w not in ("ai", "the", "model", "preview")][:3]
 
 
 # ---------------------------------------------------------------- leaderboards
@@ -1154,7 +1180,8 @@ Write in English. Reply with only JSON: {"kind": "build", "how": "", "shows": ""
 
 BENCH_PROMPT = """From the announcement text below, extract the benchmark results reported for the new model, and a few key facts.
 Only use numbers and facts that appear in the text. Do not guess.
-- benchmarks: at most 8, best-known benchmarks first. "value" exactly as written (for example "78.2%" or "1450"). "pct" is the number if the value is a percentage, otherwise null. "compare" is an optional short comparison stated in the text (for example "GPT-5: 74.1%"), or "".
+- benchmarks: at most 8, best-known benchmarks first. "name" is the benchmark's short name (at most 40 characters,
+  like "SWE-bench Verified"), not a sentence. "value" exactly as written (for example "78.2%" or "1450"). "pct" is the number if the value is a percentage, otherwise null. "compare" is an optional short comparison stated in the text (for example "GPT-5: 74.1%"), or "".
 - facts: at most 4 short facts of at most 60 characters each: context window, price, sizes, where it is available.
 - Write benchmark names and facts in English, even when the text is in another language.
 Reply with only JSON: {"benchmarks": [{"name": "", "value": "", "pct": null, "compare": ""}], "facts": [""]}
@@ -1408,9 +1435,9 @@ def naming_links(links, words, limit=3):
     """Outside links (blog, model card, launch page) whose address or text names the model."""
     out = []
     for href, label in links or []:
-        hay = re.sub(r"\bv(?=\d)", "", re.sub(r"[^a-z0-9.]+", " ", (href + " " + label).lower()))
+        hay = plain(href + " " + label)
         flat = re.sub(r"[^a-z0-9]", "", hay)
-        if not words or words[0] not in hay or any(d in href for d in LINK_SKIP):
+        if not words or not has_words(hay, words[:1]) or any(d in href for d in LINK_SKIP):
             continue
         if len(words) > 1 and re.sub(r"[^a-z0-9]", "", words[1]) not in flat:
             continue  # the version must match too (a link to Kling 2.1 is no help for Kling 4.5)
@@ -1538,21 +1565,30 @@ def x_post(url):
         if isinstance(ent, dict) and str(ent.get("replacement") or "").startswith("https://"):
             links.append(ent["replacement"])
     link = next((l_ for l_ in links if not any(d in l_ for d in ("x.com/", "twitter.com/", "t.co/"))), None)
-    return {"link": link, "img": img, "text": tw.get("text") or ""}
+    vids = [v.get("url") for v in videos if str(v.get("url") or "").startswith("https://")][:2]
+    return {"link": link, "img": img, "text": tw.get("text") or "", "videos": vids}
 
 
 def model_key(name):
     """'Nano Banana 3', 'nano-banana-3' and 'Nano Banana v3' are the same model."""
-    return re.sub(r"[^a-z0-9.]", "", re.sub(r"\bv(?=\d)", "", (name or "").lower())).strip(".")
+    return re.sub(r"[^a-z0-9.]", "", plain(name)).strip(".")
+
+
+VARIANT_RE = re.compile(r"(?:base|instruct|it|chat|dev|comfy|comfyui|fp8|bf16|gguf|mlx|awq|hf|diffusers|preview|release)+$")
 
 
 def merge_duplicates(items):
     """One card per model: stories about the same model (from different runs or sources) are folded into the
     best one, which keeps every video, picture and score and lists the others as 'Also covered by'."""
     groups = {}
+    keys = sorted({model_key(i.get("mn")) for i in items if i["c"] == "models" and model_key(i.get("mn"))}, key=len)
+    root = {}
+    for k in keys:  # 'kling4.5preview' and 'inkling2minibase' join 'kling4.5' and 'inkling2mini'
+        root[k] = next((r for r in keys if len(r) >= 4 and r != k and k.startswith(r) and root.get(r) == r
+                        and VARIANT_RE.fullmatch(k[len(r):])), k)
     for i in items:
         if i["c"] == "models" and model_key(i.get("mn")):
-            groups.setdefault(model_key(i["mn"]), []).append(i)
+            groups.setdefault(root[model_key(i["mn"])], []).append(i)
     weak = ("Google News", "Bluesky", "X via", "Hacker News", "LMArena", "Artificial Analysis")
     drop = set()
     for group in groups.values():
@@ -1585,7 +1621,7 @@ def health(items, sources):
     keys = {}
     for i in models:
         if model_key(i.get("mn")):
-            keys.setdefault(model_key(i["mn"]), []).append(i)
+            keys.setdefault(re.sub(VARIANT_RE, "", model_key(i["mn"])) or model_key(i["mn"]), []).append(i)
     checks = [
         ("Releases without benchmarks or launch pictures",
          [i for i in models if i["imp"] >= 3 and not i.get("bench") and not any(g["t"] == "img" for g in i.get("gal", []))],
@@ -1680,8 +1716,8 @@ def repair_model(i):
             found += f" {len(bench)} benchmarks from {urlsplit(use[0]['url']).netloc}"
         if facts and (not i.get("facts") or use[0]["off"]):
             i["facts"] = facts
-    if not i.get("bo") and not (i.get("bench") and not i.get("bimg") and scored and scored[0]["off"]):
-        # the scores may only be in a picture (Qwen puts its benchmark table in an image)
+    if not i.get("bo"):
+        # no scores from the maker's text: they may only be in a picture (Qwen and Gemini put their tables in images)
         pics = [m["u"] for p_ in pages if official(p_["url"], i) and not p_["news"] for m in p_.get("media", [])
                 if m["t"] == "img" and not BADGE_RE.search(m["u"])]
         if pics and i.get("ctry2", 0) < 2:
@@ -1690,6 +1726,8 @@ def repair_model(i):
             if bench:
                 i.update(bench=bench, bsrc=pic, bo=1, bimg=1)
                 found += f" {len(bench)} benchmarks read from a launch chart"
+            else:
+                found += f" (looked at {min(3, len(pics))} launch pictures: no readable scores)"
     gal = i.get("gal") or []
     for p_ in pages:
         if not p_["news"]:
@@ -1744,13 +1782,19 @@ def repair(items, cfg):
             i["xl"] = 1
             if by_post.get(i.get("tw") or i["u"]):
                 i["lk"] = by_post[i.get("tw") or i["u"]]
-    xp = [i for i in items if TWEET_RE.search(i["u"]) and i.get("xtry", 0) < 2
-          and (not i.get("img") or (i["c"] == "models" and not i.get("lk")))][:40]
+    xp = [i for i in items if TWEET_RE.search(i.get("tw") or i["u"]) and i.get("xtry", 0) < 2
+          and (not i.get("img") or (i["c"] in ("models", "robotics") and "xv" not in i))][:40]
 
     def x_fix(i):
         i["xtry"] = i.get("xtry", 0) + 1
-        got = x_post(i["u"])
-        if got:
+        got = x_post(i.get("tw") or i["u"])
+        if got and i["c"] in ("models", "robotics"):
+            i["xv"] = 1
+            gal = i.get("gal") or []
+            add = [{"t": "video", "u": v} for v in got["videos"] if {"t": "video", "u": v} not in gal]
+            if add:
+                i["gal"] = (add + gal)[:10]  # the maker's own demo video
+        if got and TWEET_RE.search(i["u"]):
             if got["link"] and not i.get("lk"):
                 i["lk"] = got["link"]
             if got["img"] and not i.get("img") and not i.get("yt"):
@@ -1773,6 +1817,12 @@ def repair(items, cfg):
                 i["img"] = got["img"]
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(safe(bsky_fix), bs))
+
+    for i in items:
+        if i.get("mn") and re.search(r"[^\x00-\x7f]", i["mn"]) and "tl" not in i:
+            i["tl"] = 1
+            for k in ("dtry", "gtry", "rtry", "ctry"):
+                i.pop(k, None)
 
     # 4. releases: benchmarks, key facts and launch pictures from official pages
     need = [i for i in items if i["c"] == "models" and i.get("mn") and i.get("rtry", 0) < 4
