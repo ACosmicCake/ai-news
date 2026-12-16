@@ -34,6 +34,7 @@ jobs:
           AI_API_BASE: ${{ vars.AI_API_BASE }}
           RUN_MODE: ${{ inputs.mode || 'normal' }}
           GITHUB_TOKEN: ${{ github.token }}
+          ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
         run: python scripts/update_feed.py
       - name: Publish the new stories
         run: |

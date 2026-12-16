@@ -1,5 +1,5 @@
 {
- "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers. 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models.",
+ "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers. 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models. 'leaderboards' reads LMArena's public leaderboards (text, coding, image, video and more) to mark frontier models and to catch new leaders from any company; add a free Artificial Analysis API key as the ARTIFICIAL_ANALYSIS_API_KEY secret to also read its image, video and speech arenas.",
  "feeds": [
   {
    "name": "OpenAI",
@@ -390,7 +390,14 @@
    "open-source AI model released",
    "Kling OR \"Runway AI\" OR \"Runway Gen\" OR Veo OR \"OpenAI Sora\" OR Midjourney OR Seedance OR Hailuo",
    "\"Black Forest Labs\" OR \"Flux AI\" OR Ideogram OR ElevenLabs OR Suno OR Udio OR \"Nano Banana\"",
-   "Qwen OR Kimi OR GLM OR DeepSeek OR Grok OR Llama new model"
+   "Qwen OR Kimi OR GLM OR DeepSeek OR Grok OR Llama new model",
+   "robot foundation model OR \"vision-language-action\" OR humanoid robot AI model",
+   "\"world model\" AI OR \"3D generation\" AI model OR Hunyuan3D OR Tripo OR Meshy",
+   "text-to-speech model OR \"voice AI\" model launch OR \"speech model\"",
+   "LLM tops leaderboard OR \"state-of-the-art\" AI model startup"
   ]
+ },
+ "leaderboards": {
+  "top": 10
  }
 }

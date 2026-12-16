@@ -8,6 +8,7 @@ Environment:
   AI_API_BASE  OpenAI-compatible base URL. Default: https://opencode.ai/zen/v1
 """
 import hashlib
+import io
 import json
 import os
 import re
@@ -16,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 import feedparser
 import requests
@@ -32,6 +33,7 @@ API_KEY = os.environ.get("AI_API_KEY", "")
 MODEL = os.environ.get("AI_MODEL") or "deepseek-v4.1-flash"
 
 CATS = ["models", "research", "industry", "opensource", "robotics", "people", "uses"]
+MODALITIES = ["text", "image", "video", "audio", "robotics", "3d"]
 WINDOW_DAYS = 4          # how far back to look for new stories (runs are ~3 days apart)
 KEEP_DAYS = 30           # how long stories stay on the site
 MAX_ITEMS = 500          # cap on stories kept in feed.json
@@ -91,7 +93,7 @@ def norm_url(u):
         host = p.netloc.lower().removeprefix("www.")
         path = p.path.rstrip("/")
         # keep the query only where it identifies the page (YouTube, HN)
-        q = p.query if host in ("youtube.com", "news.ycombinator.com") else ""
+        q = p.query if host in ("youtube.com", "news.ycombinator.com", "lmarena.ai") else ""
         return urlunsplit(("https", host, path, q, ""))
     except ValueError:
         return u
@@ -452,6 +454,170 @@ def search_words(name):
     return [w for w in re.sub(r"[^a-z0-9.]+", " ", name.lower()).split() if w not in ("ai", "the", "model")][:3]
 
 
+# ---------------------------------------------------------------- leaderboards
+
+ARENA = "lmarena-ai/leaderboard-dataset"
+
+
+def board_modality(variant):
+    v = variant.lower()
+    if "video" in v:
+        return "video"
+    if "image" in v:
+        return "image"
+    if any(w in v for w in ("speech", "tts", "audio", "voice", "music")):
+        return "audio"
+    if "3d" in v:
+        return "3d"
+    if v.startswith("text") or "webdev" in v or "code" in v:
+        return "text"
+    return None
+
+
+def board_label(variant):
+    v = variant.lower().replace("_style_control", "").replace("_", "-")
+    return {"text": "Text", "webdev": "WebDev (coding)"}.get(v, v.replace("-", " ").capitalize())
+
+
+def arena_boards(cfg):
+    """Current top models on each LMArena leaderboard (people vote between two anonymous answers).
+    Reads LMArena's official dataset on Hugging Face: one folder per leaderboard, a latest-*.parquet in each."""
+    name = "Leaderboards · LMArena"
+    import pyarrow.parquet as pq  # only needed here
+    r = get(f"https://huggingface.co/api/datasets/{ARENA}/tree/main", name)
+    if r is None:
+        return {}
+    folders = [e["path"] for e in r.json() if isinstance(e, dict) and e.get("type") == "directory"]
+    skip = set(cfg.get("skip_boards", []))
+    # "text" and "text_style_control" rank the same models; keep the style-controlled one (Arena's default view)
+    if "text_style_control" in folders:
+        skip.add("text")
+    boards = {}
+    for folder in folders:
+        mod = board_modality(folder)
+        if not mod or folder in skip:
+            continue
+        t = get(f"https://huggingface.co/api/datasets/{ARENA}/tree/main/{folder}", name)
+        files = sorted(e["path"] for e in (t.json() if t is not None else []) if isinstance(e, dict)
+                       and str(e.get("path", "")).endswith(".parquet") and "/latest" in e["path"])
+        if not files:
+            continue
+        rows = []
+        for f in files[:4]:
+            pr = get(f"https://huggingface.co/datasets/{ARENA}/resolve/main/{f}", name, timeout=60)
+            if pr is not None:
+                rows += pq.read_table(io.BytesIO(pr.content)).to_pylist()
+        if not rows:
+            continue
+        if any("category" in x for x in rows):
+            rows = [x for x in rows if str(x.get("category", "overall")) in ("overall", "")] or rows
+        dates = [str(x.get("leaderboard_publish_date") or "")[:10] for x in rows]
+        latest = max(dates)
+        rows = [x for x, d in zip(rows, dates) if d == latest]
+        ncol = next((c for c in ("model_name", "model", "name") if c in rows[0]), None)
+        scol = next((c for c in ("rating", "score", "index_score") if c in rows[0]), None)
+        if not ncol or not scol:
+            continue
+        rows.sort(key=lambda x: (x.get("rank") or 9999, -(x.get(scol) or 0)))
+        top, names = [], set()
+        for x in rows:
+            n = str(x.get(ncol) or "").strip()
+            if not n or n in names:
+                continue
+            names.add(n)
+            top.append({"n": n, "org": str(x.get("organization") or "").strip(), "rank": int(x.get("rank") or len(top) + 1),
+                        "score": round(float(x.get(scol) or 0))})
+            if len(top) >= cfg.get("top", 10):
+                break
+        boards[f"lmarena:{folder}"] = {"mod": mod, "label": board_label(folder), "site": "LMArena", "date": latest,
+                                      "url": f"https://lmarena.ai/leaderboard/{folder.replace('_style_control', '').replace('_', '-')}",
+                                      "top": top}
+    status[name] = f"ok: {len(boards)} leaderboards" if boards else "failed: no leaderboards read"
+    return boards
+
+
+def aa_boards(cfg):
+    """Artificial Analysis arenas (image, video, speech). Optional: needs a free API key in ARTIFICIAL_ANALYSIS_API_KEY."""
+    key = os.environ.get("ARTIFICIAL_ANALYSIS_API_KEY")
+    if not key:
+        return {}
+    name = "Leaderboards · Artificial Analysis"
+    boards = {}
+    for path, mod, label in (("text-to-image", "image", "Text to image"), ("image-editing", "image", "Image editing"),
+                             ("text-to-video", "video", "Text to video"), ("image-to-video", "video", "Image to video"),
+                             ("text-to-speech", "audio", "Text to speech")):
+        r = get(f"https://artificialanalysis.ai/api/v2/data/media/{path}", name, headers={"x-api-key": key})
+        if r is None:
+            continue
+        rows = [x for x in (r.json().get("data") or []) if isinstance(x, dict) and x.get("elo")]
+        rows.sort(key=lambda x: -float(x["elo"]))
+        top = [{"n": str(x.get("name") or ""), "org": str((x.get("model_creator") or {}).get("name") or ""),
+                "rank": n + 1, "score": round(float(x["elo"]))} for n, x in enumerate(rows[: cfg.get("top", 10)])]
+        if top:
+            boards[f"aa:{path}"] = {"mod": mod, "label": label, "site": "Artificial Analysis", "date": NOW.date().isoformat(),
+                                    "url": f"https://artificialanalysis.ai/text-to-{path.split('-')[-1]}/arena" if path.startswith("text") else "https://artificialanalysis.ai/",
+                                    "top": top}
+    status[name] = f"ok: {len(boards)} leaderboards" if boards else "failed: no leaderboards read"
+    return boards
+
+
+def leaderboards(cfg, state):
+    """Read the leaderboards and turn models that newly entered a top 10 into candidate stories,
+    so frontier models from any company are caught, not only from labs we follow."""
+    boards = {}
+    for job in (lambda: arena_boards(cfg), lambda: aa_boards(cfg)):
+        try:
+            boards.update(job())
+        except Exception as e:  # a changed dataset must not stop the run
+            log(f"  leaderboard error: {type(e).__name__}: {e}")
+    before = state.get("boards") or {}
+    out = []
+    for key, b in boards.items():
+        old = {m["n"] for m in (before.get(key) or {}).get("top", [])}
+        if not old:  # first time we see this board: remember it without announcing everything on it
+            continue
+        for m in b["top"]:
+            if m["n"] in old:
+                continue
+            neighbours = ", ".join(f"#{x['rank']} {x['n']} ({x['org']})" for x in b["top"][:5])
+            out.append(cand(f"{b['url']}?model={quote(m['n'])}",
+                            f"{m['n']}{' by ' + m['org'] if m['org'] else ''} enters the {b['site']} {b['label']} top 10 at #{m['rank']}",
+                            f"New entry on the {b['site']} {b['label']} leaderboard, where people vote between anonymous outputs. "
+                            f"{m['n']} from {m['org'] or 'an unknown maker'} is ranked #{m['rank']} with a rating of {m['score']}. "
+                            f"Current top 5: {neighbours}.", b["site"], "models", NOW, mn=m["n"], mo=b["mod"]))
+    if boards:
+        state["boards"] = {**before, **boards}
+    return out
+
+
+def frontier_of(state):
+    """Leaders per modality, from the latest leaderboards: {modality: [{n, org, rank, board, site, url}]}."""
+    out = {}
+    for b in (state.get("boards") or {}).values():
+        for m in b["top"][:5]:
+            out.setdefault(b["mod"], []).append({**m, "board": b["label"], "site": b["site"], "url": b["url"]})
+    return out
+
+
+def name_tokens(name):
+    t = re.sub(r"[^a-z0-9.]+", " ", name.lower()).split()
+    return [re.sub(r"^v(?=\d)", "", w).rstrip(".") for w in t if w not in ("ai", "model", "the", "by")]
+
+
+def frontier_badge(item, frontier):
+    """'#2 in Text to video (LMArena)' when the story's model is on a current top-5 leaderboard."""
+    want = name_tokens(item.get("mn") or "")
+    if not want:
+        return None
+    best = None
+    for rows in frontier.values():
+        for m in rows:
+            have = set(name_tokens(m["n"]))
+            if all(w in have for w in want) and (best is None or m["rank"] < best["rank"]):
+                best = m
+    return {"rank": best["rank"], "board": best["board"], "site": best["site"], "url": best["url"]} if best else None
+
+
 def hf_spaces(cfg, since):
     name = "Hugging Face trending Spaces"
     r = get("https://huggingface.co/api/spaces", name,
@@ -491,6 +657,8 @@ def collect(cfg, state, since):
         jobs.append(lambda: hf_papers(cfg["hugging_face"], since))
         jobs.append(lambda: hf_trending(cfg["hugging_face"]))
         jobs.append(lambda: hf_spaces(cfg["hugging_face"], since))
+    if "leaderboards" in cfg:
+        jobs.append(lambda: leaderboards(cfg["leaderboards"], state))
     found = []
     with ThreadPoolExecutor(max_workers=12) as pool:
         for result in pool.map(safely, jobs):
@@ -594,14 +762,23 @@ Rules:
 - is_release: true only if the story announces a specific new model whose page probably lists benchmark results.
 - model_name: for stories about a specific new model (section models), its short searchable name with version,
   like "Kling 4.5" or "Gemini 3 Pro"; otherwise "".
+- modality: for section models, what the model makes or does: "text" (language, chat, coding, reasoning, vision-language),
+  "image", "video", "audio" (speech, voice, music), "robotics" (robot foundation or control models), "3d" (3D and
+  world models). "" for other sections. A new robot foundation model goes in models with modality robotics;
+  robot hardware and robot demos stay in robotics.
+- Track the frontier in every modality from any company, not only big labs: a startup's video, voice or robotics
+  model that leads its field is as important as a big-lab release. Stories saying a model entered a leaderboard's
+  top 10 are real signals; keep them when the model is notable.
 - For section uses, importance means how surprising and mind-expanding the find is, not how big the company is.
 
 Reply with only JSON:
-{"items": [{"id": "...", "keep": true, "section": "models", "importance": 3, "title": "...", "summary": "...", "is_release": false, "model_name": ""}]}"""
+{"items": [{"id": "...", "keep": true, "section": "models", "importance": 3, "title": "...", "summary": "...", "is_release": false, "model_name": "", "modality": ""}]}"""
 
 NAMES_PROMPT = """You receive AI news headlines as JSON. For each one that is about a specific new AI model, give the
-model's short searchable name with its version, like "Kling 4.5" or "Gemini 3 Pro". Use "" when there is no specific model.
-Reply with only JSON: {"names": {"id1": "Kling 4.5", "id2": ""}}"""
+model's short searchable name with its version, like "Kling 4.5" or "Gemini 3 Pro" ("" when there is no specific model),
+and its modality: "text" (language, chat, coding, reasoning), "image", "video", "audio" (speech, voice, music),
+"robotics" (robot foundation or control models) or "3d" (3D and world models).
+Reply with only JSON: {"models": {"id1": {"name": "Kling 4.5", "modality": "video"}, "id2": {"name": "", "modality": "text"}}}"""
 
 BUILD_PROMPT = """You receive a story about something a person or team built or did with AI: its title, short summary,
 and the text of its page. Describe it for a reader who wants to understand what AI makes possible.
@@ -777,8 +954,10 @@ def main():
         return
 
     if MODE == "notes":
-        found = []
         status.update(feed.get("sources") or {})
+        found = []
+        if "leaderboards" in cfg:
+            leaderboards(cfg["leaderboards"], state)  # fills state["boards"]; entries are announced on normal runs
     elif MODE == "apply":
         found = load(PENDING, [])
         for c in found:
@@ -860,8 +1039,11 @@ def main():
         for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img")):
             if c.get(k_in):
                 item[k_out] = c[k_in]
-        if sec == "models" and name:
-            item["mn"] = name
+        if sec == "models" and (name or c.get("mn")):
+            item["mn"] = name or c["mn"]
+        mod = v.get("modality") or c.get("mo")
+        if sec == "models" and mod in MODALITIES:
+            item["mo"] = mod
         return item
 
     def showcase(item, info):
@@ -921,17 +1103,24 @@ def main():
     if MODE in ("normal", "notes"):
         recent_models = [i for i in feed["items"] if i["c"] == "models" and "tests" not in i
                          and i["d"] >= (NOW - timedelta(days=21)).isoformat()][:40]
-        unnamed = [i for i in recent_models if not i.get("mn")]
+        unnamed = [i for i in feed["items"] if i["c"] == "models" and (not i.get("mn") or not i.get("mo"))
+                   and "named" not in i][:80]
         if unnamed:
             try:
                 names = parse_json(chat(NAMES_PROMPT, json.dumps([{"id": i["id"], "title": i["t"]} for i in unnamed],
-                                                                  ensure_ascii=False), max_tokens=6000)).get("names", {})
+                                                                  ensure_ascii=False), max_tokens=8000)).get("models", {})
             except (RuntimeError, ValueError) as e:
                 log(f"  model names failed: {e}")
                 names = {}
-            for i in recent_models:
-                if names.get(i["id"]) and not i.get("mn"):
-                    i["mn"] = str(names[i["id"]])[:60]
+            for i in unnamed:
+                got = names.get(i["id"])
+                if not isinstance(got, dict):
+                    continue
+                i["named"] = 1
+                if got.get("name") and not i.get("mn"):
+                    i["mn"] = str(got["name"])[:60]
+                if got.get("modality") in MODALITIES and not i.get("mo"):
+                    i["mo"] = got["modality"]
 
         def old_showcase(i):
             if not any(h in i["u"] for h in NO_PAGE):
@@ -960,6 +1149,19 @@ def main():
         if backfill:
             log(f"Wrote 'how / what it shows' notes for {len(backfill)} older Built with AI stories ({elapsed()})")
 
+    frontier = frontier_of(state) if MODE in ("normal", "notes") else feed.get("frontier") or {}
+    if frontier:
+        for i in new_items + feed["items"]:
+            if i["c"] != "models":
+                continue
+            badge = frontier_badge(i, frontier)
+            if badge:
+                i["fr"] = badge
+                if badge["rank"] <= 3:
+                    i["imp"] = max(i["imp"], 4)
+            else:
+                i.pop("fr", None)
+
     cut = (NOW - timedelta(days=KEEP_DAYS)).isoformat()
     items = [i for i in new_items + feed["items"] if i["d"] >= cut]
     items.sort(key=lambda i: i["d"], reverse=True)
@@ -968,6 +1170,7 @@ def main():
         "model": MODEL,
         "items": items[:MAX_ITEMS],
         "sources": dict(sorted(status.items())),
+        "frontier": frontier,
     }
     old = int((NOW - timedelta(days=KEEP_DAYS + 10)).timestamp())
     state["seen"] = {k: t for k, t in seen.items() if t >= old}
@@ -991,13 +1194,14 @@ def fake_chat(user):
     if user.lstrip().startswith("["):
         rows = json.loads(user)
         if rows and "hint" not in rows[0] and "source" not in rows[0]:
-            return json.dumps({"names": {r["id"]: "Test Model 2" for r in rows}})
+            return json.dumps({"models": {r["id"]: {"name": "Test Model 2", "modality": "video"} for r in rows}})
         if rows and "hint" not in rows[0]:
             return json.dumps({"groups": []})
         return json.dumps({"items": [{"id": r["id"], "keep": True, "section": r["hint"] or "industry",
                                       "importance": 3, "title": r["title"][:90],
                                       "summary": "Test summary.", "is_release": r["hint"] == "models",
-                                      "model_name": "Model X" if r["hint"] == "models" else ""} for r in rows]})
+                                      "model_name": "Model X" if r["hint"] == "models" else "",
+                                      "modality": "text" if r["hint"] == "models" else ""} for r in rows]})
     if '"page"' in user:
         return json.dumps({"kind": "weird", "how": "Built in a weekend with a small model.", "shows": "Test shows."})
     return json.dumps({"benchmarks": [], "facts": []})
