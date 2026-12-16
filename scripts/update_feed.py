@@ -1304,6 +1304,13 @@ def main():
         log(f"Bluesky: {status.get('Bluesky search (for model output)')}; {len(b or [])} posts with media")
         y = youtube_search(name + " showcase", w)
         log(f"YouTube: {len(y or [])} results; shorts among them: {sum(1 for v in (y or []) if v['len'] == 59)}")
+        cfg_ = load(CONFIG, {})
+        since_ = NOW - timedelta(days=WINDOW_DAYS)
+        bs_ = bluesky_search(cfg_.get("bluesky_search", {}), since_)
+        log(f"Bluesky search: {len(bs_)} posts; top: {[c['title'][:50] for c in bs_[:3]]}")
+        for f_ in [f for f in cfg_.get("feeds", []) if f.get("x_links")]:
+            got = from_feed(f_, since_)
+            log(f"{f_['name']}: {status.get(f_['name'])}; X posts: {sum(1 for c in got if c.get('tw'))}")
         for n_ in (os.environ.get("PROBE_CIVITAI") or "Flux.2,HiDream,Wan 2.5,Qwen Image").split(","):
             c = civitai_output({"mn": n_})
             log(f"Civitai {n_}: {status.get('Civitai (for model output)')}; {len(c or [])} safe items; "
