@@ -550,7 +550,7 @@ def open_page(item):
         item["u"] = url = real
     if any(h in url for h in NO_PAGE):
         return None
-    return page_info(url)
+    return page_info(url, official(url, item))
 
 
 YT_DATA_RE = re.compile(r"(?:var ytInitialData|window\[\"ytInitialData\"\])\s*=\s*(\{.+?\});\s*</script>", re.S)
@@ -1283,20 +1283,94 @@ def sort_batch(batch):
     return {r.get("id"): r for r in reply.get("items", []) if isinstance(r, dict)}
 
 
-def page_info(url):
-    """Open an article page: text for benchmarks, embedded video and posts."""
+BROWSER_LOCK = threading.Lock()
+BROWSER = {"opened": 0, "worked": 0, "off": bool(os.environ.get("NO_BROWSER"))}
+MAX_RENDERS = 14
+JS_SHELL_RE = re.compile(r"enable javascript|requires javascript|javascript is (?:disabled|required)|"
+                         r"<div id=\"(?:root|app|__next|__nuxt)\">\s*</div>", re.I)
+
+
+def visible_text_len(html_str):
+    soup = BeautifulSoup(html_str, "html.parser")
+    for tag in soup(["script", "style", "noscript", "template"]):
+        tag.decompose()
+    return len(re.sub(r"\s+", " ", (soup.body or soup).get_text(" ", strip=True)))
+
+
+def render_html(url):
+    """Some makers' pages (Kling, HappyOyster and other app-style sites) are empty until their JavaScript runs.
+    Open those in headless Chromium, with its own unchanged user agent, and return (html, final_url) or None.
+    Only for pages that answered normally: a site that turns the reader away (403, 429) is left alone."""
+    if BROWSER["off"] or time.monotonic() - START > TIME_BUDGET:
+        return None
+    with BROWSER_LOCK:
+        if BROWSER["opened"] >= MAX_RENDERS:
+            return None
+        BROWSER["opened"] += 1
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            BROWSER["off"] = True
+            log("  Chromium is not installed, so pages that need JavaScript are read without it")
+            return None
+        try:
+            with sync_playwright() as p:
+                try:  # GitHub's runners come with Chrome; elsewhere use Playwright's own Chromium
+                    b = p.chromium.launch(channel="chrome")
+                except Exception:
+                    b = p.chromium.launch()
+                try:
+                    pg = b.new_page(viewport={"width": 1280, "height": 1800})
+                    pg.goto(url, wait_until="domcontentloaded", timeout=30000)
+                    try:
+                        pg.wait_for_load_state("networkidle", timeout=12000)
+                    except Exception:
+                        pass
+                    for _ in range(3):  # pictures and videos further down load as the page scrolls
+                        pg.mouse.wheel(0, 2500)
+                        pg.wait_for_timeout(700)
+                    html_str, final = pg.content(), pg.url
+                finally:
+                    b.close()
+            BROWSER["worked"] += 1
+            return html_str, final
+        except Exception as e:
+            log(f"  browser could not open {url[:70]}: {type(e).__name__}: {str(e)[:80]}")
+            if "Executable doesn't exist" in str(e) or "playwright install" in str(e):
+                BROWSER["off"] = True
+            return None
+
+
+def page_html(url, render=False):
+    """The page's HTML and address. A model maker's page (render=True, or a known maker's site) that only fills
+    in with JavaScript is opened in the browser."""
     try:
         r = HTTP.get(url, timeout=20)
-        if not r.ok or "html" not in r.headers.get("content-type", ""):
-            return None
     except requests.RequestException:
         return None
-    html_str = r.text[:3_000_000]
+    if not r.ok or "html" not in r.headers.get("content-type", ""):
+        return None
+    html_str, base = r.text[:3_000_000], getattr(r, "url", url) or url
+    host = urlsplit(base).netloc.lower()
+    maker = (render or host.endswith(MAKER_HOSTS)) and not host.endswith(NEWS_HOSTS) and host != "huggingface.co"
+    if maker and (visible_text_len(html_str) < 600 or JS_SHELL_RE.search(html_str[:200000])):
+        got = render_html(base)
+        if got and visible_text_len(got[0]) > visible_text_len(html_str):
+            return got[0][:3_000_000], got[1]
+    return html_str, base
+
+
+def page_info(url, render=False):
+    """Open an article page: text for benchmarks, embedded video and posts."""
+    got = page_html(url, render)
+    if not got:
+        return None
+    html_str, base = got
     soup = BeautifulSoup(html_str, "html.parser")
     img = None
     for attrs in ({"property": "og:image"}, {"name": "og:image"}, {"name": "twitter:image"}, {"property": "twitter:image"}):
         meta = soup.find("meta", attrs=attrs)
-        img = clean_img(meta.get("content") if meta else None, getattr(r, "url", url))
+        img = clean_img(meta.get("content") if meta else None, base)
         if img:
             break
     for tag in soup(["script", "style", "nav", "footer", "header", "aside", "form"]):
@@ -1307,7 +1381,6 @@ def page_info(url):
     for row in main.find_all("tr"):
         row.append(" \u2028 ")  # a row break that survives the whitespace clean-up
     text = re.sub(r"\s+", " ", main.get_text(" ", strip=True)).replace("\u2028", "\n")
-    base = getattr(r, "url", url)
     media, seen_m = [], set()
 
     def add(kind, u):
@@ -1845,10 +1918,10 @@ def repair_model(i):
     if "news.google.com" in i["u"] or not any(h in i["u"] for h in NO_PAGE):
         add(open_page(i), i["u"])
     if i.get("lk") and not any(h in i["lk"] for h in NO_PAGE):
-        add(page_info(i["lk"]), i["lk"])
+        add(page_info(i["lk"], official(i["lk"], i)), i["lk"])
     for href in naming_links([l_ for p_ in pages for l_ in p_.get("links", [])], words, 2):
         if href not in [p_["url"] for p_ in pages]:
-            add(page_info(href), href)
+            add(page_info(href, official(href, i)), href)
     card = hf_model_card(i)
     if card:
         add(card, card["url"])
@@ -1860,7 +1933,7 @@ def repair_model(i):
                                   and "arxiv.org" not in u))
         used = []
         for u in hits[:4]:
-            info = page_info(u)
+            info = page_info(u, True)
             if not info:
                 log(f"  could not open {u}")
             elif has_words(info["text"][:30000], search_words(i["mn"])[:2]):  # the page must name the model
@@ -2074,6 +2147,8 @@ def repair(items, cfg):
         list(pool.map(safe(picture), bare))
     log(f"Repair pass: {len(gn)} Google News links, {len(xs) + len(bs) + len(xp)} post links, {len(need)} releases, "
         f"{len(bare)} stories without a picture ({elapsed()})")
+    if BROWSER["opened"]:
+        log(f"Opened {BROWSER['opened']} JavaScript-only maker pages in the browser, {BROWSER['worked']} worked")
     return items
 
 
@@ -2140,6 +2215,10 @@ def main():
             log(f"{url}: HTTP {r.status_code}, {r.headers.get('content-type', '')[:30]}, {len(r.content)} bytes, "
                 f"{len(ents)} entries{', newest ' + newest[:25] if ents else ''}"
                 f"{', channel ' + cid.group(1) if cid else ''}; titles: {[e.get('title', '')[:50] for e in ents[:3]]}")
+            if r.ok and "html" in r.headers.get("content-type", "") and not ents:
+                info = page_info(url, render=True)  # what a release search would read, with the browser if needed
+                log(f"  page text {visible_text_len(r.text)} chars as sent, {len((info or {}).get('text', ''))} read; "
+                    f"media {[m['t'] + ' ' + m['u'][-40:] for m in (info or {}).get('media', [])[:5]]}; browser {BROWSER}")
         return
 
     if MODE == "release_probe":  # show what the release-details search sees for some models (saves nothing)
@@ -2304,7 +2383,7 @@ def main():
                 if y and words[0] in (href + " " + label).lower().replace("-", " ") and {"t": "yt", "u": y.group(1)} not in gal:
                     gal.append({"t": "yt", "u": y.group(1)})
             for href in naming_links(info.get("links"), words, 2):
-                sub = page_info(href)
+                sub = page_info(href, official(href, item))
                 gal += [m for m in (sub or {}).get("media", []) if m not in gal and (m["t"] != "img" or official(href, item))]
         gal = tidy_gal(gal)
         if gal:
