@@ -1996,6 +1996,21 @@ def main():
                 f"{[x['u'][-50:] for x in (c or [])[:2]]}")
         return
 
+    if MODE == "url_probe":  # check candidate source addresses from GitHub's network (saves nothing)
+        for url in [u.strip() for u in (os.environ.get("PROBE") or "").split("|") if u.strip()]:
+            try:
+                r = HTTP.get(url, timeout=25, cookies={"CONSENT": "YES+1"})
+            except requests.RequestException as e:
+                log(f"{url}: {type(e).__name__}")
+                continue
+            ents = feedparser.parse(r.content).entries if r.ok else []
+            cid = re.search(r'"externalId":"(UC[\w-]{22})"', r.text) if "youtube.com/@" in url else None
+            newest = max((e.get("published") or e.get("updated") or "" for e in ents), default="")
+            log(f"{url}: HTTP {r.status_code}, {r.headers.get('content-type', '')[:30]}, {len(r.content)} bytes, "
+                f"{len(ents)} entries{', newest ' + newest[:25] if ents else ''}"
+                f"{', channel ' + cid.group(1) if cid else ''}; titles: {[e.get('title', '')[:50] for e in ents[:3]]}")
+        return
+
     if MODE == "release_probe":  # show what the release-details search sees for some models (saves nothing)
         try:
             r = HTTP.get(f"{API_BASE}/models", headers={"Authorization": f"Bearer {API_KEY}"}, timeout=30)
