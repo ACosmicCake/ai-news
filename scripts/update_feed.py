@@ -2281,6 +2281,10 @@ def main():
             log(f"{url}: HTTP {r.status_code}, {r.headers.get('content-type', '')[:30]}, {len(r.content)} bytes, "
                 f"{len(ents)} entries{', newest ' + newest[:25] if ents else ''}"
                 f"{', channel ' + cid.group(1) if cid else ''}; titles: {[e.get('title', '')[:50] for e in ents[:3]]}")
+            if "bing.com/search" in url:  # search results: show what each one says
+                for e in ents[:12]:
+                    log(f"    {e.get('published', '')[:16]} | {e.get('title', '')[:90]} | {e.get('link', '')[:110]} | "
+                        f"{text_of(e.get('summary') or '', 200)}")
             if r.ok and "html" in r.headers.get("content-type", "") and not ents:
                 info = page_info(url, render=True)  # what a release search would read, with the browser if needed
                 log(f"  page text {visible_text_len(r.text)} chars as sent, {len((info or {}).get('text', ''))} read; "
