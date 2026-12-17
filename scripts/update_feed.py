@@ -1208,7 +1208,8 @@ Rules:
   4 = important news in its area. 3 = worth reading. 2 = niche. 1 = barely notable.
 - title: a clear factual headline of at most 90 characters. For people posts, say who and the topic, like "Ethan Mollick on AI tutors".
 - summary: 1 or 2 plain sentences: what happened and why it matters. Use only the given text; never invent details or numbers. No hype words.
-- Write titles and summaries in English, even when the source is in another language.
+- Write titles and summaries in English, even when the source is in another language. Leave no Chinese, Japanese
+  or Korean characters in them: use a product's English name, or its name in pinyin or romanization.
 - is_release: true only if the story announces a specific new model whose page probably lists benchmark results.
 - model_name: for stories about a specific new model (section models), its short searchable name with version,
   like "Kling 4.5" or "Gemini 3 Pro"; otherwise "". Keep the family name ("Gemini Titanium", not "Titanium").
