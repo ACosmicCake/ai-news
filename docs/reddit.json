@@ -7,7 +7,7 @@
   {"name": "LocalLLaMA", "min": 200},
   {"name": "aivideo", "min": 100}
  ],
- "recaps": ["https://news.smol.ai/rss.xml", "https://www.latent.space/feed"],
+ "recaps": ["https://www.latent.space/feed"],
  "pinned": [
   {"id": "1ymqqyl", "sub": "accelerate", "t": "We have creative abundance before material…"}
  ]

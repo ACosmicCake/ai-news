@@ -2285,7 +2285,7 @@ def ainews_reddit(html, when, issue_url):
 
 def reddit_from_recaps(rcfg, since):
     out = []
-    for url in rcfg.get("recaps", ["https://news.smol.ai/rss.xml", "https://www.latent.space/feed"]):
+    for url in rcfg.get("recaps", ["https://www.latent.space/feed"]):
         name = f"Reddit recap ({urlsplit(url).netloc})"
         r = get(url, name) or (time.sleep(5) or get(url, name))  # one more try after a dropped connection
         if r is None:
@@ -2416,8 +2416,13 @@ def reddit_found():
         if p["via"][0]["n"] == "AINews" and have["via"][0]["n"] != "AINews":
             have["t"] = p["t"]  # the newsletter copies the real title; others give it from the link
         have["at"] = min(have["at"], p["at"])
-    ranked = sorted(posts.values(), key=lambda p: (-int(bool(p.get("pinned"))), -(p.get("score") or 0), p["at"]))
-    keep = ranked[: rcfg.get("found_max", 80)]
+    # pinned first, then every post from the chosen subreddits, then the biggest from other subreddits
+    mine = {s.lower() for s in subs}
+    ranked = sorted(posts.values(), key=lambda p: (-int(bool(p.get("pinned"))), -int(p["sub"].lower() in mine),
+                                                   -(p.get("score") or 0), p["at"]))
+    other = [p for p in ranked if not p.get("pinned") and p["sub"].lower() not in mine]
+    drop = {p["id"] for p in other[rcfg.get("other_max", 50):]}
+    keep = [p for p in ranked if p["id"] not in drop]
     data = {"generated": NOW.isoformat(timespec="minutes"), "posts": keep,
             "sources": {k: v for k, v in status.items() if "Reddit" in k}}
     if json.dumps(keep, sort_keys=True) != before or not REDDIT_FOUND.exists():
