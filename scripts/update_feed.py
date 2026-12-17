@@ -454,14 +454,18 @@ BIG_ORGS = {"nvidia", "microsoft", "google", "facebook", "meta-llama", "apple", 
 
 
 def hf_derivative(mid, tags, likes=0):
-    """The other lab's model that this Hugging Face model was fine-tuned, merged, quantized or adapted from, or None.
-    A third party's copy of someone else's model is not a new release, unless it is very popular."""
-    org = mid.split("/")[0].lower()
+    """The other lab's model that this Hugging Face model is a copy of, or None. 'ukisai/Swift-Qwen4-35B-A3B' (a
+    fine-tune that keeps Qwen's name) is a copy; 'ACE-Music/ACE-Music-V1-Flash' (a music model built on a Qwen base)
+    is a new model. A very popular copy is kept."""
+    org, own = mid.split("/")[0].lower(), plain(mid.split("/")[-1]).replace(" ", "")
     if org in BIG_ORGS or (likes or 0) >= 1500:
         return None
     for t in tags or []:
         m = re.fullmatch(r"base_model:(?:(?:finetune|adapter|merge|quantized):)?([\w.-]+)/([\w.-]+)", str(t))
-        if m and m.group(1).lower() != org:
+        if not m or m.group(1).lower() == org:
+            continue
+        family = re.match(r"[a-z]+", plain(m.group(2)).replace(" ", ""))
+        if family and len(family.group(0)) >= 3 and family.group(0) in own:
             return f"{m.group(1)}/{m.group(2)}"
     return None
 
@@ -1207,7 +1211,8 @@ Rules:
 - Write titles and summaries in English, even when the source is in another language.
 - is_release: true only if the story announces a specific new model whose page probably lists benchmark results.
 - model_name: for stories about a specific new model (section models), its short searchable name with version,
-  like "Kling 4.5" or "Gemini 3 Pro"; otherwise "".
+  like "Kling 4.5" or "Gemini 3 Pro"; otherwise "". Keep the family name ("Gemini Titanium", not "Titanium").
+  One model only: when a story covers several, name the main one ("PixVerse V7", not "PixVerse V7 / Kling 4.5").
 - modality: for section models, what the model makes or does: "text" (language, chat, coding, reasoning, vision-language),
   "image", "video", "audio" (speech, voice, music), "robotics" (robot foundation or control models), "3d" (3D and
   world models). "" for other sections. A new robot foundation model goes in models with modality robotics;
@@ -1224,6 +1229,7 @@ NAMES_PROMPT = """You receive AI news headlines as JSON (with a summary, and som
 that is about a new AI model, give the model's short searchable name with its version, like "Kling 4.5" or
 "Gemini 3 Pro". If the headline does not say the name, find it in the summary or text; if the story never names it,
 use the maker and kind, like "Phonon TTS" or "Alibaba world model". Use "" only when the story is about no model.
+Keep the family name ("Gemini Titanium", not "Titanium"), and give one model only: the main one.
 Also give its modality: "text" (language, chat, coding, reasoning), "image", "video", "audio" (speech, voice, music),
 "robotics" (robot foundation or control models) or "3d" (3D and world models).
 Reply with only JSON: {"models": {"id1": {"name": "Kling 4.5", "modality": "video"}, "id2": {"name": "", "modality": "text"}}}"""
@@ -1262,10 +1268,14 @@ def drop_duplicates(kept, recent):
         return kept
     rows = [{"id": c["id"], "title": v.get("title") or c["title"], "source": c["source"]} for c, v in kept]
     rows += [{"id": i["id"], "title": i["t"], "source": i["src"]} for i in recent]
-    try:
-        groups = parse_json(chat(DEDUP_PROMPT, json.dumps(rows, ensure_ascii=False), max_tokens=12000)).get("groups", [])
-    except (RuntimeError, ValueError) as e:
-        log(f"  duplicate check failed: {e}")
+    groups = None
+    for attempt in (1, 2):  # a reply that is not valid JSON is asked again once
+        try:
+            groups = parse_json(chat(DEDUP_PROMPT, json.dumps(rows, ensure_ascii=False), max_tokens=12000)).get("groups", [])
+            break
+        except (RuntimeError, ValueError) as e:
+            log(f"  duplicate check failed{' again' if attempt == 2 else ', asking again'}: {e}")
+    if groups is None:
         return kept
     old = {i["id"] for i in recent}
     rank = {c["id"]: (int(v.get("importance") or 2), -n) for n, (c, v) in enumerate(kept)}
@@ -1635,6 +1645,20 @@ def naming_links(links, words, limit=3):
     return out
 
 
+def names_model(text, name):
+    """A page found by web search names the model: its first two name words side by side ('moss live', 'kling 4.5'),
+    with the version number shortly after when the name has one. So moss.com (an energy firm) is not the page for
+    MOSS-Live 1.1, and seed.game is not the page for Seed-World 1.0."""
+    words = search_words(name)
+    if not words:
+        return False
+    low = " " + plain(text) + " "
+    pat = r"(?<![a-z0-9.])" + r"\s+".join(re.escape(w) for w in words[:2]) + r"(?![a-z0-9])"
+    vers = [w for w in words[2:] if re.fullmatch(r"\d+(?:\.\d+)?", w)]
+    return any(all(re.search(r"(?<![0-9.])" + re.escape(v) + r"(?![0-9])", low[m.end(): m.end() + 16]) for v in vers)
+               for m in re.finditer(pat, low))
+
+
 def version_numbers(text):
     return set(re.findall(r"\d+(?:\.\d+)?", plain(text)))
 
@@ -1814,24 +1838,30 @@ def model_groups(items):
     and 'inkling2mini'; a name without a version ('DeepSeek Flash') joins the one versioned name that holds all
     its words ('DeepSeek V4.1 Flash 1214')."""
     models = [i for i in items if i["c"] == "models" and model_key(i.get("mn"))]
-    keys = sorted({model_key(i["mn"]) for i in models}, key=len)
+    first = lambda n: MULTI_NAME_RE.split(n)[0] or n  # 'PixVerse V7 / Kling 4.5 Preview' is about PixVerse V7 first
+    mkey = lambda i: model_key(first(i["mn"]))
+    keys = sorted({mkey(i) for i in models}, key=len)
     root = {}
     for k in keys:
         root[k] = next((r for r in keys if len(r) >= 4 and r != k and k.startswith(r) and root.get(r) == r
                         and VARIANT_RE.fullmatch(k[len(r):])), k)
     words = {}
     for i in models:
-        words.setdefault(model_key(i["mn"]), set(re.findall(r"[a-z0-9.]+", plain(i["mn"]).replace("-", " "))))
+        words.setdefault(mkey(i), set(re.findall(r"[a-z0-9.]+", plain(first(i["mn"])))))
     for k, w in words.items():
-        if re.search(r"\d", k) or len(w) < 2:
+        if re.search(r"\d", k) or not w or (len(w) == 1 and len(k) < 6):
             continue
-        homes = {root[o] for o, ow in words.items() if o != k and re.search(r"\d", o) and w <= ow}
+        # 'DeepSeek Flash' joins 'DeepSeek V4.1 Flash 1214'; 'Titanium' joins 'Gemini Titanium'
+        homes = {root[o] for o, ow in words.items() if o != k and w < ow and (len(w) == 1 or re.search(r"\d", o))}
         if len(homes) == 1:
             root[k] = homes.pop()
     groups = {}
     for i in models:
-        groups.setdefault(root[model_key(i["mn"])], []).append(i)
+        groups.setdefault(root[mkey(i)], []).append(i)
     return groups
+
+
+MULTI_NAME_RE = re.compile(r"\s*(?:/|,|&|\band\b|\bvs\.?)\s*", re.I)
 
 
 def merge_duplicates(items):
@@ -1843,8 +1873,9 @@ def merge_duplicates(items):
     for group in groups.values():
         if len(group) < 2:
             continue
-        group.sort(key=lambda i: (not re.search(r"\d", i["mn"]), -i["imp"], any(w in i["src"] for w in weak),
-                                  not i.get("bench"), i["d"]))
+        group.sort(key=lambda i: (bool(MULTI_NAME_RE.search(i["mn"])), not re.search(r"\d", i["mn"]),
+                                  -len(i["mn"]) if not re.search(r"\d", i["mn"]) else 0, -i["imp"],
+                                  any(w in i["src"] for w in weak), not i.get("bench"), i["d"]))
         best = group[0]
         more = best.setdefault("more", [])
         for o in group[1:]:
@@ -1963,7 +1994,7 @@ def repair_model(i):
             info = page_info(u, True)
             if not info:
                 log(f"  could not open {u}")
-            elif has_words(info["text"][:30000], search_words(i["mn"])[:2]):  # the page must name the model
+            elif names_model(info["text"][:30000], i["mn"]):  # the page must name the model
                 add(info, u)
                 used.append(u)
             if len(used) >= 2:
@@ -2358,7 +2389,16 @@ def main():
         if time.monotonic() - START > TIME_BUDGET:
             return batch, None, "skipped: out of time, left for the next run"
         try:
-            return batch, sort_batch(batch), None
+            try:
+                return batch, sort_batch(batch), None
+            except ValueError as e:  # the reply was not valid JSON: ask again, in two smaller halves
+                log(f"  a batch reply was not valid JSON ({str(e)[:60]}); asking again in two halves")
+                half = len(batch) // 2 or 1
+                verdicts = {}
+                for part in (batch[:half], batch[half:]):
+                    if part:
+                        verdicts.update(sort_batch(part))
+                return batch, verdicts, None
         except (RuntimeError, ValueError, KeyError) as e:
             if "kept failing" in str(e) or "Model API error" in str(e):
                 give_up.append(True)  # don't spend the whole run waiting on a refusing model

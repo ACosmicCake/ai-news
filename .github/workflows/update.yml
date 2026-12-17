@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a run that waited for another starts from that run's saved stories, not an older copy
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
