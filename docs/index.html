@@ -688,8 +688,9 @@ function rdCard(p){
   p.stub?'':p.sc==='activity'?`<span title="How busy the post was, as the AINews newsletter counted it"><b>${kfmt(p.score)}</b> activity</span>`:p.found?'':`<span><b>${kfmt(p.score)}</b> upvotes</span><span><b>${kfmt(p.nc)}</b> comments</span>`,
   p.v&&!p.vid?'<span>Video</span>':'',p.flair?`<span>${esc(p.flair.slice(0,40))}</span>`:''].join('');
  const who=[media||!p.sub?'':'r/'+esc(p.sub),p.au?'u/'+esc(p.au):''].filter(Boolean).join(' · ');
+ const undated=p.found&&!(p.via||[]).some(v=>v.n!=='Pinned');  // pinned in reddit.json and Reddit hasn't told us when it was posted
  return `<article class="card" style="--c:var(--reddit)">${media}<div class="body">
-<p class="meta">${who?`<span class="who">${who}</span><span class="dot" aria-hidden="true">·</span>`:''}<span>${esc(p.stub?'Pinned '+ago(p.at):ago(p.at))}</span></p>
+<p class="meta">${[who?`<span class="who">${who}</span>`:'',undated?'':`<span>${esc(p.stub?'Pinned '+ago(p.at):ago(p.at))}</span>`].filter(Boolean).join('<span class="dot" aria-hidden="true">·</span>')}</p>
 <h3><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a></h3>
 ${stat?`<p class="rstat">${stat}</p>`:''}
 ${short?`<p class="rtext">${esc(short)}</p>`:''}${rdVia(p)}
