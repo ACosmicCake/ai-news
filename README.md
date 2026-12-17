@@ -17,7 +17,8 @@ plus "Try it" links to demo apps. Releases whose model is in the top 5 of a publ
 1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab).
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
-   accounts, AI figures' blogs, Reddit and Hacker News.
+   accounts, AI figures' blogs, Hacker News and Chinese AI news sites (QbitAI, InfoQ China, Leiphone,
+   Pandaily, SCMP Tech, ChinaTalk) so launches from Chinese labs show up early, written up in English.
 3. DeepSeek V4.1 Flash on OpenCode Zen filters the new stories, sorts them into sections and
    writes a short summary of each. For new model releases it reads the announcement page and pulls
    out the benchmark scores. A score is kept only if the same number appears on that page.

@@ -1,5 +1,5 @@
 {
- "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit itself blocks automated readers. 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models. 'leaderboards' reads LMArena's public leaderboards (text, coding, image, video and more) to mark frontier models and to catch new leaders from any company; add a free Artificial Analysis API key as the ARTIFICIAL_ANALYSIS_API_KEY secret to also read its image, video and speech arenas. A YouTube channel with \"talk\": true is a person talking about AI: it helps catch releases, but its video is not shown on release cards, which show the model's real output instead. X can't be read for free, so it's covered indirectly: 'x_links' feeds (Latent Space, which carries the daily AI News roundup of X, and Interconnects) turn the X posts they link into stories with a 'Show post from X' button, and 'bluesky_search' finds the most-liked AI posts on Bluesky (needs the BLUESKY secrets).",
+ "_help": "Sources the news job reads. 'hint' tells the AI which section a source usually belongs to; it can still move a story. Remove or add entries freely. Sources that fail are skipped and listed on the site. The 'vibe' sources follow the pace of AI progress, like r/singularity or r/accelerate but from credible writers and researchers; Reddit, VentureBeat and Substack block automated readers, so they are not used (Gary Marcus is read on Bluesky instead). 'Built with AI' sources (Show HN, new GitHub projects, Hugging Face Spaces, Hackaday, Lobsters, Product Hunt, builder YouTube channels) look for creative things people make with AI. Reviewer channels such as Theoretically Media and Curious Refuge test new image, video and voice models. 'leaderboards' reads LMArena's public leaderboards (text, coding, image, video and more) to mark frontier models and to catch new leaders from any company; add a free Artificial Analysis API key as the ARTIFICIAL_ANALYSIS_API_KEY secret to also read its image, video and speech arenas. A YouTube channel with \"talk\": true is a person talking about AI: it helps catch releases, but its video is not shown on release cards, which show the model's real output instead. X can't be read for free, so it's covered indirectly: 'x_links' feeds (Latent Space, which carries the daily AI News roundup of X, and Interconnects) turn the X posts they link into stories with a 'Show post from X' button, and 'bluesky_search' finds the most-liked AI posts on Bluesky (needs the BLUESKY secrets). Chinese sources (QbitAI, InfoQ China, Leiphone, Pandaily, SCMP Tech, ChinaTalk) catch launches from Chinese labs early; stories in Chinese are written up in English.",
  "feeds": [
   {
    "name": "OpenAI",
@@ -32,9 +32,15 @@
    "hint": "industry"
   },
   {
-   "name": "Microsoft AI blog",
-   "url": "https://blogs.microsoft.com/ai/feed/",
+   "name": "Microsoft AI news",
+   "url": "https://news.microsoft.com/source/topics/ai/feed/",
    "hint": "industry"
+  },
+  {
+   "name": "Microsoft Research",
+   "url": "https://www.microsoft.com/en-us/research/feed/",
+   "hint": "research",
+   "ai_only": true
   },
   {
    "name": "Berkeley AI Research",
@@ -49,11 +55,6 @@
   {
    "name": "The Verge",
    "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-   "hint": "industry"
-  },
-  {
-   "name": "VentureBeat",
-   "url": "https://venturebeat.com/category/ai/feed/",
    "hint": "industry"
   },
   {
@@ -120,12 +121,6 @@
    "author": "Andrej Karpathy"
   },
   {
-   "name": "Gary Marcus",
-   "url": "https://garymarcus.substack.com/feed",
-   "hint": "people",
-   "author": "Gary Marcus"
-  },
-  {
    "name": "Latent Space",
    "url": "https://www.latent.space/feed",
    "hint": "people",
@@ -163,26 +158,6 @@
    "hint": "research"
   },
   {
-   "name": "r/LocalLLaMA",
-   "url": "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day",
-   "hint": "uses"
-  },
-  {
-   "name": "r/ChatGPT",
-   "url": "https://www.reddit.com/r/ChatGPT/top/.rss?t=day",
-   "hint": "uses"
-  },
-  {
-   "name": "r/singularity",
-   "url": "https://www.reddit.com/r/singularity/top/.rss?t=day",
-   "hint": "industry"
-  },
-  {
-   "name": "r/robotics",
-   "url": "https://www.reddit.com/r/robotics/top/.rss?t=day",
-   "hint": "robotics"
-  },
-  {
    "name": "Hackaday · AI",
    "url": "https://hackaday.com/category/artificial-intelligence/feed/",
    "hint": "uses"
@@ -204,6 +179,42 @@
    "hint": "uses",
    "ai_only": true,
    "max": 40
+  },
+  {
+   "name": "QbitAI 量子位",
+   "url": "https://www.qbitai.com/feed",
+   "hint": "models"
+  },
+  {
+   "name": "InfoQ China",
+   "url": "https://www.infoq.cn/feed",
+   "hint": "opensource",
+   "ai_only": true
+  },
+  {
+   "name": "Leiphone 雷峰网",
+   "url": "https://www.leiphone.com/feed",
+   "hint": "industry",
+   "ai_only": true
+  },
+  {
+   "name": "Pandaily",
+   "url": "https://pandaily.com/feed/",
+   "hint": "industry",
+   "ai_only": true
+  },
+  {
+   "name": "SCMP Tech",
+   "url": "https://www.scmp.com/rss/36/feed",
+   "hint": "industry",
+   "ai_only": true,
+   "max": 30
+  },
+  {
+   "name": "ChinaTalk",
+   "url": "https://www.chinatalk.media/feed",
+   "hint": "people",
+   "ai_only": true
   }
  ],
  "github_releases": [
@@ -236,7 +247,7 @@
    "hint": "robotics"
   },
   {
-   "handle": "1XTechnologies",
+   "handle": "1xtech",
    "hint": "robotics"
   },
   {

@@ -58,7 +58,7 @@ HTTP = requests.Session()
 HTTP.headers["User-Agent"] = "Mozilla/5.0 (compatible; ai-news-feed/1.0)"
 HTTP.headers["Accept-Language"] = "en-US,en;q=0.8"
 
-AI_RE = re.compile(
+AI_WORDS = re.compile(
     r"\b(AI|A\.I\.|AGI|LLMs?|GPT[\w.-]*|ChatGPT|Claude|Gemini|Llama|DeepSeek|Qwen|Mistral|Grok|"
     r"OpenAI|Anthropic|DeepMind|Hugging ?Face|agents?|agentic|robots?|robotics|humanoids?|neural|"
     r"transformers?|diffusion|machine learning|ML|inference|fine-?tun\w*|prompt\w*|embeddings?|"
@@ -68,9 +68,22 @@ AI_RE = re.compile(
     # names that are also ordinary words only count in their AI form
     r"Runway (?:Gen|AI|ML|Aleph|Act)[\w.-]*|Flux[ .-]?(?:\d|Kontext|Pro|Dev|AI)[\w.]*|Luma (?:AI|Labs|Ray)\w*|"
     r"Pika ?(?:\d|Labs)[\w.]*|Wan ?\d[\w.]*|Genie ?\d|Firefly (?:Image|Video|\d)\w*|"
-    r"text-to-(?:video|image|speech|music)|image model|video model|voice model|music model|world model)\b",
+    r"text-to-(?:video|image|speech|music)|image model|video model|voice model|music model|world model)\b|"
+    # Chinese: large model, artificial intelligence, agent, robot, embodied AI, generative, multimodal, text-to-image...
+    r"模型|人工智能|智能体|机器人|具身智能|生成式|多模态|视频生成|图像生成|文生图|文生视频|图生视频|语音合成|AIGC|算力",
     re.I,
 )
+CJK_EDGE = re.compile(r"(?<=[\u3000-\u9fff\uff00-\uffef])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u3000-\u9fff\uff00-\uffef])")
+
+
+class _AIText:
+    """AI_RE.search(text): is the text about AI? In Chinese text, English names touch the characters around them
+    ('谷歌Nano Banana 3'), so a space is put between the two scripts first."""
+    def search(self, text):
+        return AI_WORDS.search(CJK_EDGE.sub(" ", text or ""))
+
+
+AI_RE = _AIText()
 YT_RE = re.compile(r"(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?v=|shorts/|live/)|youtu\.be/)([\w-]{11})")
 NO_PAGE = ("news.ycombinator.com", "bsky.app", "youtube.com", "news.google.com", "x.com/", "twitter.com/")  # pages not worth opening
 TWEET_RE = re.compile(r"https?://(?:www\.)?(?:x|twitter)\.com/(\w{1,15})/status/(\d{5,25})")
@@ -413,20 +426,60 @@ def hf_trending(cfg):
             params={"sort": "trendingScore", "direction": -1, "limit": 40})
     if r is None:
         return []
-    out = []
+    out, copies = [], []
     for m in r.json():
         mid = m.get("id") or m.get("modelId")
         d = parse_time(m.get("createdAt"))
         if not mid or not d or d < NOW - timedelta(days=10) or QUANT_RE.search(mid):
             continue  # quantized and uncensored copies of a model are not new models
+        if hf_derivative(mid, m.get("tags"), m.get("likes", 0)):
+            copies.append(mid)
+            continue
         out.append(cand(f"https://huggingface.co/{mid}", f"{mid} is trending on Hugging Face",
                         f"New model on Hugging Face. Task: {m.get('pipeline_tag') or 'unknown'}. "
                         f"Likes: {m.get('likes', 0)}. Downloads: {m.get('downloads', 0)}.",
                         "Hugging Face", "models", d))
         if len(out) >= cfg.get("trending_models", 12):
             break
+    if copies:
+        log(f"Skipped {len(copies)} trending fine-tunes of other labs' models: {', '.join(copies[:6])}")
     ok(name, len(out))
     return out
+
+
+# labs whose fine-tune of another lab's model is still their own release (NVIDIA's Nemotron on Qwen, for example)
+BIG_ORGS = {"nvidia", "microsoft", "google", "facebook", "meta-llama", "apple", "ibm-granite", "allenai", "amazon",
+            "salesforce", "deepseek-ai", "qwen", "mistralai", "openai", "nousresearch", "moonshotai", "zai-org",
+            "minimaxai", "tencent", "baidu", "bytedance-seed", "stepfun-ai", "black-forest-labs", "stabilityai"}
+
+
+def hf_derivative(mid, tags, likes=0):
+    """The other lab's model that this Hugging Face model was fine-tuned, merged, quantized or adapted from, or None.
+    A third party's copy of someone else's model is not a new release, unless it is very popular."""
+    org = mid.split("/")[0].lower()
+    if org in BIG_ORGS or (likes or 0) >= 1500:
+        return None
+    for t in tags or []:
+        m = re.fullmatch(r"base_model:(?:(?:finetune|adapter|merge|quantized):)?([\w.-]+)/([\w.-]+)", str(t))
+        if m and m.group(1).lower() != org:
+            return f"{m.group(1)}/{m.group(2)}"
+    return None
+
+
+def hf_model_base(mid):
+    """Look a model up on Hugging Face: the other lab's model it was made from, if any ('' when it is original)."""
+    try:
+        r = HTTP.get(f"https://huggingface.co/api/models/{mid}", timeout=20)
+        if r.status_code != 200:
+            return None
+        j = r.json()
+    except Exception:
+        return None
+    tags = list(j.get("tags") or [])
+    base = (j.get("cardData") or {}).get("base_model")
+    for b in ([base] if isinstance(base, str) else base or []):
+        tags.append(f"base_model:{b}")
+    return hf_derivative(mid, tags, j.get("likes", 0)) or ""
 
 
 def google_news(cfg, since):
@@ -1132,6 +1185,9 @@ Sections:
 Rules:
 - keep=false for anything not about AI or robotics, minor items (bug-fix-only releases, listicles, ads, deals, job posts), and low-substance social posts.
 - If two candidates cover the same event, keep the one with the better source and set keep=false on the other.
+- keep=false for a fine-tune, merge, distill, quantization or re-upload of another lab's model by a third party
+  (for example "Swift-Qwen4-35B-A3B" from an unknown account), unless news outlets cover it as a release in its own right.
+  A lab's own new versions and variants of its models are releases.
 - Taste: like a well-run r/singularity or r/accelerate, but trustworthy. Favor the pace of AI progress: capability jumps,
   striking demos, benchmark records, forecasts and AGI timelines from credible people, and big-picture impact.
   Keep rumors, unsourced leaks, hype and engagement bait out (keep=false), and rank evidence-backed stories higher.
@@ -1439,13 +1495,17 @@ MAKER_HOSTS = ("openai.com", "anthropic.com", "blog.google", "deepmind.google", 
                "seed.bytedance.com", "klingai.com", "kling.ai", "runwayml.com", "lumalabs.ai", "elevenlabs.io",
                "suno.com", "udio.com", "bfl.ai", "ideogram.ai", "midjourney.com", "stability.ai", "physicalintelligence.company",
                "pi.website", "figure.ai", "1x.tech", "thinkingmachines.ai", "ai2.org", "allenai.org", "cohere.com",
-               "github.io")
+               "github.io", "bigmodel.cn", "hailuoai.com", "hailuoai.video", "volcengine.com", "doubao.com",
+               "tongyi.aliyun.com", "hunyuan.tencent.com", "tencent.com", "stepfun.com", "baichuan-ai.com", "sensetime.com",
+               "kuaishou.com", "vidu.com", "shengshu.com", "unitree.com", "agibot.com", "xiaomi.com", "ai.baidu.com", "yiyan.baidu.com",
+               "modelscope.cn", "meituan.com", "iflytek.com")
 
 
 NEWS_HOSTS = ("techcrunch.com", "theverge.com", "wired.com", "arstechnica.com", "venturebeat.com", "reuters.com",
               "bloomberg.com", "fortune.com", "cnbc.com", "forbes.com", "businessinsider.com", "zdnet.com", "engadget.com",
               "siliconangle.com", "technode.com", "pandaily.com", "the-decoder.com", "marktechpost.com", "yahoo.com",
-              "medium.com", "substack.com", "wikipedia.org", "reddit.com", "aiweekly.co", "testingcatalog.com")
+              "medium.com", "substack.com", "wikipedia.org", "reddit.com", "aiweekly.co", "testingcatalog.com",
+              "qbitai.com", "infoq.cn", "leiphone.com", "scmp.com", "chinatalk.media", "36kr.com", "jiqizhixin.com")
 
 
 JUNK_PIC_RE = re.compile(
@@ -1658,18 +1718,35 @@ def model_key(name):
 VARIANT_RE = re.compile(r"(?:base|instruct|it|chat|dev|comfy|comfyui|fp8|bf16|gguf|mlx|awq|hf|diffusers|preview|release)+$")
 
 
+def model_groups(items):
+    """Model cards grouped by the model they are about. 'kling4.5preview' and 'inkling2minibase' join 'kling4.5'
+    and 'inkling2mini'; a name without a version ('DeepSeek Flash') joins the one versioned name that holds all
+    its words ('DeepSeek V4.1 Flash 1214')."""
+    models = [i for i in items if i["c"] == "models" and model_key(i.get("mn"))]
+    keys = sorted({model_key(i["mn"]) for i in models}, key=len)
+    root = {}
+    for k in keys:
+        root[k] = next((r for r in keys if len(r) >= 4 and r != k and k.startswith(r) and root.get(r) == r
+                        and VARIANT_RE.fullmatch(k[len(r):])), k)
+    words = {}
+    for i in models:
+        words.setdefault(model_key(i["mn"]), set(re.findall(r"[a-z0-9.]+", plain(i["mn"]).replace("-", " "))))
+    for k, w in words.items():
+        if re.search(r"\d", k) or len(w) < 2:
+            continue
+        homes = {root[o] for o, ow in words.items() if o != k and re.search(r"\d", o) and w <= ow}
+        if len(homes) == 1:
+            root[k] = homes.pop()
+    groups = {}
+    for i in models:
+        groups.setdefault(root[model_key(i["mn"])], []).append(i)
+    return groups
+
+
 def merge_duplicates(items):
     """One card per model: stories about the same model (from different runs or sources) are folded into the
     best one, which keeps every video, picture and score and lists the others as 'Also covered by'."""
-    groups = {}
-    keys = sorted({model_key(i.get("mn")) for i in items if i["c"] == "models" and model_key(i.get("mn"))}, key=len)
-    root = {}
-    for k in keys:  # 'kling4.5preview' and 'inkling2minibase' join 'kling4.5' and 'inkling2mini'
-        root[k] = next((r for r in keys if len(r) >= 4 and r != k and k.startswith(r) and root.get(r) == r
-                        and VARIANT_RE.fullmatch(k[len(r):])), k)
-    for i in items:
-        if i["c"] == "models" and model_key(i.get("mn")):
-            groups.setdefault(root[model_key(i["mn"])], []).append(i)
+    groups = model_groups(items)
     weak = ("Google News", "Bluesky", "X via", "Hacker News", "LMArena", "Artificial Analysis")
     drop = set()
     for group in groups.values():
@@ -1699,10 +1776,7 @@ def merge_duplicates(items):
 def health(items, sources):
     """What is still missing on the site, so problems show up without anyone having to look for them."""
     models = [i for i in items if i["c"] == "models"]
-    keys = {}
-    for i in models:
-        if model_key(i.get("mn")):
-            keys.setdefault(re.sub(VARIANT_RE, "", model_key(i["mn"])) or model_key(i["mn"]), []).append(i)
+    keys = model_groups(items)
     checks = [
         ("Releases without benchmarks or launch pictures",
          [i for i in models if i["imp"] >= 3 and not i.get("bench") and not any(g["t"] == "img" for g in i.get("gal", []))],
@@ -1875,12 +1949,28 @@ def repair(items, cfg):
     if tidied:
         log(f"Removed {tidied} junk or extra launch pictures")
 
-    # 1. one card per model
+    # 1. third parties' fine-tunes of another lab's model are not releases
+    hf_cards = [i for i in items if i["c"] == "models" and i.get("src") == "Hugging Face" and "ftc" not in i
+                and re.match(r"https://huggingface\.co/[\w.-]+/[\w.-]+$", i["u"])][:20]
+    copies = set()
+
+    def base_check(i):
+        b = hf_model_base(i["u"].split("huggingface.co/")[1])
+        if b is not None:
+            i["ftc"] = 1
+        if b:
+            copies.add(i["id"])
+            log(f"  {i['mn'] or i['t'][:40]} is a fine-tune of {b}: removed from releases")
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(safe(base_check), hf_cards))
+    items = [i for i in items if i["id"] not in copies]
+
+    # 2. one card per model
     items, merged = merge_duplicates(items)
     if merged:
         log(f"Merged {merged} repeat stories into the card for the same model")
 
-    # 2. Google News links become the real article
+    # 3. Google News links become the real article
     gn = [i for i in items if "news.google.com" in i["u"] and i.get("gnt", 0) < 4][:40]
 
     def decode(i):
@@ -1893,7 +1983,7 @@ def repair(items, cfg):
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(safe(decode), gn))
 
-    # 3. the outside page that a Bluesky or X post points to
+    # 4. the outside page that a Bluesky or X post points to
     xs = [i for i in items if not i.get("lk") and i["src"].startswith("X via") and "xl" not in i]
     if xs:
         by_post = x_links_by_post(cfg)
@@ -1947,7 +2037,7 @@ def repair(items, cfg):
             for k in ("dtry", "gtry", "rtry", "ctry"):
                 i.pop(k, None)
 
-    # 4. releases: benchmarks, key facts and launch pictures from official pages
+    # 5. releases: benchmarks, key facts and launch pictures from official pages
     need = [i for i in items if i["c"] == "models" and i.get("mn") and i.get("rtry", 0) < 4
             and (not i.get("bench") or not i.get("bo") or not any(g["t"] == "img" for g in i.get("gal", [])))]
     for i in items:  # scores saved before their source was recorded get one more look for the maker's own page
@@ -1963,7 +2053,7 @@ def repair(items, cfg):
     with ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(safe(fix_release), need))
 
-    # 5. a picture for stories with none
+    # 6. a picture for stories with none
     bare = [i for i in items if not (i.get("img") or i.get("yt") or i.get("gal") or i.get("demos") or i.get("civ"))
             and i.get("ptry", 0) < 2][:40]
 
