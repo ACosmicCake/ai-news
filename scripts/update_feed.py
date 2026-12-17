@@ -2254,7 +2254,8 @@ def ainews_reddit(html, when, issue_url):
     out = []
     for a in soup.find_all("a", href=True):
         m = REDDIT_POST_RE.match(a["href"])
-        box = (a.find_parent("li") or a.find_parent("p")) if m and a.find_parent(["strong", "b"]) else None
+        bold = a.find_parent(["strong", "b"]) or a.find(["strong", "b"])  # **[title](link)** comes out either way
+        box = (a.find_parent("li") or a.find_parent("p")) if m and bold else None
         if not box:
             continue
         lead = copy.copy(box)
@@ -2294,11 +2295,16 @@ def reddit_from_recaps(rcfg, since):
             t = e.get("published_parsed") or e.get("updated_parsed")
             d = datetime(*t[:6], tzinfo=UTC) if t else None
             body = (e.get("content") or [{}])[0].get("value") or e.get("summary") or ""
-            if not d or d < since or "Reddit Recap" not in body:
+            links = len(REDDIT_POST_RE.findall(body))
+            if not d or d < since or links < 3:
                 continue
             got = ainews_reddit(body, d, e.get("link") or url)
             n += len(got)
             out += got
+            if not got:  # links but no recap entries read: show how the page writes them, to fix the reader
+                i = REDDIT_POST_RE.search(body).start()
+                log(f"  {name}: '{e.get('title', '')[:60]}' has {links} Reddit links but no recap entries read; "
+                    f"around the first: {body[max(0, i - 300):i + 400]!r}")
         status[name] = f"ok: {n} posts" if n else "ok: no Reddit recap this week"
     return out
 
