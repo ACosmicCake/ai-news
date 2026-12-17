@@ -1279,8 +1279,8 @@ def page_info(url):
         if src.startswith("data:"):
             src = im.get("data-src") or ""
         w = re.sub(r"\D", "", str(im.get("width") or "")) or "999"
-        tiny = re.search(r"[-_=.](?:w|width)[-_=]?(\d{2,4})\b", src, re.I)
-        if int(w) < 300 or (tiny and int(tiny.group(1)) < 300):
+        tiny = re.search(r"[-_=.?&](?:w|width)[-_=]?(\d{2,4})\b", src, re.I)
+        if int(w) < 300 or (tiny and int(tiny.group(1)) < 300) or not good_pic(clean_img(src, base)):
             continue
         add("img", clean_img(src, base))
     yt = YT_RE.search(html_str)
@@ -1446,6 +1446,31 @@ NEWS_HOSTS = ("techcrunch.com", "theverge.com", "wired.com", "arstechnica.com", 
               "bloomberg.com", "fortune.com", "cnbc.com", "forbes.com", "businessinsider.com", "zdnet.com", "engadget.com",
               "siliconangle.com", "technode.com", "pandaily.com", "the-decoder.com", "marktechpost.com", "yahoo.com",
               "medium.com", "substack.com", "wikipedia.org", "reddit.com", "aiweekly.co", "testingcatalog.com")
+
+
+JUNK_PIC_RE = re.compile(
+    r"headshot|testimonial|author|portrait|avatar|profile|team[-_]|staff|byline|shutterstock|gettyimages|istock|"
+    r"adobestock|stock[-_]photo|advert|banner[-_]ad|sponsor|newsletter|subscribe|placeholder|picsum\.photos|unsplash\.com|"
+    r"/social/|sprite|favicon|logo|icon|badge|emoji|button|\.svg(\?|$)|"
+    r"-\d{2,3}x\d{2,3}\.(?:jpe?g|png|webp|gif)|"            # WordPress thumbnails like photo-256x144.jpg
+    r"[-_=.?&/](?:w|width|h|height)[-_=/]?(?:[1-9]\d|[12]\d\d)(?:\b|[^0-9])", re.I)  # width=100, -w200, height-180
+
+
+def good_pic(url):
+    """A picture worth showing as a launch picture (not a thumbnail, headshot, logo or stock photo)."""
+    return bool(url) and url.startswith("https://") and not JUNK_PIC_RE.search(url)
+
+
+def tidy_gal(gal):
+    """Launch media without junk, charts first, at most 10."""
+    seen_, out = set(), []
+    for m in gal or []:
+        if m["u"] in seen_ or (m["t"] == "img" and not good_pic(m["u"])):
+            continue
+        seen_.add(m["u"])
+        out.append(m)
+    out.sort(key=lambda m: (m["t"] == "img", not (m["t"] == "img" and CHART_RE.search(m["u"]))))
+    return out[:10]
 
 
 def has_scores(text):
@@ -1802,14 +1827,18 @@ def repair_model(i):
                 found += f" {len(bench)} benchmarks read from a launch chart"
             else:
                 found += f" (looked at {min(3, len(pics))} launch pictures: no readable scores)"
-    gal = i.get("gal") or []
+    before = list(i.get("gal") or [])
+    gal = list(before)  # a copy: adding to the card's own list made the count check always equal (and skipped the cap)
     for p_ in pages:
         if not p_["news"]:
             gal += [m for m in p_.get("media", []) if m not in gal and m["u"] not in (i.get("yt"), i.get("img"))
-                    and not (m["t"] == "img" and BADGE_RE.search(m["u"]))]
-    if len(gal) > len(i.get("gal") or []):
-        found += f" {len(gal) - len(i.get('gal') or [])} launch pictures or videos"
-        i["gal"] = gal[:10]
+                    and (m["t"] != "img" or official(p_["url"], i))]
+    gal = tidy_gal(gal)
+    new_ = [m for m in gal if m not in before]
+    if new_ or len(gal) != len(before):
+        if new_:
+            found += f" {len(new_)} launch pictures or videos"
+        i["gal"] = gal
     pic = next((p_["img"] for p_ in pages if p_.get("img")), None)
     if pic and not i.get("img") and not i.get("yt"):
         i["img"] = pic
@@ -1833,6 +1862,18 @@ def repair(items, cfg):
             except Exception as e:  # one story must never stop the run
                 log(f"  repair failed for {i['t'][:50]}: {type(e).__name__}: {e}")
         return run
+
+    tidied = 0
+    for i in items:
+        if i.get("gal"):
+            g = tidy_gal(i["gal"])
+            if g != i["gal"]:
+                tidied += len(i["gal"]) - len(g)
+                i["gal"] = g
+            if not g:
+                i.pop("gal")
+    if tidied:
+        log(f"Removed {tidied} junk or extra launch pictures")
 
     # 1. one card per model
     items, merged = merge_duplicates(items)
@@ -2162,7 +2203,9 @@ def main():
         return item
 
     def showcase(item, info):
-        gal = [m for m in (info or {}).get("media", []) if m["u"] not in (item.get("yt"), item.get("img"))]
+        own = official(item["u"], item)  # a news article's pictures are its own (staff, stock): keep only its videos
+        gal = [m for m in (info or {}).get("media", []) if m["u"] not in (item.get("yt"), item.get("img"))
+               and (m["t"] != "img" or own)]
         words = search_words(item.get("mn") or "")
         if info and words and not [m for m in gal if m["t"] != "img"]:
             # news articles often only link to the launch: follow links that name the model
@@ -2172,9 +2215,10 @@ def main():
                     gal.append({"t": "yt", "u": y.group(1)})
             for href in naming_links(info.get("links"), words, 2):
                 sub = page_info(href)
-                gal += [m for m in (sub or {}).get("media", []) if m not in gal]
+                gal += [m for m in (sub or {}).get("media", []) if m not in gal and (m["t"] != "img" or official(href, item))]
+        gal = tidy_gal(gal)
         if gal:
-            item["gal"] = gal[:10]
+            item["gal"] = gal
 
     def wants_page(cv):
         c, v = cv
