@@ -439,7 +439,8 @@ function pairBench(a,b){
  const A=Array.isArray(a.bench)?a.bench:[],B=Array.isArray(b.bench)?b.bench:[],pairs=[],used=new Set(),hit=new Set();
  for(const x of A){const kx=bkey(x.name);if(!kx)continue;
   let j=B.findIndex((y,n)=>!used.has(n)&&bkey(y.name)===kx);
-  if(j<0)j=B.findIndex((y,n)=>{const ky=bkey(y.name);return !used.has(n)&&Math.min(kx.length,ky.length)>=4&&(kx.startsWith(ky)||ky.startsWith(kx))});
+  // 'GPQA' and 'GPQA Diamond' are one test; 'DeepSWE' and 'DeepSWE v1.1' may be different versions of it
+  if(j<0)j=B.findIndex((y,n)=>{const ky=bkey(y.name),[s,l]=kx.length<ky.length?[kx,ky]:[ky,kx];return !used.has(n)&&s.length>=4&&l.startsWith(s)&&!/\d/.test(l.slice(s.length))});
   if(j>=0){used.add(j);hit.add(x);pairs.push([x,B[j]])}}
  return {pairs,onlyA:A.filter(x=>!hit.has(x)),onlyB:B.filter((y,n)=>!used.has(n))};
 }
@@ -515,7 +516,9 @@ function closeCompare(fromHistory){
  else if(location.hash.startsWith('#compare='))history.replaceState(null,'',location.pathname+location.search);
 }
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#cmp select');if(!s)return;
- if(s.dataset.k==='a'){cmpA=s.value;if(cmpB===cmpA){const b=suggest(feed.items.find(i=>i.id===cmpA));if(b)cmpB=b.id}}else cmpB=s.value;
+ if(s.dataset.k==='a'){cmpA=s.value;const a=feed.items.find(i=>i.id===cmpA),b0=feed.items.find(i=>i.id===cmpB);
+  // a new first model gets a fitting partner unless the second one is already the same kind of model
+  if(a&&(!b0||b0.id===a.id||b0.mo!==a.mo)){const b=suggest(a);if(b)cmpB=b.id}}else cmpB=s.value;
  history.replaceState({cmp:1},'',cmpHash());drawCompare()});
 $('#cmpx').addEventListener('click',()=>closeCompare());
 
