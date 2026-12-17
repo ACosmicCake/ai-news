@@ -1635,6 +1635,16 @@ def naming_links(links, words, limit=3):
     return out
 
 
+def version_numbers(text):
+    return set(re.findall(r"\d+(?:\.\d+)?", plain(text)))
+
+
+def other_version(name, repo):
+    """'deepseek-ai/DeepSeek-V4.1-Flash-1017' is not the page for 'DeepSeek Flash' (or 'DeepSeek V4.1 Flash 1214'):
+    its name has version numbers the model name doesn't."""
+    return bool(version_numbers(repo.split("/")[-1]) - version_numbers(name))
+
+
 def hf_model_card(item):
     """The model's own Hugging Face card (the original, not a quantized copy): its text and pictures."""
     words = search_words(item.get("mn") or "")
@@ -1651,7 +1661,8 @@ def hf_model_card(item):
             r = HTTP.get("https://huggingface.co/api/models", timeout=20,
                          params={"search": words[0], "sort": "likes", "direction": -1, "limit": 60})
             ids = [x.get("id") or x.get("modelId") for x in (r.json() if r.ok else [])]
-            ids = [i for i in ids if i and app_matches(i, words) and not QUANT_RE.search(i)]
+            ids = [i for i in ids if i and app_matches(i, words) and not QUANT_RE.search(i)
+                   and not other_version(item["mn"], i)]
             if not ids:
                 return None
             repo = ids[0]
@@ -1832,15 +1843,24 @@ def merge_duplicates(items):
     for group in groups.values():
         if len(group) < 2:
             continue
-        group.sort(key=lambda i: (-i["imp"], any(w in i["src"] for w in weak), not i.get("bench"), i["d"]))
+        group.sort(key=lambda i: (not re.search(r"\d", i["mn"]), -i["imp"], any(w in i["src"] for w in weak),
+                                  not i.get("bench"), i["d"]))
         best = group[0]
         more = best.setdefault("more", [])
         for o in group[1:]:
             for k in ("demos", "gal", "civ", "apps", "bench", "facts"):
                 have = best.get(k) or []
                 add = [x for x in (o.get(k) or []) if x not in have]
+                if k in ("bench", "facts") and not re.search(r"\d", o["mn"]) and re.search(r"\d", best["mn"]):
+                    continue  # scores found for a name without a version may be another version's
                 if add and (k != "bench" or not have):
                     best[k] = (have + add)[:{"demos": 6, "gal": 10, "civ": 6, "apps": 3, "bench": 8, "facts": 4}[k]]
+                    if k == "bench":  # the scores keep saying where they came from
+                        for f in ("bsrc", "bo", "bimg"):
+                            if o.get(f) is not None:
+                                best[f] = o[f]
+                            else:
+                                best.pop(f, None)
             for k in ("img", "yt", "fr", "mo", "lk", "tw"):
                 if o.get(k) and not best.get(k):
                     best[k] = o[k]
@@ -2019,6 +2039,11 @@ def repair(items, cfg):
 
     tidied = 0
     for i in items:
+        hf = re.match(r"https://huggingface\.co/(?!spaces/|papers/|blog/|datasets/)([\w.-]+/[\w.-]+)", i.get("bsrc") or "")
+        if hf and i.get("mn") and other_version(i["mn"], hf.group(1)) and hf.group(1) not in i["u"]:
+            log(f"  {i['mn']}: scores were from {hf.group(1)}, another version's page; looking again")
+            for k in ("bench", "bsrc", "bo", "bimg", "facts", "rtry", "ctry2"):
+                i.pop(k, None)
         if i.get("apps"):  # 'Try it' links never point at uncensored or adult copies
             i["apps"] = [a for a in i["apps"] if not UNSAFE_APP_RE.search(a.get("u", ""))]
         if i.get("gal"):
