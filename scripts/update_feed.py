@@ -2218,6 +2218,214 @@ def repair(items, cfg):
     return items
 
 
+# ---------------------------------------------------------------- Reddit posts, found without asking Reddit
+# Reddit turns away the job's servers, and its API no longer takes new apps. So the job finds the big posts where
+# others have already passed them on: the AINews newsletter's daily "AI Reddit Recap" (title, link, size of the
+# discussion, a summary and what commenters said), Bluesky posts that link to the subreddits, and Hacker News
+# stories that point at them. It writes docs/reddit_found.json. The reader's browser still loads the live top
+# posts (and their videos and pictures) straight from Reddit, and adds these to them.
+
+REDDIT_CFG = ROOT / "docs" / "reddit.json"
+REDDIT_FOUND = Path(os.environ.get("REDDIT_FOUND_PATH", ROOT / "docs" / "reddit_found.json"))
+REDDIT_POST_RE = re.compile(r"https?://(?:www\.|old\.|new\.|np\.)?reddit\.com/r/(\w+)/comments/([a-z0-9]{4,12})"
+                            r"(?:/([\w%-]*))?", re.I)
+REDDIT_PIC_RE = re.compile(r"^https://(?:i\.redd\.it|preview\.redd\.it|i\.imgur\.com)/\S+", re.I)
+ACTIVITY_RE = re.compile(r"\((?:Activity|Score)\s*:\s*([\d,]+)", re.I)
+REDDIT_OG_RE = re.compile(r"^(?:From the \w+ community on Reddit|r/\w+ on Reddit|Reddit - [^:]+)\s*:\s*", re.I)
+
+
+def slug_title(slug):
+    """A post's title from the words in its link, for when nothing else says it (Reddit cuts long ones short)."""
+    words = re.sub(r"[_-]+", " ", slug or "").strip()
+    return (words[:1].upper() + words[1:] + ("…" if len(words) >= 45 else "")) if words else ""
+
+
+def reddit_post(sub, pid, title, when, via, **kw):
+    return {"id": pid.lower(), "sub": sub, "t": re.sub(r"\s+", " ", title).strip()[:300],
+            "u": f"https://www.reddit.com/r/{sub}/comments/{pid.lower()}/", "at": when.isoformat(timespec="minutes"),
+            "via": [via], **{k: v for k, v in kw.items() if v}}
+
+
+def ainews_reddit(html, when, issue_url):
+    """The posts in one AINews issue's Reddit recap. Each is a list item that starts with the post's title in bold
+    (linked to the post) and '(Activity: N)', then a summary, then a list of what commenters said."""
+    import copy
+    soup = BeautifulSoup(html, "html.parser")
+    out = []
+    for a in soup.find_all("a", href=True):
+        m = REDDIT_POST_RE.match(a["href"])
+        box = (a.find_parent("li") or a.find_parent("p")) if m and a.find_parent(["strong", "b"]) else None
+        if not box:
+            continue
+        lead = copy.copy(box)
+        for x in lead.find_all(["ul", "ol"]):
+            x.decompose()  # the nested list is what commenters said
+        text = re.sub(r"\s+", " ", lead.get_text()).strip()  # the page's own spaces, so none lands before a comma
+        act = ACTIVITY_RE.search(text)
+        if not act:
+            continue  # a passing link, not a recap entry
+        summary = text[act.end():].lstrip(" ):").strip()
+        notes = []
+        for ul in box.find_all(["ul", "ol"], recursive=False) + [u for p in box.find_all("p", recursive=False)
+                                                                  for u in p.find_all(["ul", "ol"], recursive=False)]:
+            for li in ul.find_all("li", recursive=False):
+                t = re.sub(r"\s+", " ", li.get_text()).strip()
+                if len(t) > 40:
+                    notes.append(t[:500])
+        links = [x.get("href") or x.get("src") or "" for x in lead.find_all(["a", "img"])]
+        pics = [u.replace("&amp;", "&") for u in links if REDDIT_PIC_RE.match(u)]
+        yt = next((y.group(1) for y in map(YT_RE.search, links) if y), "")
+        out.append(reddit_post(m.group(1), m.group(2), a.get_text().strip() or slug_title(m.group(3)), when,
+                               {"n": "AINews", "u": issue_url}, score=int(act.group(1).replace(",", "")),
+                               sc="activity", text=summary[:1500], notes=notes[:3], img=pics[0] if pics else "",
+                               yt=yt, v=1 if any("v.redd.it/" in u for u in links) else 0))
+    return out
+
+
+def reddit_from_recaps(rcfg, since):
+    out = []
+    for url in rcfg.get("recaps", ["https://www.latent.space/feed"]):
+        name = f"Reddit recap ({urlsplit(url).netloc})"
+        r = get(url, name)
+        if r is None:
+            continue
+        n = 0
+        for e in feedparser.parse(r.content).entries:
+            t = e.get("published_parsed") or e.get("updated_parsed")
+            d = datetime(*t[:6], tzinfo=UTC) if t else None
+            body = (e.get("content") or [{}])[0].get("value") or e.get("summary") or ""
+            if not d or d < since or "Reddit Recap" not in body:
+                continue
+            got = ainews_reddit(body, d, e.get("link") or url)
+            n += len(got)
+            out += got
+        status[name] = f"ok: {n} posts" if n else "ok: no Reddit recap this week"
+    return out
+
+
+def reddit_from_bluesky(subs, since):
+    """Bluesky posts from the past week that link to a post in one of the subreddits."""
+    name = "Reddit links on Bluesky"
+    tok = bsky_token()
+    if not tok:
+        status[name] = "skipped: needs the BLUESKY_HANDLE and BLUESKY_APP_PASSWORD secrets"
+        return []
+    out = []
+    for sub in subs:
+        params = {"q": sub, "domain": "reddit.com", "sort": "top", "limit": 50,
+                  "since": since.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        try:
+            r = HTTP.get("https://bsky.social/xrpc/app.bsky.feed.searchPosts", timeout=20, params=params,
+                         headers={"Authorization": f"Bearer {tok}"})
+            if r.status_code == 400:  # no link filter on this server: search for the subreddit's address instead
+                params.pop("domain")
+                params["q"] = f"reddit.com/r/{sub}"
+                r = HTTP.get("https://bsky.social/xrpc/app.bsky.feed.searchPosts", timeout=20, params=params,
+                             headers={"Authorization": f"Bearer {tok}"})
+            if not r.ok:
+                status[name] = f"failed: HTTP {r.status_code}"
+                continue
+            posts = r.json().get("posts", [])
+        except (requests.RequestException, ValueError):
+            continue
+        for post in posts:
+            embed = post.get("embed") or {}
+            ext = embed.get("external") or (embed.get("media") or {}).get("external") or {}
+            rec = post.get("record") or {}
+            found = {(m.group(1), m.group(2).lower()): m.group(3) for m in REDDIT_POST_RE.finditer(json.dumps(post))
+                     if m.group(1).lower() == sub.lower()}
+            for (s, pid), slug in list(found.items())[:1]:
+                own = bool(REDDIT_POST_RE.match(ext.get("uri", "")))
+                title = REDDIT_OG_RE.sub("", ext.get("title", "")) if own else ""
+                desc = ext.get("description", "") if own else ""
+                if re.match(r"(?i)explore this post|^$", desc):
+                    desc = ""
+                handle = (post.get("author") or {}).get("handle", "")
+                said = (rec.get("text") or "").strip()
+                out.append(reddit_post(s, pid, title or slug_title(slug) or said[:120], parse_time(rec.get("createdAt")) or NOW,
+                                       {"n": "Bluesky", "u": f"https://bsky.app/profile/{handle}/post/"
+                                                            f"{post.get('uri', '').rsplit('/', 1)[-1]}",
+                                        "who": f"@{handle}", "said": said[:300], "likes": post.get("likeCount", 0)},
+                                       text=desc[:600], img=clean_img(ext.get("thumb")) if own else ""))
+    status.setdefault(name, f"ok: {len(out)} posts")
+    return out
+
+
+def reddit_from_hn(subs, since):
+    """Hacker News stories from the past week that are links to Reddit posts about AI."""
+    name = "Reddit links on Hacker News"
+    r = get("https://hn.algolia.com/api/v1/search_by_date", name, params={
+        "query": "reddit.com", "restrictSearchableAttributes": "url", "tags": "story", "hitsPerPage": 200,
+        "numericFilters": f"created_at_i>{int(since.timestamp())},points>=10"})
+    if r is None:
+        return []
+    out, mine = [], {s.lower() for s in subs}
+    for h in r.json().get("hits", []):
+        m = REDDIT_POST_RE.match(h.get("url") or "")
+        title = h.get("title") or ""
+        if not m or (m.group(1).lower() not in mine and not AI_RE.search(title)):
+            continue
+        out.append(reddit_post(m.group(1), m.group(2), title, parse_time(h.get("created_at")) or NOW,
+                               {"n": "Hacker News", "u": f"https://news.ycombinator.com/item?id={h.get('objectID')}",
+                                "points": h.get("points", 0), "nc": h.get("num_comments", 0)}))
+    status[name] = f"ok: {len(out)} posts"
+    return out
+
+
+def reddit_found():
+    """Collect the posts, merge them with the ones found on earlier runs this week, and save them."""
+    rcfg = load(REDDIT_CFG, {})
+    subs = [s["name"] for s in rcfg.get("subs", []) if s.get("name")]
+    days = {"day": 2, "week": 7, "month": 30}.get(rcfg.get("time", "week"), 7)
+    since = NOW - timedelta(days=days)
+    old = load(REDDIT_FOUND, {}).get("posts", [])
+    before = json.dumps(old, sort_keys=True)
+    when_pinned = {q["id"]: q["at"] for q in old if q.get("pinned")}
+    fresh = []
+    for job in (lambda: reddit_from_recaps(rcfg, since), lambda: reddit_from_bluesky(subs, since),
+                lambda: reddit_from_hn(subs, since)):
+        try:
+            fresh += job()
+        except Exception as e:  # one way failing must not stop the others
+            log(f"  Reddit finder failed: {type(e).__name__}: {e}")
+    for p in rcfg.get("pinned", []):
+        if isinstance(p, dict) and p.get("id") and p.get("sub"):
+            fresh.append(reddit_post(p["sub"], p["id"], p.get("t") or "Pinned post",
+                                     parse_time(p.get("at") or when_pinned.get(str(p["id"]).lower())) or NOW,
+                                     {"n": "Pinned"}, text=p.get("note", ""), pinned=1))
+    posts = {}
+    for p in [q for q in old if parse_time(q.get("at")) and parse_time(q["at"]) >= since and not q.get("pinned")] + fresh:
+        have = posts.get(p["id"])
+        if not have:
+            posts[p["id"]] = p
+            continue
+        for v in p["via"]:  # the same post found again: keep each place it was found, and the fuller details
+            if all(v.get("u") != w.get("u") for w in have["via"]):
+                have["via"].append(v)
+        for k in ("text", "notes", "img", "yt", "v", "pinned"):
+            if p.get(k) and len(str(p[k])) > len(str(have.get(k) or "")):
+                have[k] = p[k]
+        if (p.get("score") or 0) > (have.get("score") or 0):
+            have["score"], have["sc"] = p["score"], p.get("sc")
+        if p["via"][0]["n"] == "AINews" and have["via"][0]["n"] != "AINews":
+            have["t"] = p["t"]  # the newsletter copies the real title; others give it from the link
+        have["at"] = min(have["at"], p["at"])
+    ranked = sorted(posts.values(), key=lambda p: (-int(bool(p.get("pinned"))), -(p.get("score") or 0), p["at"]))
+    keep = ranked[: rcfg.get("found_max", 80)]
+    data = {"generated": NOW.isoformat(timespec="minutes"), "posts": keep,
+            "sources": {k: v for k, v in status.items() if "Reddit" in k}}
+    if json.dumps(keep, sort_keys=True) != before or not REDDIT_FOUND.exists():
+        REDDIT_FOUND.parent.mkdir(parents=True, exist_ok=True)
+        REDDIT_FOUND.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    by = {}
+    for p in keep:
+        for v in p["via"]:
+            by[v["n"]] = by.get(v["n"], 0) + 1
+    log(f"Reddit: {len(keep)} posts found without Reddit ({', '.join(f'{n} via {k}' for k, n in by.items()) or 'none'}); "
+        f"{len(fresh)} this run. Sources: {data['sources']}")
+    return keep
+
+
 # ---------------------------------------------------------------- main
 
 def load(path, default):
@@ -2295,6 +2503,9 @@ def main():
                     f"media {[m['t'] + ' ' + m['u'][-40:] for m in (info or {}).get('media', [])[:5]]}; browser {BROWSER}")
         return
 
+    if MODE == "reddit":  # only refresh the Reddit posts (free: no AI model calls)
+        reddit_found()
+        return
     if MODE == "release_probe":  # show what the release-details search sees for some models (saves nothing)
         try:
             r = HTTP.get(f"{API_BASE}/models", headers={"Authorization": f"Bearer {API_KEY}"}, timeout=30)
@@ -2637,6 +2848,11 @@ def main():
 
     cut = (NOW - timedelta(days=KEEP_DAYS)).isoformat()
     items = [i for i in everything if i["d"] >= cut]
+    if MODE == "normal":
+        try:
+            reddit_found()
+        except Exception as e:  # the news must still be saved
+            log(f"Reddit finder failed: {type(e).__name__}: {e}")
     items.sort(key=lambda i: i["d"], reverse=True)
     report = health(items[:MAX_ITEMS], status) if MODE in ("normal", "notes") else feed.get("health")
     feed = {

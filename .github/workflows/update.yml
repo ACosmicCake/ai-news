@@ -3,10 +3,11 @@ name: Update AI news
 on:
   schedule:
     - cron: "17 7 */3 * *"   # every 3 days or so (days 1, 4, 7 … of each month)
+    - cron: "43 11 * * *"    # every day: only the Reddit posts (free: no AI model calls)
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
-        description: "normal, notes (fill in Built with AI notes and release showcases for stories already on the site), images, collect or apply"
+        description: "normal, notes (fill in Built with AI notes and release showcases for stories already on the site), reddit (only the Reddit posts), images, collect or apply"
         default: normal
       probe:
         description: "only for mode probe or release_probe: model names to check, comma separated"
@@ -37,7 +38,7 @@ jobs:
           AI_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_API_BASE: ${{ vars.AI_API_BASE }}
-          RUN_MODE: ${{ inputs.mode || 'normal' }}
+          RUN_MODE: ${{ inputs.mode || (github.event.schedule == '43 11 * * *' && 'reddit') || 'normal' }}
           PROBE: ${{ inputs.probe }}
           GITHUB_TOKEN: ${{ github.token }}
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
@@ -48,5 +49,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/feed.json data/
+          git add -A docs/feed.json docs/reddit_found.json data/
           git diff --cached --quiet || (git commit -m "Update AI news feed" && git pull --rebase origin main && git push)

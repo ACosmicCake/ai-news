@@ -12,11 +12,22 @@ launch page, and output-only videos and posts made with the model (no reviews or
 plus "Try it" links to demo apps. Releases whose model is in the top 5 of a public leaderboard
 (LMArena) get a Frontier badge.
 
-**From Reddit:** the most upvoted posts of the week from r/accelerate, r/singularity, r/LocalLLaMA and
-r/aivideo, in their own section and as "Top on Reddit" on the main page. Reddit turns away the news job's
-servers, so your own browser loads these from Reddit when you open the site (kept for an hour). They are not
-summarised by AI. Change the subreddits, the upvote minimums, the period or the pinned posts in
-`docs/reddit.json`; a pinned post always shows (its id is the part after `/comments/` in its link).
+**From Reddit:** the big posts of the week from r/accelerate, r/singularity, r/LocalLLaMA and r/aivideo, in
+their own section and as "Top on Reddit" on the main page. Reddit turns away the news job's servers, so they
+come two ways:
+- Your own browser loads the live top posts from Reddit when you open the site (kept for an hour), with their
+  real upvotes, videos and pictures. If Reddit refuses the browser's normal request, it tries Reddit's script
+  form of the same answer.
+- Every day the job finds big posts where others passed them on, without contacting Reddit: the AINews
+  newsletter's "AI Reddit Recap" (title, summary and what commenters said; it covers r/LocalLLaMA,
+  r/singularity, r/ChatGPT, r/ClaudeAI and more), Bluesky posts that link to the subreddits, and Hacker News
+  stories that link to Reddit. It saves them in `docs/reddit_found.json` (free: no AI model calls). So the
+  section still has posts when Reddit won't load in your browser.
+
+Pin a post on your device: paste its link at the bottom of the Reddit section, or, on Android with the site
+added to your home screen, share the post from the Reddit app and pick "AI news". To pin one for everyone, add
+it to `pinned` in `docs/reddit.json` (its id is the part after `/comments/` in its link). That file also sets
+the subreddits, the upvote minimums and the period.
 
 **Compare two models:** tap "Compare" on any release card (or "Compare two" above the model
 releases) to see two releases side by side: their shared benchmarks as paired bars, the scores only
@@ -25,7 +36,7 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 ## How it works
 
-1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab).
+1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab), and every day it refreshes just the Reddit posts (free).
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
    accounts, AI figures' blogs, Hacker News and Chinese AI news sites (QbitAI, InfoQ China, Leiphone,

@@ -1,5 +1,5 @@
 {
- "_help": "Subreddits shown in the 'From Reddit' section. Your own browser loads them from Reddit when you open the site (Reddit turns away the news job's servers). 'min' is the fewest upvotes a post needs; 'time' is the period for top posts: day, week or month. 'pinned' lists posts that always show: the id is the part after /comments/ in a post's link.",
+ "_help": "The 'From Reddit' section. Your own browser loads the top posts of these subreddits from Reddit when you open the site; 'min' is the fewest upvotes a post needs, and 'time' is the period: day, week or month. Reddit turns away the news job's servers, so the job also finds big posts where others passed them on: the AINews newsletter's Reddit recap (the feeds in 'recaps'), Bluesky posts linking to these subreddits, and Hacker News; it saves them in reddit_found.json every day. 'pinned' lists posts that always show: 'id' is the part after /comments/ in a post's link, and 't' its title, for when Reddit won't load it.",
  "time": "week",
  "subs": [
   {"name": "accelerate", "min": 30},
@@ -7,5 +7,8 @@
   {"name": "LocalLLaMA", "min": 200},
   {"name": "aivideo", "min": 100}
  ],
- "pinned": ["1ymqqyl"]
+ "recaps": ["https://www.latent.space/feed"],
+ "pinned": [
+  {"id": "1ymqqyl", "sub": "accelerate", "t": "We have creative abundance before material…"}
+ ]
 }
