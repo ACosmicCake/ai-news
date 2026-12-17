@@ -2285,9 +2285,9 @@ def ainews_reddit(html, when, issue_url):
 
 def reddit_from_recaps(rcfg, since):
     out = []
-    for url in rcfg.get("recaps", ["https://www.latent.space/feed"]):
+    for url in rcfg.get("recaps", ["https://news.smol.ai/rss.xml", "https://www.latent.space/feed"]):
         name = f"Reddit recap ({urlsplit(url).netloc})"
-        r = get(url, name)
+        r = get(url, name) or (time.sleep(5) or get(url, name))  # one more try after a dropped connection
         if r is None:
             continue
         n = 0
