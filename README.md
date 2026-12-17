@@ -12,6 +12,11 @@ launch page, and output-only videos and posts made with the model (no reviews or
 plus "Try it" links to demo apps. Releases whose model is in the top 5 of a public leaderboard
 (LMArena) get a Frontier badge.
 
+**Compare two models:** tap "Compare" on any release card (or "Compare two" above the model
+releases) to see two releases side by side: their shared benchmarks as paired bars, the scores only
+one of them reports, key facts, and what each one made. The other model is picked for you (same
+kind of model, most benchmarks in common) and can be changed. The page address can be shared.
+
 ## How it works
 
 1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab).
@@ -33,7 +38,11 @@ plus "Try it" links to demo apps. Releases whose model is in the top 5 of a publ
      news coverage when those have no numbers) and pulls out scores, key facts and launch pictures;
    - stories about the same model are merged into one card ("Also covered by ...");
    - Google News links are swapped for the real article; stories with no picture get one from the
-     page they point to; releases without a model name are named.
+     page they point to; releases without a model name are named;
+   - other people's fine-tunes, merges and re-uploads of a lab's model are removed from releases,
+     and launch pictures that are headshots, logos, stock photos or thumbnails are dropped.
+   A maker's page that only fills in with JavaScript (Kling, for example) is opened in headless Chrome
+   to read it. Sites that turn automated readers away are left alone.
    Each gap is retried on the next runs and given up on only after several tries.
 7. A site check counts what is still missing. It is printed at the end of the run log and shown on
    the site under "Sources and status".
@@ -79,4 +88,6 @@ release output and leaderboards for stories already on the site; `images` adds p
   most-liked AI posts there; and articles that embed an X post get the same button.
 - Free models can be slow, rate-limited or withdrawn. The free tier may use what you send it to
   improve the model; the job only sends public news text.
-- Some sites block automated readers. Those show as failed in "Sources and status".
+- Some sites block automated readers (Reddit, VentureBeat, Substack, and Physical Intelligence's
+  pi.website). They are not used, or show as failed in "Sources and status"; the job does not try to
+  get around them.

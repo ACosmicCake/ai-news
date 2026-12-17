@@ -16,9 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f3f5;--card:#fff;--ink:#23272f;--body:#3d434d;--soft:#6b7280;--line:#e6e8eb;--chip:#eceef1;--accent:#3b6fd8;--accent-soft:#e1e9fb;--pill:rgba(255,255,255,.94);
---models:#d0483f;--research:#3b6fd8;--industry:#5b6475;--opensource:#b7791f;--robotics:#7c5cc4;--people:#c2417a;--uses:#2f8f83}
+--models:#d0483f;--research:#3b6fd8;--industry:#5b6475;--opensource:#b7791f;--robotics:#7c5cc4;--people:#c2417a;--uses:#2f8f83;--ca:#3b6fd8;--cb:#d9822b}
 @media(prefers-color-scheme:dark){:root{--bg:#111317;--card:#1a1d22;--ink:#e4e6ea;--body:#c3c8cf;--soft:#959ca7;--line:#2a2e35;--chip:#252930;--accent:#7aa2f7;--accent-soft:#25304a;--pill:rgba(26,29,34,.92);
---models:#f08a83;--research:#7aa2f7;--industry:#aab2bf;--opensource:#e3b363;--robotics:#b39cf0;--people:#ef8fb8;--uses:#6fcfc2}}
+--models:#f08a83;--research:#7aa2f7;--industry:#aab2bf;--opensource:#e3b363;--robotics:#b39cf0;--people:#ef8fb8;--uses:#6fcfc2;--ca:#7aa2f7;--cb:#f0a45c}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -182,6 +182,51 @@ footer ul{columns:2 240px;padding-left:18px}
 .also{font-size:13px;color:var(--soft);margin:4px 0 0}.also a{color:var(--accent);text-decoration:none}
 footer ul.hc{columns:1;list-style:none;padding:0}footer ul.hc li{padding:4px 0}footer ul.hc li.ok{color:var(--soft)}
 footer h3.hc{font-size:15px;margin:8px 0 4px}footer small{color:var(--soft)}
+
+/* compare two models */
+.tab.cmpo{color:var(--accent);border-style:dashed}
+.tab.cmpo svg{opacity:.9}
+#mods .cmpgo{color:var(--accent);border-style:dashed}
+#cmp{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+#cmp[hidden]{display:none}
+.cbar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
+.cbar h2{flex:1;margin:0;font-size:19px}
+#cmpb{padding-top:14px;padding-bottom:60px;max-width:900px}
+.picks{display:grid;gap:10px}
+@media(min-width:520px){.picks{grid-template-columns:1fr 1fr}}
+.pick{display:flex;align-items:center;gap:8px}
+.pick select{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:0 10px}
+.lt{flex:none;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--k)}
+.ka{--k:var(--ca)}.kb{--k:var(--cb)}
+.csec{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:16px;box-shadow:0 1px 2px rgba(20,24,32,.05),0 4px 14px rgba(20,24,32,.05)}
+@media(prefers-color-scheme:dark){.csec{box-shadow:none;border:1px solid var(--line)}}
+.csec>h3{font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.who2{display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--k);padding-top:8px;--c:var(--k)}
+.who2 .tile16{margin-bottom:4px}
+.who2 b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.who2 span{font-size:12.5px;color:var(--soft);line-height:1.4}
+.who2 .fr{align-self:flex-start;margin-top:2px}
+.crow{padding:8px 0;border-top:1px solid var(--line)}
+.crow:first-of-type{border-top:0;padding-top:0}
+.crow>div:first-child{font-size:13.5px;color:var(--body);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.crow>div:first-child small{color:var(--soft);font-size:12px}
+.cl{display:grid;grid-template-columns:20px minmax(0,1fr) 8.5ch;align-items:center;gap:8px;margin-top:4px}
+.cl .lt{width:20px;height:20px;font-size:11px}
+.cl .bar i{background:var(--k)}
+.cl b{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+.cl.win b{font-weight:700}
+.cl.win b::after{content:" \2713";color:var(--k)}
+.cnote{margin:10px 0 0;font-size:12.5px;color:var(--soft)}
+.only{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.35;color:var(--body);overflow-wrap:anywhere}
+.only b{display:block;font-size:15px;color:var(--ink)}
+.only b{font-variant-numeric:tabular-nums;font-weight:600}
+.duo .facts li{font-size:13.5px}
+.cout{border-left:3px solid var(--k);padding-left:12px;margin-top:14px}
+.cout:first-of-type{margin-top:0}
+.cout>p{margin:0 0 8px;font-size:14px;font-weight:600}
+.cout .strip,.cout .shots{margin-left:-15px;padding-left:15px}
+.cempty{margin:0;font-size:14px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -199,6 +244,10 @@ footer h3.hc{font-size:15px;margin:8px 0 4px}footer small{color:var(--soft)}
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
   <div class="lbbar"><a id="lbo" href="#" target="_blank" rel="noopener">Open original</a><button type="button" id="lbx" aria-label="Close">&times;</button></div>
   <div id="lbs"><img id="lbi" alt="" referrerpolicy="no-referrer"></div>
+</div>
+<div id="cmp" hidden role="dialog" aria-modal="true" aria-label="Compare two models">
+  <div class="cbar in"><h2>Compare models</h2><button class="ib" type="button" id="cmpx" aria-label="Close compare">&times;</button></div>
+  <div class="in" id="cmpb"></div>
 </div>
 <footer class="in"><details><summary>Sources and status</summary><div id="src"></div></details></footer>
 <script>
@@ -330,24 +379,26 @@ function card(i,lead){
  const who=i.au&&src!==i.au?i.au+' · '+src:src;
  const fr=i.fr&&i.fr.rank?`<a class="fr" href="${esc(safe(i.fr.url))}" target="_blank" rel="noopener" title="Frontier: #${+i.fr.rank} in ${esc(i.fr.board)} on ${esc(i.fr.site)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>#${+i.fr.rank} ${esc(i.fr.board)}</a>`:'';
  const top=(i.bench||[]).filter(b=>typeof b.pct==='number').sort((a,b)=>b.pct-a.pct)[0];
+ const canCmp=i.c==='models'&&i.mn&&nReleases>1;
  return `<article class="card${lead?' lead':''}" style="--c:var(--${c})">${media(i,c)}<div class="body">
 <p class="meta"><span class="who">${esc(who)}</span><span class="dot" aria-hidden="true">·</span><span>${esc(ago(i.d))}</span>${isNew?'<span class="new">New</span>':''}</p>
 <h3><a href="${esc(safe(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
 ${fr||top?`<p class="hl">${fr}${top?`<span class="topsc">${esc(top.name)} <b>${esc(top.value)}</b></span>`:''}</p>`:''}
 ${i.s?`<p class="sum">${esc(i.s)}</p>`:''}${notes(i)}
-${ps.length?`<div class="tabs">${ps.map((p,n)=>`<button type="button" class="tab" aria-expanded="false" data-p="${n}">${esc(p.label)}${p.n?`<b>${p.n}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}</div>${ps.map((p,n)=>`<div class="panel" data-p="${n}" hidden>${p.html}</div>`).join('')}`:''}
+${ps.length||canCmp?`<div class="tabs">${ps.map((p,n)=>`<button type="button" class="tab" aria-expanded="false" data-p="${n}">${esc(p.label)}${p.n?`<b>${p.n}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}${canCmp?`<button type="button" class="tab cmpo" data-id="${esc(i.id)}" aria-label="Compare ${esc(i.mn)} with another model">Compare<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M10 20V4M14 20V12M19 20V7"/></svg></button>`:''}</div>${ps.map((p,n)=>`<div class="panel" data-p="${n}" hidden>${p.html}</div>`).join('')}`:''}
 </div></article>`;
 }
 
 function visible(){const q=query.trim().toLowerCase();return feed.items.filter(i=>(cat==='all'||i.c===cat)&&(cat!=='models'||mod==='all'||i.mo===mod)&&(!q||[i.t,i.s,i.src,i.au,i.q].join(' ').toLowerCase().includes(q)))}
 const byImp=(a,b)=>(b.imp||0)-(a.imp||0)||(b.d>a.d?1:b.d<a.d?-1:0);
 function render(){
+ nReleases=releases().length;
  const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
  $('#chips').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cat===k}">${esc(n)} <b>${k==='all'?feed.items.length:counts[k]||0}</b></button>`).join('');
  const el=$('#main');
  let modRow='';
  if(cat==='models'){const mc={};for(const i of feed.items)if(i.c==='models'&&i.mo)mc[i.mo]=(mc[i.mo]||0)+1;
-  modRow=`<div id="mods" role="group" aria-label="Filter by modality">${[['all','All kinds'],...MODS].map(([k,n])=>`<button type="button" class="chip mod" data-m="${k}" aria-pressed="${mod===k}">${esc(n)}${k==='all'?'':` <b>${mc[k]||0}</b>`}</button>`).join('')}</div>`}
+  modRow=`<div id="mods" role="group" aria-label="Filter by modality">${nReleases>1?'<button type="button" class="chip cmpgo">Compare two</button>':''}${[['all','All kinds'],...MODS].map(([k,n])=>`<button type="button" class="chip mod" data-m="${k}" aria-pressed="${mod===k}">${esc(n)}${k==='all'?'':` <b>${mc[k]||0}</b>`}</button>`).join('')}</div>`}
  if(!feed.items.length){el.innerHTML=`<div class="empty"><p>No stories yet.</p><p>The news job runs every 3 days. After its first run, stories appear here.</p></div>`;return}
  const list=visible();
  if(!list.length){el.innerHTML=modRow+`<div class="empty"><p>Nothing matches.</p><p>Try another section or clear the search.</p></div>`;return}
@@ -377,6 +428,97 @@ function renderSources(){
  $('#src').innerHTML=check+`<p>Summaries written by ${esc(feed.model||'an AI model')}. ${keys.length-bad.length} of ${keys.length} sources worked on the last run.</p><ul>${keys.map(k=>`<li class="${bad.includes(k)?'bad':''}">${esc(k)}: ${esc(s[k])}</li>`).join('')}</ul>`;
 }
 
+
+// ---- compare two releases: scores lined up, facts and real output side by side
+let nReleases=0,cmpA='',cmpB='';
+const MODNAME=Object.fromEntries(MODS);
+const releases=()=>feed.items.filter(i=>i.c==='models'&&i.mn);
+const bkey=n=>String(n||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]/g,'');
+const lowerBetter=n=>/\b(wer|cer|fid|fvd|latency|error rate|loss|perplexity|ppl)\b/i.test(n);
+function pairBench(a,b){
+ const A=Array.isArray(a.bench)?a.bench:[],B=Array.isArray(b.bench)?b.bench:[],pairs=[],used=new Set(),hit=new Set();
+ for(const x of A){const kx=bkey(x.name);if(!kx)continue;
+  let j=B.findIndex((y,n)=>!used.has(n)&&bkey(y.name)===kx);
+  if(j<0)j=B.findIndex((y,n)=>{const ky=bkey(y.name);return !used.has(n)&&Math.min(kx.length,ky.length)>=4&&(kx.startsWith(ky)||ky.startsWith(kx))});
+  if(j>=0){used.add(j);hit.add(x);pairs.push([x,B[j]])}}
+ return {pairs,onlyA:A.filter(x=>!hit.has(x)),onlyB:B.filter((y,n)=>!used.has(n))};
+}
+const hasOut=i=>(i.demos||[]).length||(i.civ||[]).length||(i.gal||[]).some(m=>m.t!=='img');
+// the best partner for a model: same kind of model, then shared benchmarks, then scores and output
+function suggest(a){
+ let best=null,bs=-1;
+ for(const i of releases()){if(i.id===a.id)continue;
+  const sc=(i.mo&&i.mo===a.mo?100:0)+pairBench(a,i).pairs.length*10+((i.bench||[]).length?4:0)+(hasOut(i)?3:0)+(i.imp||0);
+  if(sc>bs){bs=sc;best=i}}
+ return best;
+}
+function picker(k,sel){
+ const groups={};for(const i of releases())(groups[i.mo||'']=groups[i.mo||'']||[]).push(i);
+ return `<label class="pick"><span class="lt k${k}" aria-hidden="true">${k.toUpperCase()}</span><select data-k="${k}" aria-label="Model ${k.toUpperCase()}">${[...MODS.map(m=>m[0]),''].filter(m=>groups[m]).map(m=>
+  `<optgroup label="${esc(MODNAME[m]||'Other')}">${groups[m].map(i=>`<option value="${esc(i.id)}"${i.id===sel.id?' selected':''}>${esc(i.mn)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+}
+function who2(i,k){
+ const yt=topVideo(i);
+ const pic=safe(i.img)||((Array.isArray(i.gal)?i.gal:[]).find(m=>m.t==='img'&&safe(m.u))||{}).u||'';
+ const th=yt?ytTile(yt,i.mn):pic?`<div class="tile16"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(pic)}" onerror="this.style.visibility='hidden'"></div>`:'';
+ const src=String(i.src||'').replace(/ \(via Google News\)$/,'');
+ const from=(i.bench||[]).length?(i.bimg?"Scores read from the maker's chart":i.bo?"Scores from the maker's page":'Scores from a news report'):'No scores yet';
+ const fr=i.fr&&i.fr.rank?`<span class="fr">#${+i.fr.rank} ${esc(i.fr.board)}</span>`:'';
+ return `<div class="who2 k${k}">${th}<b>${esc(i.mn)}</b><span>${esc([MODNAME[i.mo],ago(i.d)].filter(Boolean).join(' · '))}</span><span>${esc(src)}</span><span>${esc(from)}</span>${fr}</div>`;
+}
+function cmpBench(a,b){
+ const {pairs,onlyA,onlyB}=pairBench(a,b);
+ if(!pairs.length&&!onlyA.length&&!onlyB.length)return '<p class="cempty">Neither release has benchmark scores yet.</p>';
+ const val=x=>typeof x.pct==='number'?x.pct:num(x.value);
+ const line=(x,k,w,win)=>`<div class="cl k${k}${win?' win':''}"><span class="lt" aria-hidden="true">${k.toUpperCase()}</span><span class="bar"><i style="width:${pc(w)}%"></i></span><b>${esc(x.value)}</b></div>`;
+ let h='';
+ for(const [x,y] of pairs.sort((p,q)=>Math.max(val(q[0]),val(q[1]))-Math.max(val(p[0]),val(p[1])))){
+  const vx=val(x),vy=val(y),both=typeof x.pct==='number'&&typeof y.pct==='number',max=Math.max(vx,vy)||1;
+  const low=lowerBetter(x.name),aw=vx!==vy&&(low?vx<vy:vx>vy),bw=vx!==vy&&!aw;
+  h+=`<div class="crow"><div><span>${esc(x.name)}</span>${low?'<small>lower is better</small>':''}</div>${line(x,'a',both?vx:vx/max*100,aw)}${line(y,'b',both?vy:vy/max*100,bw)}</div>`;
+ }
+ const only=(xs,k)=>`<div class="who2 k${k}">${xs.length?`<ul class="only">${xs.map(x=>`<li>${esc(x.name)} <b>${esc(x.value)}</b></li>`).join('')}</ul>`:'<p class="cempty">None</p>'}</div>`;
+ const rest=onlyA.length||onlyB.length?`<div class="crow"><div><span>${pairs.length?'Scores only one of them reports':"No benchmark in common, so the scores can't be lined up"}</span></div><div class="duo">${only(onlyA,'a')}${only(onlyB,'b')}</div></div>`:'';
+ return h+rest+
+  (pairs.length?'<p class="cnote">Each maker runs its own tests and settings, so small gaps may not mean much.</p>':'');
+}
+function factsCol(i,k){const f=(Array.isArray(i.facts)?i.facts:[]).filter(Boolean);
+ return `<div class="who2 k${k}">${f.length?`<ul class="facts">${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="cempty">No key facts yet.</p>'}</div>`}
+function cmpOut(i,k){const p=parts(i).find(x=>x.k==='out');
+ return `<div class="cout k${k}"><p>${esc(i.mn)}</p>${p?p.html:'<p class="cempty">No real output found yet.</p>'}</div>`}
+function linksCol(i,k){const l=[safe(i.lk)?`<a class="act" href="${esc(i.lk)}" target="_blank" rel="noopener">Official page</a>`:'',
+ safe(i.u)?`<a class="act" href="${esc(i.u)}" target="_blank" rel="noopener">The story</a>`:''].filter(Boolean);
+ return `<div class="who2 k${k}"><div class="acts">${l.join('')}</div></div>`}
+function drawCompare(){
+ const a=feed.items.find(i=>i.id===cmpA),b=feed.items.find(i=>i.id===cmpB);
+ if(!a||!b){closeCompare();return}
+ const hasFacts=(a.facts||[]).length||(b.facts||[]).length;
+ $('#cmpb').innerHTML=`<div class="picks">${picker('a',a)}${picker('b',b)}</div>`+(a.id===b.id?'<p class="cnote">Pick two different models.</p>':
+  `<section class="csec"><div class="duo">${who2(a,'a')}${who2(b,'b')}</div></section>`+
+  `<section class="csec"><h3>Benchmarks</h3>${cmpBench(a,b)}</section>`+
+  (hasFacts?`<section class="csec"><h3>Key facts</h3><div class="duo">${factsCol(a,'a')}${factsCol(b,'b')}</div></section>`:'')+
+  `<section class="csec"><h3>What they made</h3>${cmpOut(a,'a')}${cmpOut(b,'b')}</section>`+
+  `<section class="csec"><h3>Links</h3><div class="duo">${linksCol(a,'a')}${linksCol(b,'b')}</div></section>`);
+}
+const cmpHash=()=>'#compare='+encodeURIComponent(cmpA)+','+encodeURIComponent(cmpB);
+function openCompare(aId,bId){
+ const a=feed.items.find(i=>i.id===aId&&i.c==='models'&&i.mn);if(!a)return;
+ const b=feed.items.find(i=>i.id===bId&&i.c==='models'&&i.mn&&i.id!==aId)||suggest(a);if(!b)return;
+ cmpA=a.id;cmpB=b.id;
+ const cm=$('#cmp'),was=cm.hidden;cm.hidden=false;document.body.style.overflow='hidden';
+ if(was)history.pushState({cmp:1},'',cmpHash());else history.replaceState({cmp:1},'',cmpHash());
+ drawCompare();cm.scrollTop=0;if(was)$('#cmpx').focus();
+}
+function closeCompare(fromHistory){
+ const cm=$('#cmp');if(cm.hidden)return;cm.hidden=true;$('#cmpb').innerHTML='';document.body.style.overflow='';
+ if(!fromHistory&&history.state&&history.state.cmp)history.back();
+ else if(location.hash.startsWith('#compare='))history.replaceState(null,'',location.pathname+location.search);
+}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#cmp select');if(!s)return;
+ if(s.dataset.k==='a'){cmpA=s.value;if(cmpB===cmpA){const b=suggest(feed.items.find(i=>i.id===cmpA));if(b)cmpB=b.id}}else cmpB=s.value;
+ history.replaceState({cmp:1},'',cmpHash());drawCompare()});
+$('#cmpx').addEventListener('click',()=>closeCompare());
+
 let twLoading=null;
 function loadTwitter(){return twLoading||(twLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
 
@@ -386,14 +528,14 @@ function openViewer(src){
  document.body.style.overflow='hidden';history.pushState({viewer:1},'');$('#lbx').focus();
 }
 function closeViewer(fromHistory){
- const lb=$('#lb');if(lb.hidden)return;lb.hidden=true;$('#lbi').removeAttribute('src');document.body.style.overflow='';
+ const lb=$('#lb');if(lb.hidden)return;lb.hidden=true;$('#lbi').removeAttribute('src');document.body.style.overflow=$('#cmp').hidden?'':'hidden';
  if(!fromHistory&&history.state&&history.state.viewer)history.back();
 }
-window.addEventListener('popstate',()=>closeViewer(true));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer();
+window.addEventListener('popstate',()=>{const st=history.state||{};if(!st.viewer)closeViewer(true);if(!st.viewer&&!st.cmp)closeCompare(true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeViewer();else closeCompare()}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.media.zoom')){e.preventDefault();openViewer(e.target.dataset.full)}});
 document.addEventListener('click',e=>{
- const tab=e.target.closest('.tab');
+ const tab=e.target.closest('.tab:not(.cmpo)');
  if(tab){const art=tab.closest('article'),open=tab.getAttribute('aria-expanded')!=='true';
   art.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-expanded','false'));
   art.querySelectorAll('.panel').forEach(p=>p.hidden=true);
@@ -406,6 +548,9 @@ document.addEventListener('click',e=>{
   closeViewer();return}
  const z=e.target.closest('.shot,.shot1,.media.zoom');
  if(z&&!e.target.closest('.play')){openViewer(z.dataset.full);return}
+ const co=e.target.closest('.cmpo');
+ if(co){openCompare(co.dataset.id);return}
+ if(e.target.closest('.cmpgo')){const l=visible().filter(i=>i.c==='models'&&i.mn),a=l.find(i=>(i.bench||[]).length)||l[0]||releases()[0];if(a)openCompare(a.id);return}
  const mb=e.target.closest('.chip.mod');
  if(mb){mod=mb.dataset.m;store.set('mod',mod);render();return}
  const chip=e.target.closest('.chip,.chip-go');
@@ -426,6 +571,7 @@ fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new 
  feed=f&&Array.isArray(f.items)?f:{items:[]};
  $('#upd').textContent=feed.generated?`Updated ${ago(feed.generated)} · ${feed.items.length} stories`:'Waiting for the first update';
  render();renderSources();
+ if(location.hash.startsWith('#compare=')){const [x,y]=decodeURIComponent(location.hash.slice(9)).split(',');history.replaceState(null,'',location.pathname+location.search);openCompare(x,y)}
  store.set('lastVisit',new Date().toISOString().slice(0,16));
 }).catch(()=>{$('#upd').textContent='Could not load the stories. Reload to try again.';render()});
 }

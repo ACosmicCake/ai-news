@@ -762,7 +762,11 @@ def hf_apps(item):
             ids = [sp["id"] for sp in (r.json() if r.ok else []) if app_matches(sp["id"], words)]
     except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
         return None
+    ids = [sid for sid in ids if not UNSAFE_APP_RE.search(sid)]
     return [{"n": sid.split("/")[-1].replace("-", " ")[:60], "u": f"https://huggingface.co/spaces/{sid}"} for sid in ids[:3]]
+
+
+UNSAFE_APP_RE = re.compile(r"uncensor|abliterat|heretic|nsfw|jailbreak|unfilter|nude|porn", re.I)
 
 
 def demo_videos(item):
@@ -1375,7 +1379,10 @@ def page_info(url, render=False):
             break
     for tag in soup(["script", "style", "nav", "footer", "header", "aside", "form"]):
         tag.decompose()
-    main = soup.find("article") or soup.find("main") or soup.body or soup
+    body = soup.body or soup
+    main = soup.find("article") or soup.find("main")
+    if main is None or len(main.get_text(" ", strip=True)) < 0.4 * len(body.get_text(" ", strip=True)):
+        main = body  # an <article> or <main> that holds only a teaser or a banner is not the page
     for cell in main.find_all(["td", "th"]):
         cell.append(" | ")
     for row in main.find_all("tr"):
@@ -2012,6 +2019,8 @@ def repair(items, cfg):
 
     tidied = 0
     for i in items:
+        if i.get("apps"):  # 'Try it' links never point at uncensored or adult copies
+            i["apps"] = [a for a in i["apps"] if not UNSAFE_APP_RE.search(a.get("u", ""))]
         if i.get("gal"):
             g = tidy_gal(i["gal"])
             if g != i["gal"]:
