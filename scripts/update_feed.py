@@ -2281,6 +2281,10 @@ def main():
             log(f"{url}: HTTP {r.status_code}, {r.headers.get('content-type', '')[:30]}, {len(r.content)} bytes, "
                 f"{len(ents)} entries{', newest ' + newest[:25] if ents else ''}"
                 f"{', channel ' + cid.group(1) if cid else ''}; titles: {[e.get('title', '')[:50] for e in ents[:3]]}")
+            posts_ = list(dict.fromkeys(re.findall(r"reddit\.com/r/(\w+)/comments/(\w+)", r.text)))
+            if posts_:  # links to Reddit posts on the page, by subreddit
+                from collections import Counter
+                log(f"    {len(posts_)} Reddit post links; subreddits {Counter(s_ for s_, _ in posts_).most_common(12)}")
             if "bing.com/search" in url:  # search results: show what each one says
                 for e in ents[:12]:
                     log(f"    {e.get('published', '')[:16]} | {e.get('title', '')[:90]} | {e.get('link', '')[:110]} | "
