@@ -1,0 +1,11 @@
+{
+ "_help": "Subreddits shown in the 'From Reddit' section. Your own browser loads them from Reddit when you open the site (Reddit turns away the news job's servers). 'min' is the fewest upvotes a post needs; 'time' is the period for top posts: day, week or month. 'pinned' lists posts that always show: the id is the part after /comments/ in a post's link.",
+ "time": "week",
+ "subs": [
+  {"name": "accelerate", "min": 30},
+  {"name": "singularity", "min": 300},
+  {"name": "LocalLLaMA", "min": 200},
+  {"name": "aivideo", "min": 100}
+ ],
+ "pinned": ["1ymqqyl"]
+}

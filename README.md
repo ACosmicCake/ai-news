@@ -12,6 +12,12 @@ launch page, and output-only videos and posts made with the model (no reviews or
 plus "Try it" links to demo apps. Releases whose model is in the top 5 of a public leaderboard
 (LMArena) get a Frontier badge.
 
+**From Reddit:** the most upvoted posts of the week from r/accelerate, r/singularity, r/LocalLLaMA and
+r/aivideo, in their own section and as "Top on Reddit" on the main page. Reddit turns away the news job's
+servers, so your own browser loads these from Reddit when you open the site (kept for an hour). They are not
+summarised by AI. Change the subreddits, the upvote minimums, the period or the pinned posts in
+`docs/reddit.json`; a pinned post always shows (its id is the part after `/comments/` in its link).
+
 **Compare two models:** tap "Compare" on any release card (or "Compare two" above the model
 releases) to see two releases side by side: their shared benchmarks as paired bars, the scores only
 one of them reports, key facts, and what each one made. The other model is picked for you (same
@@ -89,5 +95,6 @@ release output and leaderboards for stories already on the site; `images` adds p
 - Free models can be slow, rate-limited or withdrawn. The free tier may use what you send it to
   improve the model; the job only sends public news text.
 - Some sites block automated readers (Reddit, VentureBeat, Substack, and Physical Intelligence's
-  pi.website). They are not used, or show as failed in "Sources and status"; the job does not try to
+  pi.website). Reddit's official API also stopped taking new apps in 2026, which is why the Reddit section
+  is loaded by your browser instead. They are not used, or show as failed in "Sources and status"; the job does not try to
   get around them.

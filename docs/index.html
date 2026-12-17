@@ -16,9 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f3f5;--card:#fff;--ink:#23272f;--body:#3d434d;--soft:#6b7280;--line:#e6e8eb;--chip:#eceef1;--accent:#3b6fd8;--accent-soft:#e1e9fb;--pill:rgba(255,255,255,.94);
---models:#d0483f;--research:#3b6fd8;--industry:#5b6475;--opensource:#b7791f;--robotics:#7c5cc4;--people:#c2417a;--uses:#2f8f83;--ca:#3b6fd8;--cb:#d9822b}
+--models:#d0483f;--research:#3b6fd8;--industry:#5b6475;--opensource:#b7791f;--robotics:#7c5cc4;--people:#c2417a;--uses:#2f8f83;--ca:#3b6fd8;--cb:#d9822b;--reddit:#e0521f}
 @media(prefers-color-scheme:dark){:root{--bg:#111317;--card:#1a1d22;--ink:#e4e6ea;--body:#c3c8cf;--soft:#959ca7;--line:#2a2e35;--chip:#252930;--accent:#7aa2f7;--accent-soft:#25304a;--pill:rgba(26,29,34,.92);
---models:#f08a83;--research:#7aa2f7;--industry:#aab2bf;--opensource:#e3b363;--robotics:#b39cf0;--people:#ef8fb8;--uses:#6fcfc2;--ca:#7aa2f7;--cb:#f0a45c}}
+--models:#f08a83;--research:#7aa2f7;--industry:#aab2bf;--opensource:#e3b363;--robotics:#b39cf0;--people:#ef8fb8;--uses:#6fcfc2;--ca:#7aa2f7;--cb:#f0a45c;--reddit:#ff8b5c}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -227,6 +227,17 @@ footer h3.hc{font-size:15px;margin:8px 0 4px}footer small{color:var(--soft)}
 .cout>p{margin:0 0 8px;font-size:14px;font-weight:600}
 .cout .strip,.cout .shots{margin-left:-15px;padding-left:15px}
 .cempty{margin:0;font-size:14px;color:var(--soft)}
+
+/* live from Reddit */
+.rstat{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rstat span{font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:999px;padding:3px 10px}
+.rstat b{color:var(--ink);font-weight:600}
+.rstat .pin{color:var(--reddit);background:color-mix(in srgb,var(--reddit) 14%,var(--card));font-weight:600}
+.rtext{margin:0;font-size:15px;line-height:1.6;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
+.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}
+.rnote{margin:0;font-size:12.5px;color:var(--soft)}
+.rmsg{background:var(--card);border-radius:18px;padding:16px 18px;color:var(--body);font-size:15px}
+.rmsg p{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -270,7 +281,7 @@ const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let feed={items:[]},cat=store.get('cat')||'all',query='',mod=store.get('mod')||'all';
 if(mod!=='all'&&!MODS.some(m=>m[0]===mod))mod='all';
-if(cat!=='all'&&!NAME[cat])cat='all';
+if(cat!=='all'&&cat!=='reddit'&&!NAME[cat])cat='all';
 const lastVisit=store.get('lastVisit')||'';
 
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(!(m>=0))return'';if(m<60)return Math.max(m,1)+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
@@ -394,8 +405,9 @@ const byImp=(a,b)=>(b.imp||0)-(a.imp||0)||(b.d>a.d?1:b.d<a.d?-1:0);
 function render(){
  nReleases=releases().length;
  const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
- $('#chips').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cat===k}">${esc(n)} <b>${k==='all'?feed.items.length:counts[k]||0}</b></button>`).join('');
+ $('#chips').innerHTML=[['all','All'],...CATS,['reddit','From Reddit']].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cat===k}">${esc(n)} <b>${k==='all'?feed.items.length:k==='reddit'?rdCount():counts[k]||0}</b></button>`).join('');
  const el=$('#main');
+ if(cat==='reddit'){el.innerHTML=redditView();const sel=$('#chips [aria-pressed=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});return}
  let modRow='';
  if(cat==='models'){const mc={};for(const i of feed.items)if(i.c==='models'&&i.mo)mc[i.mo]=(mc[i.mo]||0)+1;
   modRow=`<div id="mods" role="group" aria-label="Filter by modality">${nReleases>1?'<button type="button" class="chip cmpgo">Compare two</button>':''}${[['all','All kinds'],...MODS].map(([k,n])=>`<button type="button" class="chip mod" data-m="${k}" aria-pressed="${mod===k}">${esc(n)}${k==='all'?'':` <b>${mc[k]||0}</b>`}</button>`).join('')}</div>`}
@@ -413,6 +425,7 @@ function render(){
   const all=feed.items.filter(i=>i.c==='uses').length;
   if(built.length)html+=`<h2>Built with AI</h2><p class="intro">Creative and surprising things people made with AI this week.</p><div class="grid">${built.map(i=>card(i,false)).join('')}</div>`+
    (all>built.length?`<div class="more"><button type="button" class="chip-go" data-k="uses">See all ${all} builds</button></div>`:'');
+  html+=`<div id="rdblock">${redditBlock()}</div>`;
  }
  const rest=list.filter(i=>!skip.has(i.id)).sort((a,b)=>dayKey(b.d)-dayKey(a.d)||byImp(a,b));
  let day=0;
@@ -522,6 +535,108 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
  history.replaceState({cmp:1},'',cmpHash());drawCompare()});
 $('#cmpx').addEventListener('click',()=>closeCompare());
 
+// ---- live from Reddit. Reddit turns away the news job's servers, so the reader's own browser loads the top posts
+// of a few subreddits when the site opens (and keeps them for an hour). Nothing here is summarised by AI.
+const RD_DEFAULT={time:'week',subs:[{name:'accelerate',min:30},{name:'singularity',min:300},{name:'LocalLLaMA',min:200},{name:'aivideo',min:100}],pinned:[]};
+let rd={cfg:RD_DEFAULT,posts:[],state:'idle',at:0,sub:'all',failed:[]};
+const kfmt=n=>n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(n||0);
+const YT_ID=/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/;
+const rdCount=()=>rd.state==='loading'&&!rd.posts.length?'…':rd.posts.length;
+function rdPost(d,pinned){
+ if(!d||!d.id||d.over_18||d.removed_by_category||(d.stickied&&!pinned))return null;
+ const pv=d.preview&&Array.isArray(d.preview.images)&&d.preview.images[0];
+ const size=im=>{if(!im)return'';const r=(im.resolutions||[]).find(x=>x.width>=640);return (r||im.source||{}).url||''};
+ const gal=d.is_gallery&&d.media_metadata&&d.gallery_data&&Array.isArray(d.gallery_data.items)?d.gallery_data.items.map(it=>{const m=d.media_metadata[it.media_id];return m&&m.s&&(m.s.u||m.s.gif)}).filter(u=>/^https:\/\//.test(u||'')).slice(0,10):[];
+ const v=(d.secure_media&&d.secure_media.reddit_video)||(d.media&&d.media.reddit_video)||(d.preview&&d.preview.reddit_video_preview);
+ const yt=(String(d.url_overridden_by_dest||d.url||'').match(YT_ID)||[])[1]||'';
+ const link=d.is_self?'':safe(d.url_overridden_by_dest||d.url);
+ return {id:String(d.id),sub:String(d.subreddit||''),t:String(d.title||''),au:String(d.author||''),score:+d.score||0,nc:+d.num_comments||0,
+  at:new Date((+d.created_utc||0)*1000).toISOString(),u:'https://www.reddit.com'+String(d.permalink||''),
+  link:link&&!/reddit\.com|redd\.it/.test(link)?link:'',dom:String(d.domain||''),text:String(d.selftext||'').slice(0,5000),flair:String(d.link_flair_text||''),
+  img:[gal[0],size(pv),/^https:\/\//.test(d.thumbnail||'')?d.thumbnail:''].find(u=>/^https:\/\//.test(u||''))||'',gal,
+  vid:v&&(v.hls_url||v.fallback_url)?{hls:safe(v.hls_url),mp4:safe(v.fallback_url)}:null,yt,pinned:!!pinned};
+}
+async function rdGet(path){
+ for(const host of ['https://www.reddit.com','https://api.reddit.com']){
+  try{const r=await fetch(host+path+(path.includes('?')?'&':'?')+'raw_json=1',{credentials:'omit',cache:'no-store'});
+   if(r.ok){const j=await r.json();if(j&&j.data&&Array.isArray(j.data.children))return j.data.children.map(c=>c.data)}}catch(e){}
+ }
+ throw new Error('Reddit did not answer');
+}
+async function loadReddit(force){
+ try{const c=JSON.parse(store.get('rd1')||'null');if(c&&Array.isArray(c.posts)){rd.posts=c.posts;rd.at=c.at||0}}catch(e){}
+ if(!force&&rd.posts.length&&Date.now()-rd.at<36e5){rd.state='ok';return redditDone()}
+ rd.state='loading';redditDone();
+ try{const r=await fetch('reddit.json?v='+Date.now(),{cache:'no-store'});if(r.ok){const c=await r.json();if(c&&Array.isArray(c.subs))rd.cfg=c}}catch(e){}
+ const cfg=rd.cfg,pins=(cfg.pinned||[]).map(String).filter(x=>/^[a-z0-9]{4,12}$/i.test(x));
+ const jobs=cfg.subs.map(s=>rdGet(`/r/${encodeURIComponent(s.name)}/top.json?t=${encodeURIComponent(cfg.time||'week')}&limit=25`)
+  .then(list=>list.map(d=>rdPost(d,false)).filter(p=>p&&p.score>=(+s.min||0)).slice(0,12)));
+ if(pins.length)jobs.push(rdGet('/by_id/'+pins.map(x=>'t3_'+x).join(',')+'.json').then(list=>list.map(d=>rdPost(d,true)).filter(Boolean)));
+ const res=await Promise.allSettled(jobs);
+ rd.failed=cfg.subs.filter((s,n)=>res[n].status!=='fulfilled').map(s=>s.name);
+ const got=res.filter(x=>x.status==='fulfilled').flatMap(x=>x.value);
+ if(res.some(x=>x.status==='fulfilled')){
+  const seen=new Set(),posts=[];
+  for(const p of [...got.filter(p=>p.pinned),...got])if(!seen.has(p.id)){seen.add(p.id);posts.push(p)}
+  rd.posts=posts;rd.at=Date.now();rd.state='ok';
+  store.set('rd1',JSON.stringify({at:rd.at,posts}));
+ }else rd.state=rd.posts.length?'stale':'failed';
+ redditDone();
+}
+function redditDone(){
+ const chip=$('#chips [data-k=reddit] b');if(chip)chip.textContent=rdCount();
+ if(cat==='reddit')render();else{const b=$('#rdblock');if(b)b.innerHTML=redditBlock()}
+}
+// posts from all subreddits mixed fairly: each one's best first, then each one's second best, and so on
+function rdMixed(list){
+ const rank={},n={};for(const p of list.filter(p=>!p.pinned).sort((a,b)=>b.score-a.score)){n[p.sub]=(n[p.sub]||0)+1;rank[p.id]=n[p.sub]}
+ return [...list.filter(p=>p.pinned),...list.filter(p=>!p.pinned).sort((a,b)=>rank[a.id]-rank[b.id]||b.score-a.score)];
+}
+const mdPlain=t=>String(t).replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\((?:[^)]+)\)/g,'$1').replace(/(\*\*|__|~~|`)/g,'').replace(/^#+\s*/gm,'').replace(/^>\s?/gm,'').replace(/&#x200B;/g,'').replace(/\n{3,}/g,'\n\n').trim();
+function rdCard(p){
+ const pill=`<span class="pill">r/${esc(p.sub)}</span>`;
+ let media='';
+ if(p.vid){const hls=p.vid.hls&&document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+  media=`<div class="media">${pill}<video controls playsinline preload="none" ${/^https:\/\//.test(p.img)?`poster="${esc(p.img)}"`:''} src="${esc(hls?p.vid.hls:p.vid.mp4||p.vid.hls)}"></video></div>`+(hls?'':'<p class="rnote" style="margin:8px 18px 0">No sound in this player: open the post on Reddit to hear it.</p>')}
+ else if(p.yt)media=`<div class="media" data-yt="${esc(p.yt)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(p.yt)}/hqdefault.jpg" onerror="this.remove()">${pill}<button type="button" class="play" aria-label="Play video"><span></span></button></div>`;
+ else if(p.img)media=`<div class="media zoom" data-full="${esc(p.img)}" role="button" tabindex="0" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/9)>.35)this.style.objectFit='contain'" onerror="this.parentElement.remove()">${pill}</div>`;
+ const text=mdPlain(p.text),short=text.length>320?text.slice(0,300).replace(/\s+\S*$/,'')+'…':text;
+ const ps=[];
+ if(text.length>320)ps.push({label:'Read all',html:`<p class="rtext">${esc(text)}</p>`});
+ if(p.gal.length>1)ps.push({label:'Pictures',n:p.gal.length,html:`<div class="shots many">${p.gal.map(u=>`<button type="button" class="shot" data-full="${esc(u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.parentElement.remove()"></button>`).join('')}</div><p class="src">Swipe for more · Tap to enlarge</p>`});
+ const acts=[`<a class="act" href="${esc(p.u)}" target="_blank" rel="noopener">Open on Reddit</a>`,p.link?`<a class="act" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.dom||'Link')}</a>`:''].filter(Boolean);
+ return `<article class="card" style="--c:var(--reddit)">${media}<div class="body">
+<p class="meta"><span class="who">${media?'':`r/${esc(p.sub)} · `}u/${esc(p.au)}</span><span class="dot" aria-hidden="true">·</span><span>${esc(ago(p.at))}</span></p>
+<h3><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a></h3>
+<p class="rstat">${p.pinned?'<span class="pin">Pinned</span>':''}<span><b>${kfmt(p.score)}</b> upvotes</span><span><b>${kfmt(p.nc)}</b> comments</span>${p.flair?`<span>${esc(p.flair.slice(0,40))}</span>`:''}</p>
+${short?`<p class="rtext">${esc(short)}</p>`:''}
+<div class="tabs">${ps.map((x,n)=>`<button type="button" class="tab" aria-expanded="false" data-p="${n}">${esc(x.label)}${x.n?`<b>${x.n}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}${acts.join('')}</div>${ps.map((x,n)=>`<div class="panel" data-p="${n}" hidden>${x.html}</div>`).join('')}
+</div></article>`;
+}
+function rdProblem(){
+ const subs=rd.cfg.subs.map(s=>`<a class="act" href="https://www.reddit.com/r/${esc(s.name)}/top/?t=${esc(rd.cfg.time||'week')}" target="_blank" rel="noopener">r/${esc(s.name)}</a>`).join('');
+ return `<div class="rmsg"><p>Reddit didn't let this browser load its posts. It sometimes blocks VPNs and private browsing; try again later or open them on Reddit.</p><div class="acts">${subs}<button type="button" class="act rdretry">Try again</button></div></div>`;
+}
+function redditBlock(){
+ if(rd.state==='failed')return '';
+ if(!rd.posts.length)return rd.state==='loading'?'<h2>Top on Reddit this week</h2><p class="intro">Loading posts from Reddit…</p>':'';
+ const top=rdMixed(rd.posts).slice(0,4);
+ return `<h2>Top on Reddit this ${esc(rd.cfg.time||'week')}</h2><p class="intro">The most upvoted posts in ${rd.cfg.subs.map(s=>'r/'+esc(s.name)).join(', ')}.</p><div class="grid">${top.map(rdCard).join('')}</div>`+
+  (rd.posts.length>top.length?`<div class="more"><button type="button" class="chip-go" data-k="reddit">See all ${rd.posts.length} posts</button></div>`:'');
+}
+function redditView(){
+ const counts={};for(const p of rd.posts)counts[p.sub]=(counts[p.sub]||0)+1;
+ const subs=[...new Set([...rd.cfg.subs.map(s=>s.name),...Object.keys(counts)])];
+ if(rd.sub!=='all'&&!subs.includes(rd.sub))rd.sub='all';
+ const row=`<div id="mods" role="group" aria-label="Filter by subreddit">${[['all','All subreddits'],...subs.map(x=>[x,'r/'+x])].map(([k,n])=>`<button type="button" class="chip rsub" data-r="${esc(k)}" aria-pressed="${rd.sub===k}">${esc(n)}${k==='all'?'':` <b>${counts[k]||0}</b>`}</button>`).join('')}</div>`;
+ if(!rd.posts.length)return row+(rd.state==='loading'?'<div class="empty"><p>Loading…</p><p>Your browser is getting the top posts from Reddit.</p></div>':`<h2>From Reddit</h2>${rdProblem()}`);
+ const q=query.trim().toLowerCase();
+ const list=rdMixed(rd.posts).filter(p=>(rd.sub==='all'||p.sub===rd.sub)&&(!q||(p.t+' '+p.text).toLowerCase().includes(q)));
+ const note=rd.state==='stale'?`<p class="intro">Reddit didn't answer just now, so these are from ${esc(ago(new Date(rd.at).toISOString()))}. <button type="button" class="act rdretry">Try again</button></p>`:
+  rd.failed.length?`<p class="intro">Reddit didn't send ${rd.failed.map(x=>'r/'+esc(x)).join(', ')} this time.</p>`:'';
+ return row+`<h2>Top this ${esc(rd.cfg.time||'week')}</h2>${note}`+(list.length?`<div class="grid">${list.map(rdCard).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try another subreddit or clear the search.</p></div>');
+}
+
 let twLoading=null;
 function loadTwitter(){return twLoading||(twLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
 
@@ -554,6 +669,9 @@ document.addEventListener('click',e=>{
  const co=e.target.closest('.cmpo');
  if(co){openCompare(co.dataset.id);return}
  if(e.target.closest('.cmpgo')){const l=visible().filter(i=>i.c==='models'&&i.mn),a=l.find(i=>(i.bench||[]).length)||l[0]||releases()[0];if(a)openCompare(a.id);return}
+ const rs=e.target.closest('.chip.rsub');
+ if(rs){rd.sub=rs.dataset.r;render();return}
+ if(e.target.closest('.rdretry')){loadReddit(true);return}
  const mb=e.target.closest('.chip.mod');
  if(mb){mod=mb.dataset.m;store.set('mod',mod);render();return}
  const chip=e.target.closest('.chip,.chip-go');
@@ -573,10 +691,10 @@ $('#q').addEventListener('input',e=>{query=e.target.value;render()});
 fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(f=>{
  feed=f&&Array.isArray(f.items)?f:{items:[]};
  $('#upd').textContent=feed.generated?`Updated ${ago(feed.generated)} · ${feed.items.length} stories`:'Waiting for the first update';
- render();renderSources();
+ render();renderSources();loadReddit();
  if(location.hash.startsWith('#compare=')){const [x,y]=decodeURIComponent(location.hash.slice(9)).split(',');history.replaceState(null,'',location.pathname+location.search);openCompare(x,y)}
  store.set('lastVisit',new Date().toISOString().slice(0,16));
-}).catch(()=>{$('#upd').textContent='Could not load the stories. Reload to try again.';render()});
+}).catch(()=>{$('#upd').textContent='Could not load the stories. Reload to try again.';render();loadReddit()});
 }
 </script>
 </body>
