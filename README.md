@@ -27,6 +27,15 @@ added to your home screen, share the post from the Reddit app and pick "AI news"
 it to `pinned` in `docs/reddit.json` (its id is the part after `/comments/` in its link). That file also sets
 the subreddits, the upvote minimums and the period.
 
+**From X:** the latest original posts from the AI labs, builders and researchers listed in `docs/x.json`
+(OpenAI, Anthropic, Google DeepMind, the open-model labs, video and voice tools, robotics companies and
+AI figures), in their own section and as "Top on X" on the main page. The news job reads each account's
+newest posts through X's public web client (a guest token; no paid API or login needed) on every run, and
+the daily run refreshes them for free. It keeps the last two weeks of posts in `docs/x_found.json` with
+the full text (long posts and articles included), links, pictures, videos, quoted posts, link cards and
+like, reply, repost and view counts. Edit the accounts list, the days kept and the minimum likes in
+`docs/x.json`.
+
 **Compare two models:** tap "Compare" on any release card (or "Compare two" above the model
 releases) to see two releases side by side: their shared benchmarks as paired bars, the scores only
 one of them reports, key facts, and what each one made. The other model is picked for you (same
@@ -34,7 +43,7 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 ## How it works
 
-1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab), and every day it refreshes just the Reddit posts (free).
+1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab), and every day it refreshes just the Reddit and X posts (free).
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
    accounts, AI figures' blogs, Hacker News and Chinese AI news sites (QbitAI, InfoQ China, Leiphone,
@@ -83,6 +92,7 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 Run modes (Actions tab → Run workflow → mode): `normal`; `notes` fills in Built with AI notes,
 release output and leaderboards for stories already on the site; `images` adds pictures;
+`daily` refreshes the Reddit and X posts; `reddit` or `x` refreshes only one of them;
 `probe` is a free check of the YouTube and Bluesky searches; `collect` / `apply` are for testing.
 
 ## Changing things
@@ -97,9 +107,12 @@ release output and leaderboards for stories already on the site; `images` adds p
 
 ## Limits
 
-- **Posts on X (Twitter)** can't be read for free: X charges for API access. The site covers X
-  indirectly: the daily AI News roundup (in the Latent Space feed) links the big X posts, and each
-  becomes a story with the roundup's text and a "Show post from X" button; Bluesky search finds the
+- **Posts on X (Twitter):** X's official API is paid, so the From X section reads the public web client
+  with a guest token, one account at a time. That shows an account's newest few original posts (not
+  replies, search results or older posts), so the section covers the accounts listed in `docs/x.json`
+  and the last two weeks kept in `docs/x_found.json`. If X turns the job's server away, the saved posts
+  stay and the next run tries again. The daily AI News roundup (in the Latent Space feed) still turns
+  the big X posts it links into stories with a "Show post from X" button; Bluesky search finds the
   most-liked AI posts there; and articles that embed an X post get the same button.
 - Free models can be slow, rate-limited or withdrawn. The free tier may use what you send it to
   improve the model; the job only sends public news text.

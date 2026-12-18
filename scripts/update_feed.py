@@ -2895,6 +2895,502 @@ def reddit_found():
     return keep
 
 
+# ---------------------------------------------------------------- live from X
+
+X_BEARER = "AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA"
+X_GUEST_URL = "https://api.x.com/1.1/guest/activate.json"
+X_TIMELINE_URL = "https://api.x.com/graphql/Gt9no05_46biS7Yii6fUvQ/UserOriginalsTimeline"
+X_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+# X's web client requires these persisted query flags; all false gives the public (logged-out) view.
+X_FEATURES = [
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestweetcomponentssupplementaryframeenabledrelayprovider",
+    "__relay_internal__pv__replydownvoteenabledrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider",
+    "__relay_internal__pv__brandpartnerlabelenabledrelayprovider",
+    "__relay_internal__pv__brandpartnerreviewenabledrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider",
+    "__relay_internal__pv__composerv2enabledrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider",
+    "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider",
+    "__relay_internal__pv__timelineuserbioautotranslationrelayprovider",
+]
+X_CFG = ROOT / "docs" / "x.json"
+X_FOUND = Path(os.environ.get("X_FOUND_PATH", ROOT / "docs" / "x_found.json"))
+X_ID_RE = re.compile(r"^\d{5,25}$")
+X_TCO_RE = re.compile(r"https://t\.co/[A-Za-z0-9]+")
+_X = {"session": None}
+_X_LOCK = threading.Lock()
+
+
+def x_int(v):
+    try:
+        return int(float(v))
+    except (TypeError, ValueError):
+        return 0
+
+
+def x_activate():
+    """A new guest session for X's public web client."""
+    s = requests.Session()
+    s.headers.update({
+        "User-Agent": X_UA,
+        "Authorization": "Bearer " + X_BEARER,
+        "Accept": "application/json",
+        "Origin": "https://x.com",
+        "Referer": "https://x.com/",
+    })
+    r = s.post(X_GUEST_URL, timeout=20)
+    if not r.ok:
+        raise ValueError(f"guest token HTTP {r.status_code}")
+    tok = str((r.json() or {}).get("guest_token") or "")
+    if not tok:
+        raise ValueError("no guest token")
+    s.headers["x-guest-token"] = tok
+    return s
+
+
+def x_session(force=False):
+    with _X_LOCK:
+        if force or _X["session"] is None:
+            _X["session"] = x_activate()
+        return _X["session"]
+
+
+def x_drop_session():
+    with _X_LOCK:
+        _X["session"] = None
+
+
+def x_timeline(handle):
+    """Raw response for an account's newest original posts, or (None, error)."""
+    v = {"count": 20, "cursor": None, "screenName": handle, "sortByMostLiked": False}
+    v.update({f: False for f in X_FEATURES})
+    params = {"variables": json.dumps(v, separators=(",", ":"))}
+    last = ""
+    force = False
+    for attempt in range(3):
+        try:
+            r = x_session(force=force).get(X_TIMELINE_URL, params=params, timeout=25)
+            force = False
+        except (requests.RequestException, ValueError) as e:
+            last = type(e).__name__
+            x_drop_session()
+            force = True
+            time.sleep(1)
+            continue
+        if r.status_code in (401, 403):
+            last = f"HTTP {r.status_code}"
+            x_drop_session()
+            force = True
+            continue
+        if r.status_code == 429:
+            last = "HTTP 429 (rate limited)"
+            time.sleep(10 * (attempt + 1))
+            continue
+        if not r.ok:
+            last = f"HTTP {r.status_code}"
+            break
+        try:
+            j = r.json()
+        except ValueError:
+            last = "bad JSON"
+            continue
+        errs = j.get("errors") if isinstance(j, dict) else None
+        if errs and not ((j.get("data") or {}).get("user_result_by_screen_name")):
+            raw = str(errs).lower()
+            if any(k in raw for k in ("bad guest token", "353", "239", "invalid guest")):
+                last = "guest token rejected"
+                x_drop_session()
+                force = True
+                continue
+            first = errs[0] if isinstance(errs, list) and errs else errs
+            msg = first.get("message") if isinstance(first, dict) else first
+            return None, str(msg or "API error")[:100]
+        return j, ""
+    return None, last or "no answer"
+
+
+def x_media_video(m):
+    """{mp4, hls, thumb, w, h, ms} for an X video or animated GIF entity."""
+    vi = m.get("video_info") if isinstance(m.get("video_info"), dict) else {}
+    mp4s, hls = [], ""
+    for v in vi.get("variants") or []:
+        if not isinstance(v, dict):
+            continue
+        u = str(v.get("url") or "")
+        if not u.startswith("https://"):
+            continue
+        ct = str(v.get("content_type") or "").lower()
+        if "mpegurl" in ct or ".m3u8" in u:
+            hls = hls or u
+        elif ct == "video/mp4" or u.split("?")[0].endswith(".mp4"):
+            mp4s.append((x_int(v.get("bitrate")), u))
+    if not mp4s and not hls:
+        return None
+    out = {}
+    if mp4s:
+        # 720p is plenty for the card; take the best under ~3 Mbps, else the smallest stream.
+        under = [x for x in mp4s if x[0] and x[0] <= 3000000]
+        pick = max(under, key=lambda x: x[0]) if under else min(mp4s, key=lambda x: x[0] or 10 ** 12)
+        out["mp4"] = pick[1]
+    if hls:
+        out["hls"] = hls
+    thumb = str(m.get("media_url_https") or "")
+    if thumb.startswith("https://"):
+        out["thumb"] = thumb
+    oi = m.get("original_info") if isinstance(m.get("original_info"), dict) else {}
+    if x_int(oi.get("width")):
+        out["w"] = x_int(oi.get("width"))
+    if x_int(oi.get("height")):
+        out["h"] = x_int(oi.get("height"))
+    ms = x_int(vi.get("duration_millis"))
+    if ms:
+        out["ms"] = ms
+    if m.get("type") == "animated_gif":
+        out["gif"] = 1
+    return out
+
+
+def x_clean_text(t, has_media=False):
+    """(text, outside links, t.co map): full text with t.co links expanded and media/quote links removed."""
+    note = (((t.get("note_tweet") or {}).get("note_tweet_results") or {}).get("result") or {})
+    ft = str((t.get("details") or {}).get("full_text") or "")
+    nt = str(note.get("text") or "") if isinstance(note, dict) else ""
+    raw = nt if len(nt) > len(ft) else ft
+    mapping = {}
+    for src in (t.get("url_entities") or [], ((note.get("entity_set") or {}).get("urls") or []) if isinstance(note, dict) else [],
+                ((t.get("legacy") or {}).get("entities") or {}).get("urls") or []):
+        if not isinstance(src, list):
+            continue
+        for e in src:
+            if isinstance(e, dict):
+                u, ex = str(e.get("url") or ""), str(e.get("expanded_url") or "")
+                if u.startswith("https://t.co/") and ex.startswith("https://"):
+                    mapping[u] = ex
+    q = t.get("quoted_tweet_results") if isinstance(t.get("quoted_tweet_results"), dict) else {}
+    qr = q.get("result") if isinstance(q.get("result"), dict) else {}
+    qid = str(q.get("rest_id") or qr.get("rest_id") or "")
+    qlink = str(((t.get("legacy") or {}).get("quoted_status_permalink") or {}).get("expanded") or "")
+    links, parts, pos = [], [], 0
+    for m in X_TCO_RE.finditer(raw):
+        parts.append(raw[pos:m.start()])
+        pos = m.end()
+        tok = m.group(0)
+        ex = mapping.get(tok, "")
+        if not ex:
+            if has_media or t.get("card"):
+                continue  # the attachment's own t.co link
+            parts.append(tok)
+            continue
+        if (qid and qid in ex and "/status/" in ex) or ex == qlink:
+            continue  # the quoted post shows as a quote block
+        if "/i/article/" in ex and t.get("article"):
+            continue  # the article shows with its own title and preview
+        parts.append(ex)
+        host = (urlsplit(ex).netloc or "").lower()
+        if host and not any(host == x or host.endswith("." + x) for x in ("x.com", "twitter.com", "t.co")):
+            if ex not in links:
+                links.append(ex)
+    parts.append(raw[pos:])
+    text = "".join(parts)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return text, links, mapping
+
+
+def x_card(t, mapping, links):
+    c = t.get("card")
+    if not isinstance(c, dict):
+        return None
+    leg = c.get("legacy") if isinstance(c.get("legacy"), dict) else {}
+    bv = {}
+    for b in leg.get("binding_values") or []:
+        if isinstance(b, dict) and b.get("key") and isinstance(b.get("value"), dict):
+            bv[str(b["key"])] = b["value"]
+
+    def sv(k):
+        return str((bv.get(k) or {}).get("string_value") or "").strip()
+
+    title, desc, domain, card_url = sv("title"), sv("description"), sv("domain"), sv("card_url")
+    url = mapping.get(card_url, "")
+    if not url and card_url.startswith("https://") and card_url.rstrip("/") not in ("https://x.com", "https://twitter.com"):
+        url = card_url  # a t.co card link still redirects to the card's page
+    if not url and links:
+        url = links[0]
+    if url.startswith("https://") and not domain:
+        domain = urlsplit(url).netloc.lower()
+    img = ""
+    keys = ("photo_image_full_size_large", "photo_image_full_size", "photo_image_full_size_original",
+            "summary_photo_image_large", "summary_photo_image", "summary_photo_image_original",
+            "thumbnail_image_large", "thumbnail_image", "thumbnail_image_original",
+            "player_image_large", "player_image", "player_image_original")
+    for k in keys:
+        iv = (bv.get(k) or {}).get("image_value")
+        iu = str(iv.get("url") or "") if isinstance(iv, dict) else ""
+        if iu.startswith("https://"):
+            img = iu
+            break
+    if not img:
+        for v in bv.values():
+            iv = v.get("image_value") if isinstance(v, dict) else None
+            iu = str((iv or {}).get("url") or "") if isinstance(iv, dict) else ""
+            if iu.startswith("https://"):
+                img = iu
+                break
+    if not (title or desc or img):
+        return None
+    return {"title": title[:200], "desc": desc[:500], "img": img, "u": url,
+            "dom": domain.lower().removeprefix("www.")[:60]}
+
+
+def x_article(t):
+    a = t.get("article")
+    if not isinstance(a, dict):
+        return None
+    ar = ((a.get("article_results") or {}).get("result") or {}) if isinstance(a.get("article_results"), dict) else {}
+    if not isinstance(ar, dict) or not ar:
+        return None
+    title = str(ar.get("title") or "").strip()[:200]
+    desc = str(ar.get("preview_text") or "").strip()[:600]
+    cover = ""
+    cm = ((ar.get("cover_media_results") or {}).get("result") or {}) if isinstance(ar.get("cover_media_results"), dict) else {}
+    mi = cm.get("media_info") if isinstance(cm, dict) else {}
+    if isinstance(mi, dict) and str(mi.get("original_img_url") or "").startswith("https://"):
+        cover = str(mi["original_img_url"])
+    rid = str(ar.get("rest_id") or "")
+    url = f"https://x.com/i/article/{rid}" if rid else ""
+    return {"title": title, "desc": desc, "img": cover, "u": url} if (title or desc or cover) else None
+
+
+def x_quote(t):
+    q = t.get("quoted_tweet_results")
+    if not isinstance(q, dict):
+        return None
+    qr = q.get("result") if isinstance(q.get("result"), dict) else {}
+    if not qr:
+        return None
+    if qr.get("__typename") == "TweetWithVisibilityResults":
+        qr = qr.get("tweet") or {}
+    qid = str(qr.get("rest_id") or q.get("rest_id") or "")
+    if not X_ID_RE.fullmatch(qid):
+        return None
+    user = (((qr.get("core") or {}).get("user_results") or {}).get("result") or {})
+    uc = user.get("core") if isinstance(user, dict) and isinstance(user.get("core"), dict) else {}
+    sn = str(uc.get("screen_name") or "").strip()
+    an = str(uc.get("name") or sn).strip()
+    media = [m for m in (qr.get("media_entities2") or []) if isinstance(m, dict)]
+    img = next((str(m.get("media_url_https")) for m in media if str(m.get("media_url_https") or "").startswith("https://")), "")
+    text, _, _ = x_clean_text(qr, has_media=bool(media))
+    if not text and not img:
+        return None
+    return {"h": sn, "an": an, "t": text[:700], "u": f"https://x.com/{sn}/status/{qid}" if sn else f"https://x.com/i/status/{qid}",
+            "img": img}
+
+
+def x_post_from_tweet(t, handle, since=None, min_likes=0):
+    """One X post from a UserOriginalsTimeline tweet result (full text, links, media, quote, card, article)."""
+    if not isinstance(t, dict):
+        return None
+    if t.get("__typename") == "TweetWithVisibilityResults":
+        t = t.get("tweet") or t
+    tid = str(t.get("rest_id") or "")
+    if not X_ID_RE.fullmatch(tid):
+        return None
+    details = t.get("details") if isinstance(t.get("details"), dict) else {}
+    ms = x_int(details.get("created_at_ms"))
+    if not ms:
+        return None
+    try:
+        when = datetime.fromtimestamp(ms / 1000, UTC)
+    except (ValueError, OSError, OverflowError):
+        return None
+    if since and when < since:
+        return None
+    if isinstance(t.get("legacy"), dict) and t["legacy"].get("possibly_sensitive"):
+        return None
+    counts = t.get("counts") if isinstance(t.get("counts"), dict) else {}
+    likes = x_int(counts.get("favorite_count"))
+    if likes < min_likes:
+        return None
+    user = (((t.get("core") or {}).get("user_results") or {}).get("result") or {})
+    if not isinstance(user, dict):
+        user = {}
+    if user.get("__typename") == "UserWithVisibilityResults":
+        user = user.get("user") or user
+    uc = user.get("core") if isinstance(user.get("core"), dict) else {}
+    sn = str(uc.get("screen_name") or handle or "").strip()
+    an = str(uc.get("name") or sn).strip()
+    av = user.get("avatar") if isinstance(user.get("avatar"), dict) else {}
+    avatar = str(av.get("image_url") or "")
+    media = [m for m in (t.get("media_entities2") or []) if isinstance(m, dict)]
+    photos, vid = [], None
+    for m in media:
+        if m.get("type") == "photo":
+            u = str(m.get("media_url_https") or "")
+            if u.startswith("https://") and u not in photos:
+                photos.append(u)
+        elif m.get("type") in ("video", "animated_gif") and vid is None:
+            vid = x_media_video(m)
+    text, links, mapping = x_clean_text(t, has_media=bool(media))
+    card = x_card(t, mapping, links)
+    art = x_article(t)
+    if art and not text:
+        text = "\n\n".join(x for x in (art["title"], art["desc"]) if x)
+    if len(text) > 3200:
+        text = text[:3190].rstrip() + "…"
+    img = photos[0] if photos else (str(vid.get("thumb") or "") if vid else "")
+    if not img and card:
+        img = card.get("img") or ""
+    if not img and art:
+        img = art.get("img") or ""
+    link = links[0] if links else ""
+    dom = ""
+    if link:
+        dom = str((card or {}).get("dom") or "") or urlsplit(link).netloc.lower().removeprefix("www.")
+    yt = ""
+    if link:
+        ym = YT_RE.search(link)
+        yt = ym.group(1) if ym else ""
+    p = {
+        "id": tid, "h": sn, "an": an, "at": when.isoformat(timespec="minutes"),
+        "u": f"https://x.com/{sn}/status/{tid}" if sn else f"https://x.com/i/status/{tid}",
+        "t": re.sub(r"\s+", " ", text).strip()[:140] or (art["title"] if art else "") or f"Post by @{handle}",
+        "text": text, "likes": likes, "replies": x_int(counts.get("reply_count")),
+        "reposts": x_int(counts.get("retweet_count")), "quotes": x_int(counts.get("quote_count")),
+        "views": x_int((t.get("views") or {}).get("count")) if isinstance(t.get("views"), dict) else 0,
+        "live": 1,
+    }
+    if avatar.startswith("https://"):
+        p["av"] = avatar
+    if img:
+        p["img"] = img
+    if len(photos) > 1:
+        p["gal"] = photos[:10]
+    if vid:
+        p["vid"] = vid
+    if link:
+        p["link"], p["dom"] = link, dom[:60]
+    if yt:
+        p["yt"] = yt
+    if card and (card.get("u") or card.get("title")):
+        p["card"] = card
+    if art:
+        p["art"] = art
+    q = x_quote(t)
+    if q:
+        p["q"] = q
+    return p
+
+
+def x_handles(xcfg):
+    out = []
+    for a in xcfg.get("accounts") or []:
+        h = str((a.get("handle") if isinstance(a, dict) else a) or "").strip().lstrip("@")
+        if re.fullmatch(r"[A-Za-z0-9_]{1,15}", h):
+            out.append(h)
+    return out
+
+
+def x_live(xcfg, since):
+    """Fetch each configured account's newest original posts from X's public web client."""
+    out, xst, seen = [], {}, set()
+    accts = xcfg.get("accounts") or []
+    default_min = x_int(xcfg.get("min"))
+    for i, a in enumerate(accts):
+        if isinstance(a, dict):
+            handle = str(a.get("handle") or "").strip().lstrip("@")
+            mn = x_int(a.get("min")) if a.get("min") is not None else default_min
+        else:
+            handle = str(a or "").strip().lstrip("@")
+            mn = default_min
+        if not re.fullmatch(r"[A-Za-z0-9_]{1,15}", handle):
+            continue
+        name = f"X live @{handle}"
+        try:
+            j, err = x_timeline(handle)
+            if j is None:
+                xst[name] = f"failed: {err}"
+                continue
+            res = (((j.get("data") or {}).get("user_result_by_screen_name") or {}).get("result") or {})
+            typ = res.get("__typename") if isinstance(res, dict) else None
+            if typ != "User":
+                xst[name] = f"failed: {typ or 'account not found'}"
+                continue
+            tl = (res.get("profile_user_originals_timeline") or {}).get("timeline") or {}
+            tweets = []
+            for ins in tl.get("instructions") or []:
+                if not isinstance(ins, dict):
+                    continue
+                ents = list(ins.get("entries") or [])
+                if isinstance(ins.get("entry"), dict):
+                    ents.append(ins["entry"])
+                for e in ents:
+                    if not isinstance(e, dict):
+                        continue
+                    tr = ((((e.get("content") or {}).get("itemContent") or {}).get("tweet_results") or {}).get("result")) or {}
+                    if isinstance(tr, dict) and tr.get("__typename") == "TweetWithVisibilityResults":
+                        tr = tr.get("tweet") or {}
+                    if isinstance(tr, dict) and tr.get("rest_id"):
+                        tweets.append(tr)
+            got = []
+            for t in tweets:
+                p = x_post_from_tweet(t, handle, since=since, min_likes=mn)
+                if p and p["id"] not in seen:
+                    seen.add(p["id"])
+                    got.append(p)
+            out += got
+            xst[name] = f"ok: {len(got)} posts"
+        except Exception as e:
+            xst[name] = f"failed: {type(e).__name__}"
+            log(f"  X @{handle} failed: {type(e).__name__}: {e}")
+        if i < len(accts) - 1:
+            time.sleep(0.3)
+    return out, xst
+
+
+def x_found():
+    """Refresh the configured X accounts, merge with the last two weeks already saved, and save them."""
+    xcfg = load(X_CFG, {})
+    days = max(1, x_int(xcfg.get("days")) or 14)
+    since = NOW - timedelta(days=days)
+    handles = {h.lower() for h in x_handles(xcfg)}
+    old = load(X_FOUND, {}).get("posts", [])
+    before = json.dumps(old, sort_keys=True)
+    fresh, xst = [], {}
+    try:
+        fresh, xst = x_live(xcfg, since)
+    except Exception as e:  # keep the old posts and let the next run try again
+        xst = {"X live": f"failed: {type(e).__name__}: {e}"}
+        log(f"  X finder failed: {type(e).__name__}: {e}")
+    posts = {}
+    for p in old if isinstance(old, list) else []:
+        if not isinstance(p, dict) or not X_ID_RE.fullmatch(str(p.get("id") or "")):
+            continue
+        if handles and str(p.get("h") or "").lower() not in handles:
+            continue
+        when = parse_time(p.get("at"))
+        if when and when >= since:
+            posts[str(p["id"])] = p
+    for p in fresh:
+        posts[p["id"]] = p
+    keep = sorted(posts.values(), key=lambda p: (-(p.get("likes") or 0), p.get("at") or ""))
+    data = {"generated": NOW.isoformat(timespec="minutes"), "posts": keep, "sources": xst}
+    if json.dumps(keep, sort_keys=True) != before or not X_FOUND.exists():
+        X_FOUND.parent.mkdir(parents=True, exist_ok=True)
+        X_FOUND.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ok = sum(1 for s in xst.values() if s.startswith("ok"))
+    bad = [k for k, s in xst.items() if s.startswith("failed")]
+    log(f"X: {len(keep)} posts from {ok} of {len(xst)} accounts; {len(fresh)} this run; "
+        f"{len(bad)} failed: {', '.join(bad)[:300] or 'none'}")
+    return keep
+
+
 # ---------------------------------------------------------------- main
 
 def load(path, default):
@@ -2972,8 +3468,11 @@ def main():
                     f"media {[m['t'] + ' ' + m['u'][-40:] for m in (info or {}).get('media', [])[:5]]}; browser {BROWSER}")
         return
 
-    if MODE == "reddit":  # only refresh the Reddit posts (free: no AI model calls)
-        reddit_found()
+    if MODE in ("reddit", "x", "daily"):  # only refresh Reddit and/or X posts (free: no AI model calls)
+        if MODE in ("reddit", "daily"):
+            reddit_found()
+        if MODE in ("x", "daily"):
+            x_found()
         return
     if MODE == "release_probe":  # show what the release-details search sees for some models (saves nothing)
         try:
@@ -3322,6 +3821,10 @@ def main():
             reddit_found()
         except Exception as e:  # the news must still be saved
             log(f"Reddit finder failed: {type(e).__name__}: {e}")
+        try:
+            x_found()
+        except Exception as e:  # the news must still be saved
+            log(f"X finder failed: {type(e).__name__}: {e}")
     items.sort(key=lambda i: i["d"], reverse=True)
     report = health(items[:MAX_ITEMS], status) if MODE in ("normal", "notes") else feed.get("health")
     feed = {
