@@ -2218,17 +2218,23 @@ def repair(items, cfg):
     return items
 
 
-# ---------------------------------------------------------------- Reddit posts, found without asking Reddit
-# Reddit turns away the job's servers, and its API no longer takes new apps. So the job finds the big posts where
-# others have already passed them on: the AINews newsletter's daily "AI Reddit Recap" (title, link, size of the
-# discussion, a summary and what commenters said), Bluesky posts that link to the subreddits, and Hacker News
-# stories that point at them. It writes docs/reddit_found.json. The reader's browser still loads the live top
-# posts (and their videos and pictures) straight from Reddit, and adds these to them.
+# ---------------------------------------------------------------- Reddit posts, fetched live + found elsewhere
+# Reddit turns away the job's servers, and its API no longer takes new apps. So the job gets the live top posts
+# through other routes: rss2json's mirror of Reddit's own top RSS (live titles, upvotes, comments and media),
+# with Reddit's public top.json and the Arctic Shift archive as fallbacks. Arctic Shift also fills in links,
+# flairs, galleries and fallback video URLs. It still finds the same posts via the AINews newsletter's "AI Reddit
+# Recap" (for summaries and comment roundups), Bluesky and Hacker News. It writes docs/reddit_found.json. The
+# reader's browser also loads the live top posts straight from Reddit when it can, and merges them by id.
 
+REDDIT_RSS2JSON = "https://api.rss2json.com/v1/api.json"
+REDDIT_ARCTIC = "https://arctic-shift.photon-reddit.com/api/posts"
+REDDIT_BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 REDDIT_CFG = ROOT / "docs" / "reddit.json"
 REDDIT_FOUND = Path(os.environ.get("REDDIT_FOUND_PATH", ROOT / "docs" / "reddit_found.json"))
 REDDIT_POST_RE = re.compile(r"https?://(?:www\.|old\.|new\.|np\.)?reddit\.com/r/(\w+)/comments/([a-z0-9]{4,12})"
                             r"(?:/([\w%-]*))?", re.I)
+REDDIT_ID_RE = re.compile(r"[a-z0-9]{4,12}")
 REDDIT_PIC_RE = re.compile(r"^https://(?:i\.redd\.it|preview\.redd\.it|i\.imgur\.com)/\S+", re.I)
 ACTIVITY_RE = re.compile(r"\((?:Activity|Score)\s*:\s*([\d,]+)", re.I)
 REDDIT_OG_RE = re.compile(r"^(?:From the \w+ community on Reddit|r/\w+ on Reddit|Reddit - [^:]+)\s*:\s*", re.I)
@@ -2378,6 +2384,435 @@ def reddit_from_hn(subs, since):
     return out
 
 
+def reddit_live_time(s):
+    """A time from rss2json's pubDate ('2026-12-15 20:09:14', UTC), or None."""
+    s = str(s or "").strip()
+    if not s:
+        return None
+    return parse_time(s if ("T" in s or "+" in s or s.endswith("Z")) else s.replace(" ", "T") + "Z")
+
+
+def reddit_preview_img(d):
+    """The largest preview image in a Reddit post's data, or its thumbnail."""
+    pv = d.get("preview") if isinstance(d, dict) else None
+    if isinstance(pv, dict):
+        imgs = pv.get("images") or []
+        if imgs and isinstance(imgs[0], dict):
+            im = imgs[0]
+            best = ""
+            for res in im.get("resolutions") or []:
+                if isinstance(res, dict) and (res.get("width") or 0) >= 640 and res.get("url"):
+                    best = res["url"]
+            src = (im.get("source") or {}).get("url") if isinstance(im.get("source"), dict) else ""
+            u = str(best or src or "").replace("&amp;", "&")
+            if u.startswith("https://"):
+                return u
+    th = str(d.get("thumbnail") or "")
+    return th if th.startswith("https://") else ""
+
+
+def reddit_gallery_urls(d):
+    """The gallery pictures of a Reddit post, in order."""
+    mm = d.get("media_metadata")
+    if not isinstance(mm, dict):
+        return []
+    order = []
+    gd = d.get("gallery_data")
+    if isinstance(gd, dict):
+        order = [str(it.get("media_id") or "") for it in (gd.get("items") or []) if isinstance(it, dict)]
+    if not order:
+        order = list(mm.keys())
+    out = []
+    for mid in order:
+        m = mm.get(mid) or {}
+        if not isinstance(m, dict):
+            continue
+        s = m.get("s") if isinstance(m.get("s"), dict) else {}
+        u = str(s.get("u") or s.get("gif") or m.get("u") or "").replace("&amp;", "&")
+        if u.startswith("https://") and u not in out:
+            out.append(u)
+        if len(out) >= 10:
+            break
+    return out
+
+
+def reddit_external_link(d):
+    """(url, domain) for a link post that points away from Reddit."""
+    if not isinstance(d, dict) or d.get("is_self"):
+        return "", ""
+    url = str(d.get("url") or d.get("url_overridden_by_dest") or "")
+    if not url.startswith("https://"):
+        return "", ""
+    host = urlsplit(url).netloc.lower().removeprefix("www.")
+    if not host or any(host == x or host.endswith("." + x) for x in ("reddit.com", "redd.it")):
+        return "", ""
+    return url, str(d.get("domain") or host)
+
+
+def reddit_video_urls(d):
+    """{hls, mp4} from a Reddit post's media data, when it has a hosted video."""
+    rv = None
+    for k in ("secure_media", "media"):
+        sm = d.get(k) if isinstance(d, dict) else None
+        if isinstance(sm, dict) and isinstance(sm.get("reddit_video"), dict):
+            rv = sm["reddit_video"]
+            break
+    if not rv and isinstance(d, dict) and isinstance(d.get("preview"), dict):
+        pv = d["preview"].get("reddit_video_preview")
+        if isinstance(pv, dict):
+            rv = pv
+    if not rv:
+        return None
+    out = {}
+    hls = str(rv.get("hls_url") or "")
+    mp4 = str(rv.get("fallback_url") or rv.get("scrubber_media_url") or "")
+    if hls.startswith("https://"):
+        out["hls"] = hls
+    if mp4.startswith("https://"):
+        out["mp4"] = mp4
+    return out or None
+
+
+def reddit_post_from_data(d, sub, via, since=None, min_score=0):
+    """A found post from a full Reddit-style post object (Reddit's JSON or Arctic Shift)."""
+    if not isinstance(d, dict) or d.get("over_18") or d.get("removed_by_category") or d.get("stickied"):
+        return None
+    pid = str(d.get("id") or "").lower()
+    title = re.sub(r"\s+", " ", str(d.get("title") or "")).strip()
+    if not REDDIT_ID_RE.fullmatch(pid) or not title:
+        return None
+    try:
+        when = datetime.fromtimestamp(int(d.get("created_utc") or 0), UTC)
+    except (TypeError, ValueError, OSError):
+        return None
+    if since and when < since:
+        return None
+    score = int(d.get("score") or 0)
+    if score < min_score:
+        return None
+    nc = int(d.get("num_comments") or 0)
+    gal = reddit_gallery_urls(d)
+    img = reddit_preview_img(d) or (gal[0] if gal else "")
+    text = str(d.get("selftext") or "").strip()
+    if text in ("[removed]", "[deleted]"):
+        text = ""
+    text = text[:1500]
+    link, dom = reddit_external_link(d)
+    yt = ""
+    if link:
+        ym = YT_RE.search(link) or re.search(r"(?:youtube\.com/(?:watch\?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{11})", link)
+        if ym:
+            yt = ym.group(1)
+    vid = reddit_video_urls(d)
+    v = 1 if (vid or d.get("is_video") or d.get("post_hint") in ("hosted:video", "rich:video")
+              or str(d.get("url") or "").startswith("https://v.redd.it/")) else 0
+    p = reddit_post(sub, pid, title, when, via, score=score, nc=nc, au=str(d.get("author") or ""),
+                    text=text, img=img, gal=gal, vid=vid, link=link, dom=dom,
+                    flair=str(d.get("link_flair_text") or ""), yt=yt, v=v, live=1)
+    if v and not vid:
+        vm = re.search(r"(?:v\.redd\.it/|packaged-media\.redd\.it/)([a-z0-9]+)", str(d.get("url") or ""))
+        if vm:
+            p["_vvid"] = vm.group(1)
+    return p
+
+
+def reddit_video_info(vid):
+    """Stable HLS master and best direct CMAF mp4 for a Reddit-hosted video, or None."""
+    if not re.fullmatch(r"[a-z0-9]{4,20}", vid or ""):
+        return None
+    try:
+        r = HTTP.get(f"https://v.redd.it/{vid}/HLSPlaylist.m3u8", timeout=15)
+    except requests.RequestException:
+        return None
+    if not r.ok:
+        return None
+    pairs = re.findall(r"RESOLUTION=\d+x(\d+)[^\n]*\n(?:#[^\n]*\n)*?([^\s]+\.m3u8)", r.text)
+    heights = [int(m.group(1)) for _, name in pairs if (m := re.fullmatch(r"CMAF_(\d+)\.m3u8", name.strip()))]
+    if not heights:
+        heights = [int(x) for x in re.findall(r"\bCMAF_(\d+)\.m3u8\b", r.text)]
+    if not heights:
+        return None
+    return {"hls": f"https://v.redd.it/{vid}/HLSPlaylist.m3u8",
+            "mp4": f"https://v.redd.it/{vid}/CMAF_{max(heights)}.mp4"}
+
+
+def reddit_posts_from_rss2json(sub, items, since, min_score, via):
+    """Live top posts parsed from rss2json's copy of Reddit's top RSS feed."""
+    out = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        link = str(it.get("link") or "")
+        guid = str(it.get("guid") or "")
+        pid = guid[3:] if guid.startswith("t3_") else ""
+        if not pid:
+            m = re.search(r"/comments/([a-z0-9]{4,12})", link)
+            pid = m.group(1) if m else ""
+        pid = pid.lower()
+        if not REDDIT_ID_RE.fullmatch(pid):
+            continue
+        title = re.sub(r"\s+", " ", str(it.get("title") or "")).strip()
+        when = reddit_live_time(it.get("pubDate"))
+        if not title or not when or when < since:
+            continue
+        stats = it.get("stats") if isinstance(it.get("stats"), dict) else {}
+        try:
+            score = int(stats.get("likes") or 0)
+        except (TypeError, ValueError):
+            score = 0
+        try:
+            nc = int(stats.get("comments") or 0)
+        except (TypeError, ValueError):
+            nc = 0
+        if score < min_score:
+            continue
+        enc = it.get("enclosure")
+        if isinstance(enc, list):
+            enc = enc[0] if enc and isinstance(enc[0], dict) else {}
+        if not isinstance(enc, dict):
+            enc = {}
+        thumb = str(it.get("thumbnail") or enc.get("thumbnail") or "")
+        if not thumb.startswith("https://"):
+            thumb = ""
+        soup = BeautifulSoup(str(it.get("content") or ""), "html.parser")
+        video = soup.find("video")
+        imgs = []
+        for im in soup.find_all("img"):
+            src = str(im.get("src") or "")
+            if src.startswith("https://") and src not in imgs:
+                imgs.append(src)
+        vid = None
+        v = 0
+        vvid = ""
+        img = ""
+        gal = []
+        if video:
+            v = 1
+            poster = str(video.get("poster") or "")
+            src_tag = video.find("source")
+            src_url = str(src_tag.get("src") or "") if src_tag else str(video.get("src") or "")
+            vm = re.search(r"(?:packaged-media|v)\.redd\.it/([a-z0-9]+)",
+                           " ".join([src_url, str(enc.get("link") or ""), link]))
+            vvid = vm.group(1) if vm else ""
+            img = poster if poster.startswith("https://") else ""
+        elif imgs:
+            img = imgs[0]
+            if len(imgs) > 1:
+                gal = imgs[:10]
+        md = soup.find("div", class_="md")
+        text = text_of(str(md), 1500) if md else ""
+        au = re.sub(r"^/?u/", "", str(it.get("author") or "")).strip()
+        p = reddit_post(sub, pid, title, when, via, score=score, nc=nc, au=au, text=text, img=img,
+                        gal=gal, v=v, live=1)
+        if vvid:
+            p["_vvid"] = vvid
+        if thumb and not p.get("img"):
+            p["_thumb"] = thumb
+        out.append(p)
+    return out
+
+
+def reddit_direct_json(sub, time_range):
+    """Reddit's own top.json (works only where Reddit lets the runner through)."""
+    try:
+        r = HTTP.get(f"https://www.reddit.com/r/{sub}/top.json", params={
+            "t": time_range, "limit": 100, "raw_json": 1}, timeout=15,
+            headers={"User-Agent": REDDIT_BROWSER_UA, "Accept": "application/json"})
+        if not r.ok:
+            return None, f"HTTP {r.status_code}"
+        data = r.json().get("data") or {}
+        children = data.get("children") if isinstance(data, dict) else None
+        if not isinstance(children, list):
+            return None, "no posts"
+        return [c["data"] for c in children if isinstance(c, dict) and isinstance(c.get("data"), dict)], ""
+    except (requests.RequestException, ValueError) as e:
+        return None, type(e).__name__
+
+
+def reddit_arctic_ids(ids):
+    """Post details from the Arctic Shift archive, by id, in batches of 50."""
+    out = {}
+    ids = [i for i in dict.fromkeys(ids) if i]
+    for n in range(0, len(ids), 50):
+        batch = ids[n:n + 50]
+        for attempt in range(2):
+            try:
+                r = HTTP.get(f"{REDDIT_ARCTIC}/ids", params={"ids": ",".join(batch)}, timeout=30)
+                if not r.ok:
+                    if attempt == 0:
+                        time.sleep(1)
+                    continue
+                for p in r.json().get("data") or []:
+                    if isinstance(p, dict) and p.get("id"):
+                        out[str(p["id"]).lower()] = p
+                break
+            except (requests.RequestException, ValueError):
+                if attempt == 0:
+                    time.sleep(1)
+    return out
+
+
+def reddit_arctic_search(sub, days, since, min_score, via):
+    """Fallback: recent posts from Arctic Shift's search API, filtered by score locally.
+    (Arctic Shift delays scores by about a day, so this is only used when the live mirrors fail.)"""
+    rows = []
+    before = None
+    for _ in range(3):  # up to ~300 recent posts
+        params = {"subreddit": sub, "after": f"{days}d", "sort": "desc", "limit": 100}
+        if before:
+            params["before"] = int(before)
+        try:
+            r = HTTP.get(f"{REDDIT_ARCTIC}/search", params=params, timeout=25)
+            if not r.ok:
+                break
+            data = r.json().get("data") or []
+        except (requests.RequestException, ValueError):
+            break
+        if not isinstance(data, list) or not data:
+            break
+        rows += [p for p in data if isinstance(p, dict)]
+        times = [int(p.get("created_utc") or 0) for p in data if isinstance(p, dict) and p.get("created_utc")]
+        if not times:
+            break
+        oldest = min(times)
+        if before == oldest or oldest <= int(since.timestamp()) or len(data) < 100:
+            break
+        before = oldest
+    out = []
+    for d in rows:
+        p = reddit_post_from_data(d, sub, via, since=since, min_score=min_score)
+        if p:
+            out.append(p)
+    by = {}
+    for p in out:
+        if p["id"] not in by or (p.get("score") or 0) > (by[p["id"]].get("score") or 0):
+            by[p["id"]] = p
+    return sorted(by.values(), key=lambda p: (-(p.get("score") or 0), p["at"]))[:100]
+
+
+def reddit_apply_details(p, d):
+    """Fill details from Arctic Shift / Reddit data into a post parsed from rss2json (keeping its live score)."""
+    if not isinstance(p, dict) or not isinstance(d, dict):
+        return
+    if d.get("over_18") or d.get("removed_by_category") or d.get("stickied"):
+        p["_drop"] = 1
+    if not p.get("au") and d.get("author"):
+        au = str(d.get("author") or "").strip()
+        if au and au not in ("[deleted]", "AutoModerator"):
+            p["au"] = au
+    if not p.get("flair") and d.get("link_flair_text"):
+        p["flair"] = str(d.get("link_flair_text")).strip()[:60]
+    if "nc" not in p and d.get("num_comments") is not None:
+        p["nc"] = int(d.get("num_comments") or 0)
+    if not p.get("score") and d.get("score"):
+        p["score"] = int(d.get("score") or 0)
+    link, dom = reddit_external_link(d)
+    if link and not p.get("link"):
+        p["link"], p["dom"] = link, dom
+    if not p.get("img"):
+        im = reddit_preview_img(d)
+        if im:
+            p["img"] = im
+    if not p.get("gal"):
+        gal = reddit_gallery_urls(d)
+        if gal:
+            p["gal"] = gal
+            if not p.get("img"):
+                p["img"] = gal[0]
+    if p.get("link") and not p.get("yt"):
+        ym = (YT_RE.search(str(p["link"]))
+              or re.search(r"(?:youtube\.com/(?:watch\?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{11})", str(p["link"])))
+        if ym:
+            p["yt"] = ym.group(1)
+    if not p.get("vid"):
+        vid = reddit_video_urls(d)
+        if vid:
+            p["vid"] = vid
+            p["v"] = 1
+        elif not p.get("_vvid"):
+            vm = re.search(r"(?:v\.redd\.it/|packaged-media\.redd\.it/)([a-z0-9]+)", str(d.get("url") or ""))
+            if vm:
+                p["_vvid"] = vm.group(1)
+                p["v"] = 1
+
+
+def reddit_live(rcfg, since):
+    """Fetch the configured subreddits' live top posts, with fallbacks, and enrich their details."""
+    time_range = rcfg.get("time", "week")
+    days = {"day": 1, "week": 7, "month": 30}.get(time_range, 7)
+    out = []
+    for s in rcfg.get("subs", []):
+        sub = str(s.get("name") or "").strip()
+        if not sub:
+            continue
+        min_score = int(s.get("min") or 0)
+        via = {"n": "Reddit live", "u": f"https://www.reddit.com/r/{sub}/top/?t={time_range}"}
+        name = f"Reddit live r/{sub} (rss2json)"
+        items, err = None, ""
+        try:
+            r = HTTP.get(REDDIT_RSS2JSON, params={
+                "rss_url": f"https://www.reddit.com/r/{sub}/top/.rss?t={time_range}&limit=100",
+                "count": 100}, timeout=30)
+            if not r.ok:
+                err = f"HTTP {r.status_code}"
+            else:
+                j = r.json()
+                if j.get("status") == "ok" and isinstance(j.get("items"), list):
+                    items = j["items"]
+                else:
+                    err = f"error: {str(j.get('message') or j.get('status') or 'no items')[:80]}"
+        except (requests.RequestException, ValueError) as e:
+            err = type(e).__name__
+        posts = []
+        if items is not None:
+            posts = reddit_posts_from_rss2json(sub, items, since, min_score, via)
+            status[name] = f"ok: {len(posts)} posts"
+        else:
+            status[name] = f"failed: {err}"
+        if not posts:
+            data, err2 = reddit_direct_json(sub, time_range)
+            name2 = f"Reddit live r/{sub} (reddit.com)"
+            if data is not None:
+                posts = [p for p in (reddit_post_from_data(d, sub, via, since, min_score) for d in data) if p]
+                status[name2] = f"ok: {len(posts)} posts"
+            else:
+                status[name2] = f"failed: {err2}"
+        if not posts:
+            name3 = f"Reddit live r/{sub} (Arctic Shift)"
+            try:
+                posts = reddit_arctic_search(sub, days, since, min_score, via)
+            except Exception as e:  # archive fallback must not stop the other subreddits
+                posts = []
+                status[name3] = f"failed: {type(e).__name__}"
+            else:
+                status[name3] = f"ok: {len(posts)} posts" if posts else "failed: no posts in archive window"
+        out += posts
+    if out:
+        arc = reddit_arctic_ids([p["id"] for p in out])
+        for p in out:
+            if p["id"] in arc:
+                reddit_apply_details(p, arc[p["id"]])
+        arctic_name = "Reddit live details (Arctic Shift)"
+        status[arctic_name] = (f"ok: {sum(1 for p in out if p['id'] in arc)} of {len(out)} posts detailed"
+                               if arc else "failed: no details")
+        out = [p for p in out if not p.pop("_drop", 0)]
+        vids = sorted({p["_vvid"] for p in out if p.get("_vvid")})
+        infos = {}
+        if vids:
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                infos = dict(zip(vids, pool.map(reddit_video_info, vids)))
+        for p in out:
+            vv = p.pop("_vvid", None)
+            th = p.pop("_thumb", None)
+            if vv:
+                p["v"] = 1
+                if infos.get(vv):
+                    p["vid"] = infos[vv]
+            if not p.get("img") and th:
+                p["img"] = th
+    return out
+
+
 def reddit_found():
     """Collect the posts, merge them with the ones found on earlier runs this week, and save them."""
     rcfg = load(REDDIT_CFG, {})
@@ -2388,8 +2823,8 @@ def reddit_found():
     before = json.dumps(old, sort_keys=True)
     when_pinned = {q["id"]: q["at"] for q in old if q.get("pinned")}
     fresh = []
-    for job in (lambda: reddit_from_recaps(rcfg, since), lambda: reddit_from_bluesky(subs, since),
-                lambda: reddit_from_hn(subs, since)):
+    for job in (lambda: reddit_live(rcfg, since), lambda: reddit_from_recaps(rcfg, since),
+                lambda: reddit_from_bluesky(subs, since), lambda: reddit_from_hn(subs, since)):
         try:
             fresh += job()
         except Exception as e:  # one way failing must not stop the others
@@ -2405,17 +2840,40 @@ def reddit_found():
         if not have:
             posts[p["id"]] = p
             continue
-        for v in p["via"]:  # the same post found again: keep each place it was found, and the fuller details
-            if all(v.get("u") != w.get("u") for w in have["via"]):
-                have["via"].append(v)
-        for k in ("text", "notes", "img", "yt", "v", "pinned"):
+        for v in p.get("via", []):  # the same post found again: keep each place it was found, and the fuller details
+            if all(v.get("u") != w.get("u") for w in have.get("via", [])):
+                have.setdefault("via", []).append(v)
+        live_new, live_have = bool(p.get("live")), bool(have.get("live"))
+        if p.get("t") and (live_new or (p.get("via") and p["via"][0].get("n") == "AINews"
+                                        and not live_have and have.get("via") and have["via"][0].get("n") != "AINews")):
+            have["t"] = p["t"]  # live Reddit and the newsletter give the real title
+        for k in ("text", "notes"):
             if p.get(k) and len(str(p[k])) > len(str(have.get(k) or "")):
                 have[k] = p[k]
-        if (p.get("score") or 0) > (have.get("score") or 0):
-            have["score"], have["sc"] = p["score"], p.get("sc")
-        if p["via"][0]["n"] == "AINews" and have["via"][0]["n"] != "AINews":
-            have["t"] = p["t"]  # the newsletter copies the real title; others give it from the link
-        have["at"] = min(have["at"], p["at"])
+        if live_new:
+            have["live"] = 1
+            for k in ("au", "img", "vid", "gal", "link", "dom", "flair", "yt"):
+                if p.get(k):
+                    have[k] = p[k]
+            if "nc" in p:
+                have["nc"] = p["nc"]
+            if p.get("v"):
+                have["v"] = 1
+            if p.get("score") is not None:
+                have["score"] = p["score"]
+                have.pop("sc", None)
+        elif not live_have:
+            for k in ("img", "yt", "v"):
+                if p.get(k) and len(str(p[k])) > len(str(have.get(k) or "")):
+                    have[k] = p[k]
+            if (p.get("score") or 0) > (have.get("score") or 0):
+                have["score"], have["sc"] = p["score"], p.get("sc")
+                if not p.get("sc"):
+                    have.pop("sc", None)
+        if p.get("pinned"):
+            have["pinned"] = 1
+        if p.get("at") and (not have.get("at") or p["at"] < have["at"]):
+            have["at"] = p["at"]
     # pinned first, then every post from the chosen subreddits, then the biggest from other subreddits
     mine = {s.lower() for s in subs}
     ranked = sorted(posts.values(), key=lambda p: (-int(bool(p.get("pinned"))), -int(p["sub"].lower() in mine),
@@ -2427,7 +2885,7 @@ def reddit_found():
             "sources": {k: v for k, v in status.items() if "Reddit" in k}}
     if json.dumps(keep, sort_keys=True) != before or not REDDIT_FOUND.exists():
         REDDIT_FOUND.parent.mkdir(parents=True, exist_ok=True)
-        REDDIT_FOUND.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        REDDIT_FOUND.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     by = {}
     for p in keep:
         for v in p["via"]:
@@ -2441,7 +2899,7 @@ def reddit_found():
 
 def load(path, default):
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
         return default
 
@@ -2567,7 +3025,7 @@ def main():
                 i["yt"] = info["yt"]
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(add_img, need))
-        FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
+        FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         log(f"Added preview images to {sum(1 for i in need if i.get('img'))} of {len(need)} stories ({elapsed()})")
         return
 
@@ -2599,10 +3057,10 @@ def main():
     if MODE == "collect":
         PENDING.parent.mkdir(parents=True, exist_ok=True)
         PENDING.write_text(json.dumps([{**c, "date": c["date"].isoformat()} for c in fresh],
-                                      ensure_ascii=False, indent=1))
+                                      ensure_ascii=False, indent=1), encoding="utf-8")
         feed["sources"] = dict(sorted(status.items()))
-        FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
-        STATE.write_text(json.dumps(state, indent=0))
+        FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
         log(f"Saved {len(fresh)} stories to {PENDING.name} for review")
         return
 
@@ -2881,8 +3339,8 @@ def main():
 
     FEED.parent.mkdir(parents=True, exist_ok=True)
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")))
-    STATE.write_text(json.dumps(state, indent=0))
+    FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
     if MODE == "apply":
         PENDING.unlink(missing_ok=True)
         VERDICTS.unlink(missing_ok=True)

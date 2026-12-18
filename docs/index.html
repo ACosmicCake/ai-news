@@ -542,12 +542,13 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
  history.replaceState({cmp:1},'',cmpHash());drawCompare()});
 $('#cmpx').addEventListener('click',()=>closeCompare());
 
-// ---- From Reddit. Reddit turns away the news job's servers, so this section has two halves. The job finds the big
-// posts where others passed them on (the AINews newsletter's Reddit recap, Bluesky, Hacker News) and saves them in
-// reddit_found.json; and the reader's own browser loads the live top posts of a few subreddits from Reddit when the
-// site opens (kept for an hour). Live posts bring the real upvotes, videos and pictures; found ones bring summaries.
+// ---- From Reddit. The news job gets the configured subreddits' live top posts through mirrors of Reddit
+// (rss2json, with Reddit's own top feed and the Arctic Shift archive as fallbacks), plus what the AINews
+// newsletter's Reddit recap, Bluesky and Hacker News say about them, and saves them in reddit_found.json.
+// The reader's browser also loads the live top posts straight from Reddit when it opens (kept for an hour);
+// live posts bring the real upvotes, videos and pictures and win where both have a post.
 // Posts can also be pinned on this device: paste a link, or share a post from the Reddit app to the installed site.
-const RD_DEFAULT={time:'week',subs:[{name:'accelerate',min:30},{name:'singularity',min:300},{name:'LocalLLaMA',min:200},{name:'aivideo',min:100}],pinned:[]};
+const RD_DEFAULT={time:'week',subs:[{name:'accelerate',min:30},{name:'singularity',min:300}],pinned:[]};
 let rd={cfg:RD_DEFAULT,live:[],found:[],posts:[],state:'idle',at:0,sub:'all',failed:[],msg:'',msgAt:0};
 const kfmt=n=>n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(n||0);
 const YT_ID=/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/;
@@ -586,9 +587,10 @@ async function rdGet(path){
 // one list from the found posts, the live ones (which win where both have a post) and this device's pins
 function rdMerge(){
  const pins=new Set(rdPins()),mine=rdMine(),mineK=new Set(mine.map(m=>m.id||m.u)),by=new Map();
- for(const f of rd.found)if(f&&RD_ID.test(f.id||''))by.set(f.id,{id:f.id,sub:String(f.sub||''),t:String(f.t||''),au:'',score:+f.score||0,sc:f.sc==='activity'?'activity':'',nc:0,
-  at:String(f.at||''),u:safe(f.u)||`https://www.reddit.com/comments/${f.id}/`,link:'',dom:'',text:String(f.text||''),flair:'',img:safe(f.img),gal:[],vid:null,
-  yt:/^[\w-]{11}$/.test(f.yt||'')?f.yt:'',v:!!f.v,notes:Array.isArray(f.notes)?f.notes.map(String):[],via:Array.isArray(f.via)?f.via.filter(v=>v&&typeof v==='object'):[],pinned:!!f.pinned,found:true});
+ for(const f of rd.found)if(f&&RD_ID.test(f.id||''))by.set(f.id,{id:f.id,sub:String(f.sub||''),t:String(f.t||''),au:String(f.au||''),score:+f.score||0,sc:f.sc==='activity'?'activity':'',nc:+f.nc||0,
+  at:String(f.at||''),u:safe(f.u)||`https://www.reddit.com/comments/${f.id}/`,link:safe(f.link),dom:String(f.dom||''),text:String(f.text||''),flair:String(f.flair||''),img:safe(f.img),
+  gal:Array.isArray(f.gal)?f.gal.map(safe).filter(Boolean).slice(0,10):[],vid:f.vid&&typeof f.vid==='object'&&(safe(f.vid.hls)||safe(f.vid.mp4))?{hls:safe(f.vid.hls),mp4:safe(f.vid.mp4)}:null,
+  yt:/^[\w-]{11}$/.test(f.yt||'')?f.yt:'',v:!!f.v,notes:Array.isArray(f.notes)?f.notes.map(String):[],via:Array.isArray(f.via)?f.via.filter(v=>v&&typeof v==='object'):[],pinned:!!f.pinned,live:!!f.live,found:true});
  for(const p of rd.live){const f=by.get(p.id);by.set(p.id,f?{...f,...p,sc:'',text:p.text||f.text,img:p.img||f.img,yt:p.yt||f.yt,pinned:p.pinned||f.pinned,found:false}:p)}
  for(const m of mine){const k=m.id||m.u;if(!by.has(k))by.set(k,{id:k,sub:String(m.sub||''),t:String(m.t||'')||(m.sub?`A post shared from r/${m.sub}`:'A shared post'),au:'',score:0,sc:'',nc:0,at:m.at||new Date().toISOString(),
   u:m.id?`https://www.reddit.com/comments/${m.id}/`:m.u,link:'',dom:'',text:'',flair:'',img:'',gal:[],vid:null,yt:'',notes:[],via:[],stub:true})}
@@ -685,7 +687,7 @@ function rdCard(p){
  const acts=[`<a class="act" href="${esc(p.u)}" target="_blank" rel="noopener">${p.v&&!p.vid?'Watch on Reddit':'Open on Reddit'}</a>`,p.link?`<a class="act" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.dom||'Link')}</a>`:'',
   p.mine?`<button type="button" class="act rdunpin" data-id="${esc(p.id)}">Unpin</button>`:''].filter(Boolean);
  const stat=[p.pinned?`<span class="pin">${p.mine?'Pinned on this device':'Pinned'}</span>`:'',
-  p.stub?'':p.sc==='activity'?`<span title="How busy the post was, as the AINews newsletter counted it"><b>${kfmt(p.score)}</b> activity</span>`:p.found?'':`<span><b>${kfmt(p.score)}</b> upvotes</span><span><b>${kfmt(p.nc)}</b> comments</span>`,
+  p.stub?'':p.sc==='activity'?`<span title="How busy the post was, as the AINews newsletter counted it"><b>${kfmt(p.score)}</b> activity</span>`:(p.live||!p.found)?`<span><b>${kfmt(p.score)}</b> upvotes</span><span><b>${kfmt(p.nc)}</b> comments</span>`:'',
   p.v&&!p.vid?'<span>Video</span>':'',p.flair?`<span>${esc(p.flair.slice(0,40))}</span>`:''].join('');
  const who=[media||!p.sub?'':'r/'+esc(p.sub),p.au?'u/'+esc(p.au):''].filter(Boolean).join(' · ');
  const undated=p.found&&!(p.via||[]).some(v=>v.n!=='Pinned');  // pinned in reddit.json and Reddit hasn't told us when it was posted
@@ -704,8 +706,8 @@ function rdProblem(){
 const rdPinForm=()=>`<form class="rdpin" autocomplete="off"><label for="rdlink">Pin a post on this device</label><div class="rdrow"><input id="rdlink" type="text" inputmode="url" placeholder="Paste a Reddit link" enterkeyhint="go" spellcheck="false"><button type="submit" class="act">Pin</button></div><p class="rnote">On Android you can also share a post from the Reddit app to AI news, once the site is on your home screen.</p></form>`;
 function redditBlock(){
  if(!rd.posts.length)return rd.state==='loading'?'<h2>Top on Reddit this week</h2><p class="intro">Loading posts from Reddit…</p>':'';
- const top=rdMixed(rd.posts).slice(0,4),where=rd.cfg.subs.map(s=>'r/'+esc(s.name)).join(', ');
- return `<h2>Top on Reddit this ${esc(rd.cfg.time||'week')}</h2><p class="intro">${rd.live.length?`The most upvoted in ${where}, plus big posts passed on elsewhere.`:'Big posts passed on by the AINews newsletter, Bluesky and Hacker News.'}</p><div class="grid">${top.map(rdCard).join('')}</div>`+
+ const top=rdMixed(rd.posts).slice(0,4),where=rd.cfg.subs.map(s=>'r/'+esc(s.name)).join(', '),liveSaved=rd.live.length||rd.posts.some(p=>p.live);
+ return `<h2>Top on Reddit this ${esc(rd.cfg.time||'week')}</h2><p class="intro">${liveSaved?`The most upvoted in ${where}, fetched live for the site and refreshed in your browser when it can.`:`Big posts found by the news job through the AINews newsletter, Bluesky and Hacker News.`}</p><div class="grid">${top.map(rdCard).join('')}</div>`+
   (rd.posts.length>top.length?`<div class="more"><button type="button" class="chip-go" data-k="reddit">See all ${rd.posts.length} posts</button></div>`:'');
 }
 function redditView(){
@@ -721,7 +723,7 @@ function redditView(){
  const list=rdMixed(rd.posts).filter(p=>(rd.sub==='all'||key(p)===rd.sub)&&(!q||(p.t+' '+p.text).toLowerCase().includes(q)));
  const retry='<button type="button" class="act rdretry">Try again</button>';
  const note=rd.state==='stale'?`<p class="intro">Reddit didn't answer just now, so the live posts are from ${esc(ago(new Date(rd.at).toISOString()))}. ${retry}</p>`:
-  rd.state==='failed'?`<p class="intro">Reddit didn't let this browser load live posts, so these are the ones found through the AINews newsletter, Bluesky and Hacker News. ${retry}</p>`:
+  rd.state==='failed'?`<p class="intro">Reddit didn't let this browser load live posts, so these are the ones fetched by the news job (live top posts when available, plus the AINews newsletter, Bluesky and Hacker News). ${retry}</p>`:
   rd.failed.length?`<p class="intro">Reddit didn't send ${rd.failed.map(x=>'r/'+esc(x)).join(', ')} this time.</p>`:'';
  return row+msg+`<h2>Top this ${esc(rd.cfg.time||'week')}</h2>${note}`+(list.length?`<div class="grid">${list.map(rdCard).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try another subreddit or clear the search.</p></div>')+rdPinForm();
 }

@@ -1,12 +1,11 @@
 {
- "_help": "The 'From Reddit' section. Your own browser loads the top posts of these subreddits from Reddit when you open the site; 'min' is the fewest upvotes a post needs, and 'time' is the period: day, week or month. Reddit turns away the news job's servers, so the job also finds big posts where others passed them on: the AINews newsletter's Reddit recap (the feeds in 'recaps'), Bluesky posts linking to these subreddits, and Hacker News; it saves them in reddit_found.json every day. 'pinned' lists posts that always show: 'id' is the part after /comments/ in a post's link, and 't' its title, for when Reddit won't load it.",
+ "_help": "The 'From Reddit' section. 'subs' lists the subreddits the news job fetches top posts for every day; 'min' is the fewest upvotes a post needs, and 'time' is the period: day, week or month. Reddit turns away the news job's servers, so the job gets the live top posts through a mirror of Reddit's top RSS (rss2json), with Reddit's own top feed and the Arctic Shift archive as fallbacks, and also keeps what the AINews newsletter's Reddit recap (the feeds in 'recaps'), Bluesky and Hacker News say about the same posts. It saves them in reddit_found.json. 'other_max' caps saved posts from subreddits not listed here (0 keeps only the listed ones). Your own browser also loads the live top posts from Reddit when you open the site. 'pinned' lists posts that always show: 'id' is the part after /comments/ in a post's link, and 't' its title, for when Reddit won't load it.",
  "time": "week",
  "subs": [
   {"name": "accelerate", "min": 30},
-  {"name": "singularity", "min": 300},
-  {"name": "LocalLLaMA", "min": 200},
-  {"name": "aivideo", "min": 100}
+  {"name": "singularity", "min": 300}
  ],
+ "other_max": 0,
  "recaps": ["https://www.latent.space/feed"],
  "pinned": [
   {"id": "1ymqqyl", "sub": "accelerate", "t": "We have creative abundance before material…"}

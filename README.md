@@ -12,17 +12,15 @@ launch page, and output-only videos and posts made with the model (no reviews or
 plus "Try it" links to demo apps. Releases whose model is in the top 5 of a public leaderboard
 (LMArena) get a Frontier badge.
 
-**From Reddit:** the big posts of the week from r/accelerate, r/singularity, r/LocalLLaMA and r/aivideo, in
-their own section and as "Top on Reddit" on the main page. Reddit turns away the news job's servers, so they
-come two ways:
-- Your own browser loads the live top posts from Reddit when you open the site (kept for an hour), with their
-  real upvotes, videos and pictures. If Reddit refuses the browser's normal request, it tries Reddit's script
-  form of the same answer.
-- Every day the job finds big posts where others passed them on, without contacting Reddit: the AINews
-  newsletter's "AI Reddit Recap" (title, summary and what commenters said; it covers r/LocalLLaMA,
-  r/singularity, r/ChatGPT, r/ClaudeAI and more), Bluesky posts that link to the subreddits, and Hacker News
-  stories that link to Reddit. It saves them in `docs/reddit_found.json` (free: no AI model calls). So the
-  section still has posts when Reddit won't load in your browser.
+**From Reddit:** the big posts of the week from r/accelerate and r/singularity (set in `docs/reddit.json`),
+in their own section and as "Top on Reddit" on the main page. Reddit turns away the news job's servers, so
+the job gets the live top posts through a mirror of Reddit's top RSS (rss2json), with Reddit's own top feed
+and the Arctic Shift archive as fallbacks. That brings the real upvotes, comment counts, selftext, pictures
+and Reddit-hosted videos into `docs/reddit_found.json` (free: no AI model calls). The job also adds what
+the AINews newsletter's "AI Reddit Recap" (summaries and what commenters said), Bluesky posts linking to
+these subreddits, and Hacker News stories say about the same posts. Your own browser also tries to load the
+live top posts from Reddit when you open the site (kept for an hour), and those refresh or override the
+saved ones where both have a post.
 
 Pin a post on your device: paste its link at the bottom of the Reddit section, or, on Android with the site
 added to your home screen, share the post from the Reddit app and pick "AI news". To pin one for everyone, add
@@ -106,6 +104,8 @@ release output and leaderboards for stories already on the site; `images` adds p
 - Free models can be slow, rate-limited or withdrawn. The free tier may use what you send it to
   improve the model; the job only sends public news text.
 - Some sites block automated readers (Reddit, VentureBeat, Substack, and Physical Intelligence's
-  pi.website). Reddit's official API also stopped taking new apps in 2026, which is why the Reddit section
-  is loaded by your browser instead. They are not used, or show as failed in "Sources and status"; the job does not try to
-  get around them.
+  pi.website). Reddit's official API also stopped taking new apps in 2026, so the Reddit section gets its
+  live posts through rss2json's mirror of Reddit's top RSS (with Reddit's public top feed and the Arctic
+  Shift archive as fallbacks) and the browser's own Reddit request. If all of them fail, those sources show
+  as failed in "Sources and status" and the posts found through the AINews newsletter, Bluesky and Hacker
+  News remain.
