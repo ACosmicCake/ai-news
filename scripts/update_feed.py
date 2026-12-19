@@ -3725,6 +3725,18 @@ def voices_safely(feed):
         log(f"Voices failed: {type(e).__name__}: {e}")
 
 
+def frontier_safely(feed, state):
+    """docs/frontier.json: the frontier models with what people made, where they break and what they say, and
+    what AI is solving in each field (scripts/frontier.py; no AI model)."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import frontier
+        frontier.build(sys.modules[__name__], feed, state)
+    except Exception as e:  # the news must still be saved
+        import traceback
+        log(f"Frontier failed: {type(e).__name__}: {e}\n{traceback.format_exc()[-1500:]}")
+
+
 # ---------------------------------------------------------------- main
 
 def load(path, default):
@@ -4085,6 +4097,7 @@ def fresh_run(cfg, state, feed, seen):
     items.sort(key=lambda i: i["d"], reverse=True)
     feed["items"] = items[:MAX_ITEMS]
     voices_safely(feed)
+    frontier_safely(feed, state)
     feed["generated"] = NOW.isoformat(timespec="minutes")
     feed["sources"] = dict(sorted({**(feed.get("sources") or {}), **status}.items()))
     feed["rank"] = {"v": RANK_VERSION, "half_life_h": RANK_HALF_LIFE_H}
@@ -4166,6 +4179,11 @@ def main():
 
     if MODE == "voices":  # only rebuild voices.json from the saved feed (free)
         build_voices(feed)
+        return
+    if MODE == "frontier":  # only rebuild frontier.json from the saved feed (free)
+        frontier_safely(feed, state)
+        STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
+        log(f"Frontier done ({elapsed()})")
         return
     if MODE == "fresh":  # new stories, Reddit and X posts and every story's rank (free: no AI model calls)
         fresh_run(cfg, state, feed, seen)
@@ -4571,6 +4589,7 @@ def main():
     }
     if MODE in ("normal", "notes"):
         voices_safely(feed)
+        frontier_safely(feed, state)
     if report:
         feed["health"] = report
     old = int((NOW - timedelta(days=KEEP_DAYS + 10)).timestamp())

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
-        description: "normal, fresh (new stories, Reddit, X and ranking without the AI model), notes (fill in Built with AI notes and release showcases for stories already on the site), daily (Reddit and X posts), reddit (only the Reddit posts), x (only the X posts), images, collect or apply"
+        description: "normal, fresh (new stories, Reddit, X and ranking without the AI model), frontier (only the frontier models and What AI is solving), voices (only What AI leaders say), notes (fill in Built with AI notes and release showcases for stories already on the site), daily (Reddit and X posts), reddit (only the Reddit posts), x (only the X posts), images, collect or apply"
         default: normal
       probe:
         description: "only for mode probe or release_probe: model names to check, comma separated"
@@ -48,9 +48,18 @@ jobs:
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: python scripts/update_feed.py
+      - name: Check the update
+        # if what the job wrote is broken, publish nothing (the site keeps its last good version) and fail the run,
+        # so GitHub emails you
+        run: |
+          if ! python scripts/check_site.py; then
+            git checkout -- docs data
+            git clean -fdq docs data
+            exit 1
+          fi
       - name: Publish the new stories
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/feed.json docs/reddit_found.json docs/x_found.json docs/voices.json data/
+          git add -A docs/*.json data/
           git diff --cached --quiet || (git commit -m "Update AI news feed" && git pull --rebase origin main && git push)

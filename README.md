@@ -12,22 +12,43 @@ newsroom, and its leaderboard rank. The front page and "Top now" divide that sco
 page live. Each story's "Why it ranks here" shows its signals, and "Sources & ranking" on the site shows
 the formula. It is in `attention()` in both `scripts/update_feed.py` and `docs/index.html`.
 
-**The frontier, medium by medium.** The front page opens with one tile per kind of AI: text & reasoning,
-code & agents, vision, images, video, speech & music, 3D & worlds, and robotics. Each tile shows who leads
-that medium's main leaderboard and its top new release. Each medium has its own page:
+**The frontier right now.** The front page opens with the AI models people are talking about most, and for
+each one what people made with it, where it breaks and what they say. Nobody keeps the list up to date by
+hand: on every run the job (`scripts/frontier.py`) picks the models from the new releases on the site, the
+top 3 of every public leaderboard, product names that keep coming up in the news ("OpenAI's Skydive") and
+the `watch` list in `config/frontier.json`. Older versions give way to the newest one of the same model.
 
-- **Who leads:** the top 10 of every public leaderboard for it (LMArena's text, factuality, search,
-  documents, WebDev, agents, vision, text-to-image, image edit, text-to-video, image-to-video and video edit
-  boards; Artificial Analysis's image, video and speech arenas too when `ARTIFICIAL_ANALYSIS_API_KEY` is
-  set). "New" marks a model that entered a top 10 in the last two weeks.
-- **Top new releases**, ranked for that medium: attention, leaderboard place, published benchmarks and real
-  output, halving each week (releases matter longer than news).
-- **See what it can do:** demo videos, launch videos, samples and pictures from those releases, plus the
-  most-liked videos and pictures about that medium on X and Reddit and the Built with AI stories.
-- **What people say**, **Built with it** and the medium's **news**.
+For each model it searches Reddit (through the rss2json mirror and the Arctic Shift archive), Hacker News
+(stories and the top comments under them), YouTube, Bluesky and GitHub, and adds the X posts, Voices takes
+and stories the site already has. Posts from the maker's own accounts and channels, from sites that resell
+access to models (Higgsfield, Freepik, Krea and others) and anything that reads like an advert are left out;
+the maker's own people are marked "Maker" and count half. Every post goes in one of three lanes:
 
-A story's medium comes from its model kind or, for other stories, from words in its headline (`MD_RULES` in
-`docs/index.html`).
+- **Made with it:** videos, pictures, apps, games and repos people built or generated with it.
+- **Where it breaks:** failures, tests, comparisons and complaints.
+- **What people say:** opinions from people using it.
+
+Posts rank by attention on their own site (upvotes, points, views, likes, stars, on a log scale), halving
+every week. Models rank by the attention people give them now (the top 25 posts, halving every five days),
+plus a little for a leaderboard place and for being new. No more than two models of one kind lead the front
+page, so video and image models are not drowned out by chatbots. Each model has its own page, and
+"Frontier models" lists them all. Eight models are searched on each two-hourly run (sixteen on the
+six-hourly one), so each is searched again within about six hours. No AI model is used.
+
+**What AI is solving.** Results AI is getting in maths, biology, medicine, robotics and physics, chemistry
+and the other sciences: open problems solved, discoveries, designs, robots doing real work. They come from
+the stories on the site and from Hacker News and Reddit searches for each field, are ranked by attention
+(halving every ten days) and show the top Hacker News comments under the biggest ones. The fields, their
+searches and the words that place a story in a field are in `fields` in `config/frontier.json`.
+
+**Leaderboards** (under About): the top 10 of LMArena's boards, and Artificial Analysis's too when
+`ARTIFICIAL_ANALYSIS_API_KEY` is set. "New" marks a model that entered a top 10 in the last two weeks.
+
+**It checks itself.** After every update, `scripts/check_site.py` checks what the job wrote (enough
+stories, frontier models with posts, the voices, valid files, and that the page's script parses). If
+something is broken nothing is published, the site keeps its last good version, and the run fails, so
+GitHub emails you. Each source is asked on its own: one that fails keeps its saved posts, and "Sources &
+ranking" on the site lists which worked.
 
 **What AI leaders say (Voices).** The takes of about 55 people listed in `config/people.json`: lab leaders,
 researchers, safety people and critics, analysts and podcasters, builders and investors. It collects their
@@ -183,6 +204,9 @@ another computer needs the old app uninstalled first. `assembleDebug` makes a te
   "Sources and status" at the bottom of the website.
 - **How often:** edit the `cron` lines in `.github/workflows/update.yml`.
 - **People on Voices:** edit `config/people.json` (see its `_help`).
+- **Frontier models and What AI is solving:** edit `config/frontier.json` (see its `_help`): models to
+  always follow or never follow, the makers' and resellers' account names, subreddits per kind of model,
+  and the fields.
 - **Ranking:** the weights and the 48-hour half-life are in `attention()` and `RANK_HALF_LIFE_H` in
   `scripts/update_feed.py`, and in `SIG` in `docs/index.html`. Change both together.
 

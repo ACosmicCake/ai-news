@@ -460,6 +460,63 @@ a.t16 .play{pointer-events:none}
 .tools .chips{margin-top:2px}
 @media(max-width:1020px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.ft{min-height:0}.fl b{font-size:15px}}
+/* ---------- frontier models ---------- */
+.mcards{display:flex;flex-direction:column;gap:22px}
+.mcard{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:18px 20px 14px;box-shadow:var(--shadow)}
+.mh{display:flex;align-items:flex-start;gap:14px}
+.mn{flex:none;font:700 28px/1 var(--serif);color:var(--c);min-width:26px}
+.mt{flex:1;min-width:0}
+.mt h3{margin:0;font:700 24px/1.15 var(--serif);letter-spacing:-.015em}
+.mt h3 a{text-decoration:none}
+.mt h3 a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.mvh .mt h1{margin:4px 0 0}
+.mm{margin-top:5px;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mm .bd{font:600 11px var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);padding:1px 7px;border-radius:5px}
+.me{margin-top:5px;font:500 12px var(--mono);color:var(--soft)}
+.mlaunch{flex:none;font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:5px 10px}
+.mcard h5{margin:16px 0 8px;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--soft)}
+.mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:14px}
+.mcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:4px 18px}
+.mcols .take{margin-bottom:10px;box-shadow:none;background:var(--bg)}
+.mfoot{display:flex;justify-content:flex-end;margin-top:6px}
+.mfoot .go{font-size:13.5px}
+.mmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.mmore>span{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin-right:4px}
+.mmore .chip .dot{background:var(--c)}
+.pt .t16.txt,.pt .t16.repo{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px;background:var(--chip);border-radius:8px;text-decoration:none;color:var(--body);font-size:13px;line-height:1.45;overflow:hidden}
+.pt .t16.repo b{font:600 13px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.pt .t16.repo em{font:600 12px var(--mono);font-style:normal;color:var(--soft)}
+.pt .t16.txt span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.pt .vt a{text-decoration:none}
+.pt .vt a:hover{text-decoration:underline}
+.pq .pqw{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
+.pq .pqw b{font-size:14px}
+.pq .pqw small{font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pq .fc{width:30px;height:30px}
+.tk.mk{color:var(--soft);background:var(--chip)}
+.pq.s-reddit .pqw small{color:var(--reddit)}
+/* ---------- what AI is solving ---------- */
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.fcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.fcard>h3{margin:0 0 6px;font:700 18px var(--serif)}
+.fcard>h3 a{text-decoration:none}
+.rlist{display:flex;flex-direction:column}
+.res{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.res:not(:has(>.th)){grid-template-columns:1fr}
+.fcard .res{padding:10px 0 4px;grid-template-columns:1fr}
+.res .th{aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:var(--chip)}
+.res .th img{width:100%;height:100%;object-fit:cover}
+.res h3{margin:3px 0 4px;font:700 17px/1.3 var(--serif)}
+.fcard .res h3{font-size:15.5px}
+.res h3 a{text-decoration:none}
+.res h3 a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.res .s{margin:0 0 6px;font-size:14px;color:var(--body)}
+.res .kick{font-size:12px;color:var(--soft)}
+.said{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line2);background:var(--bg);border-radius:0 8px 8px 0}
+.said p{margin:0;font-size:13.5px;line-height:1.5;color:var(--body)}
+.said cite{display:block;margin-top:4px;font:normal 12px var(--sans);color:var(--soft)}
+.said cite a{color:var(--accent)}
+@media(max-width:620px){.mstrip{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.mstrip>*{scroll-snap-align:start}.res{grid-template-columns:1fr}.mcard{padding:14px 14px 10px}.mt h3{font-size:21px}.mn{font-size:22px;min-width:18px}.mh{flex-wrap:wrap}}
 @media(max-width:1020px){
  .shell{grid-template-columns:minmax(0,1fr)}
  #side{display:none}
@@ -566,7 +623,8 @@ const pc=p=>Math.max(0,Math.min(100,p));
 let feed={items:[]},cat=store.get('cat')||'all',query='',mod=store.get('mod')||'all',sort=store.get('sort')||'top',shown=40;
 if(!['top','imp','new'].includes(sort))sort='top';
 if(mod!=='all'&&!MODNAME[mod])mod='all';
-if(!['all','reddit','x','status','voices'].includes(cat)&&!NAME[cat]&&!/^f-(text|code|vision|image|video|audio|3d|robotics)$/.test(cat))cat='all';
+if(/^f-/.test(cat))cat='frontier';
+if(!['all','reddit','x','status','voices','frontier','solving','boards'].includes(cat)&&!NAME[cat]&&!/^m-[a-z0-9.]+$/.test(cat))cat='all';
 const lastVisit=store.get('lastVisit')||'';
 
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(!(m>=0))return'';if(m<60)return Math.max(m,1)+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
@@ -649,10 +707,7 @@ function relCard(i){
 }
 const sh=(title,sub,k,goLabel)=>`<div class="sh"><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}${k?`<button type="button" class="go" data-k="${k}">${esc(goLabel||'See all')}</button>`:''}</div>`;
 
-// ---- the frontier, medium by medium. Each medium gets its leaderboards (from feed.boards), its newest releases
-// ranked for that medium, what people made with them (demos from the releases, X, Reddit and Built with AI) and what
-// the people on the Voices list said about it. A story's medium comes from its model kind or, for other stories, from
-// words in its headline (MD_RULES, first match wins).
+// ---- kinds of AI, for the frontier models and the leaderboards
 const MEDIA=[
  ['text','Text & reasoning','Language models: chat, reasoning, maths, search and long documents.'],
  ['code','Code & agents','Writing software and doing long tasks on a computer by themselves.'],
@@ -663,34 +718,6 @@ const MEDIA=[
  ['3d','3D & worlds','3D objects and scenes, and world models you can move around in.'],
  ['robotics','Robotics','Robots and self-driving: AI that acts in the physical world.']];
 const MDNAME=Object.fromEntries(MEDIA.map(m=>[m[0],m[1]])),MDDESC=Object.fromEntries(MEDIA.map(m=>[m[0],m[2]]));
-const MD_RULES=[
- ['robotics',/\b(robots?|robotics?|humanoids?|embodied|unitree|boston dynamics|figure 0\d|optimus|quadrupeds?|self-driving|robotaxis?|waymo|autonomous (?:cars?|vehicles?|driving)|drones?|manipulation)\b/i],
- ['video',/\b(videos?|text-to-video|image-to-video|sora|veo|kling|seedance|hailuo|runway|luma ray|pika|wan ?\d[\w.]*|hunyuan ?video|ltx|films?|filmmak\w*|animat\w+|lip-?sync)\b/i],
- ['3d',/\b(3d|gaussian splat\w*|world models?|genie ?\d?|meshes|nerfs?|spatial intelligence|world labs|marble)\b/i],
- ['audio',/\b(speech|tts|text-to-speech|voices?|music|songs?|singing|suno|udio|elevenlabs|audio|transcri\w+|dubbing|sound effects?|podcast generat\w*)\b/i],
- ['image',/\b(image (?:models?|generat\w*|edit\w*)|text-to-image|images?|midjourney|flux|nano banana|gpt-image|imagen|ideogram|recraft|seedream|stable diffusion|photoreal\w*|illustrations?)\b/i],
- ['code',/\b(cod(?:e|ing|er|ers)|swe-?bench|terminal-bench|codex|claude code|cursor|devin|copilot|windsurf|programm\w+|software engineer\w*|developers?|ai agents?|agentic|computer use|browser use|operator)\b/i],
- ['vision',/\b(vision|visual (?:question|reasoning|understanding)|ocr|vlms?|screenshots?|document understanding|multimodal understanding)\b/i],
- ['text',/\b(llms?|language models?|reasoning|chatbots?|chatgpt|gpt-?\d[\w.]*|claude|gemini|grok|llama|qwen|deepseek|kimi|mistral|glm-?\d*|frontier models?|maths?|olympiad|benchmarks?)\b/i]];
-const STRONG=new Set(['robotics','video','3d','audio','image']);
-function mdOfText(t,strong){for(const [k,re] of MD_RULES){if(strong&&!STRONG.has(k))continue;if(re.test(t||''))return k}return ''}
-const mdMemo=new Map();
-function mdOf(i){
- const key=i.id+'|'+(i.mo||'');if(mdMemo.has(key))return mdMemo.get(key);
- let m='';
- if(i.c==='models'&&/\b(full-?duplex|real-?time (?:voice|speech|conversation)|speech-to-speech|voice (?:mode|agent)s?)\b/i.test(i.t||''))m='audio';  // a live voice model that also sees video is still a voice model
- else if(i.mo&&i.mo!=='text'&&MDNAME[i.mo])m=i.mo;
- else if(i.mo==='text'){const k=mdOfText(i.t);m=k==='code'||k==='vision'?k:'text'}
- else m=mdOfText(i.t)||mdOfText(i.s,true);
- mdMemo.set(key,m);return m;
-}
-const inMd=(m)=>feed.items.filter(i=>mdOf(i)===m);
-// releases matter for longer than news: a week's half-life, and a leaderboard place, benchmarks and real output count
-const frBoost=i=>i.fr&&i.fr.rank?Math.max(0,3.2-.4*i.fr.rank):0;
-const frScore=i=>(attention(i)+frBoost(i)+((i.bench||[]).length?.6:0)+(outCount(i)?.5:0)+.5)*Math.pow(.5,ageH(i)/168);
-const byFr=(a,b)=>frScore(b)-frScore(a);
-const mdReleases=m=>inMd(m).filter(i=>i.c==='models').sort(byFr);
-
 // leaderboards: feed.boards from the news job; older feeds only have the top 5 per modality in feed.frontier
 const BOARD_ORDER=['Text','Factuality','Search','Search factuality','Documents','WebDev (coding)','Agents','Vision','Text to image','Image edit','Image editing','Text to video','Image to video','Video edit','Text to speech'];
 function allBoards(){
@@ -713,36 +740,6 @@ function boardCard(b,n=10){
 }
 const boardNote=b=>/agent/i.test(b.label)?'share of tasks finished':'rating';
 
-// what people made: demo videos and pictures from the releases, posts on X and Reddit, and Built with AI stories
-function demosOf(m,limit=12){
- const out=[],seen=new Set(),add=d=>{const k=d.key||d.u||d.id;if(!k||seen.has(k))return;seen.add(k);out.push(d)};
- for(const i of mdReleases(m).slice(0,8)){
-  const w=frScore(i),name=i.mn||i.t,top=topVideo(i);
-  if(top)add({kind:'yt',id:top,key:'yt'+top,t:name,by:srcName(i),sid:i.id,w:w+.3});
-  for(const v of (Array.isArray(i.demos)?i.demos:[]).slice(0,5)){
-   if(/^[\w-]{11}$/.test(v.id||'')&&v.id!==top)add({kind:'yt',id:v.id,key:'yt'+v.id,t:v.t,by:[v.ch,v.views&&v.views+' views'].filter(Boolean).join(' · '),sid:i.id,w});
-   else if(/^https:\/\/bsky\.app\//.test(v.bs||'')&&/^https:\/\//.test(v.vthumb||''))add({kind:'link',img:v.vthumb,u:v.bs,t:v.t,by:v.ch+' on Bluesky',sid:i.id,w:w-.2});
-  }
-  for(const g of (Array.isArray(i.gal)?i.gal:[]).filter(g=>g.t==='video'&&/^https:\/\//.test(g.u)).slice(0,2))add({kind:'mp4',u:g.u,t:name+': launch video',by:srcName(i),sid:i.id,w:w-.1});
-  for(const g of (Array.isArray(i.gal)?i.gal:[]).filter(g=>g.t==='audio'&&/^https:\/\//.test(g.u)).slice(0,2))add({kind:'audio',u:g.u,t:name+': sample',by:srcName(i),sid:i.id,w:w-.1});
-  for(const c of (Array.isArray(i.civ)?i.civ:[]).filter(c=>/^https:\/\//.test(c.u||'')).slice(0,2))add({kind:c.video?'mp4':'img',u:c.u,t:c.t||'Made with '+name,by:(c.ch||'')+' on Civitai',sid:i.id,w:w-.3});
- }
- for(const p of xt.posts||[])if((p.vid||p.img)&&mdOfText(p.text||p.t,true)===m)add({kind:p.vid?'xvid':'img',u:p.vid?(p.vid.mp4||p.vid.hls):p.img,img:(p.vid&&p.vid.thumb)||p.img,t:(p.text||p.t).slice(0,140),by:'@'+p.h+' on X · ♥ '+kfmt(p.likes),link:p.u,w:.9*lg(p.likes)*Math.pow(.5,Math.max(0,(Date.now()-new Date(p.at))/36e5)/168)});
- for(const p of rd.posts||[])if((p.vid||p.img)&&mdOfText(p.t+' '+(p.flair||''),true)===m)add({kind:p.vid&&p.vid.mp4?'mp4':'img',u:p.vid&&p.vid.mp4?p.vid.mp4:p.img,img:p.img,t:p.t,by:'r/'+p.sub+' · ▲ '+kfmt(p.score),link:p.u,w:.8*lg(p.score)*Math.pow(.5,Math.max(0,(Date.now()-new Date(p.at))/36e5)/168)});
- for(const i of inMd(m).filter(i=>i.c==='uses'&&hasThumb(i)))add({kind:'story',key:'s'+i.id,i,w:rankNow(i)+.5});
- // the best first, but no more than three from one release, so one launch doesn't fill the row
- const per={};return out.sort((a,b)=>b.w-a.w).filter(d=>!d.sid||(per[d.sid]=(per[d.sid]||0)+1)<=3).slice(0,limit);
-}
-function demoTile(d){
- const cap=`<div class="vt">${esc(d.t||'')}</div><div class="vc">${esc(d.by||'')}${d.sid?` · <a href="#story=${encodeURIComponent(d.sid)}" data-go>the release</a>`:''}${d.link?` · <a href="${esc(d.link)}" target="_blank" rel="noopener">open ↗</a>`:''}</div>`;
- if(d.kind==='story')return `<div class="dt" data-id="${esc(d.i.id)}">${thumb(d.i)}<div class="vt"><a href="${href(d.i)}" data-go>${esc(d.i.t)}</a></div><div class="vc">Built with AI · ${esc(ago(d.i.d))}</div></div>`;
- if(d.kind==='yt')return `<div class="dt"${d.sid?` data-id="${esc(d.sid)}"`:''}>${ytTile(d.id,d.t||'video')}${cap}</div>`;
- if(d.kind==='mp4'||d.kind==='xvid')return /\.m3u8/.test(d.u)?(d.img?`<div class="dt"><a class="t16" href="${esc(d.link||d.u)}" target="_blank" rel="noopener"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(d.img)}"><span class="play" aria-hidden="true"><span></span></span></a>${cap}</div>`:''):`<div class="dt"><div class="t16"><video src="${esc(d.u)}" ${d.img?`poster="${esc(d.img)}"`:''} controls playsinline muted preload="none"></video></div>${cap}</div>`;
- if(d.kind==='audio')return `<div class="dt"><audio controls preload="none" src="${esc(d.u)}"></audio>${cap}</div>`;
- if(d.kind==='link')return `<div class="dt"><a class="t16" href="${esc(d.u)}" target="_blank" rel="noopener"><img alt="" loading="lazy" src="${esc(d.img)}" onerror="this.style.visibility='hidden'"><span class="play" aria-hidden="true"><span></span></span></a>${cap}</div>`;
- return `<div class="dt"><button type="button" class="t16 shot1" data-full="${esc(d.u)}" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(d.img||d.u)}" onerror="this.closest('.dt').remove()"></button>${cap}</div>`;
-}
-
 // ---- voices: takes from the people in config/people.json, collected by the news job into voices.json
 let vo={people:[],takes:[],groups:{},by:{},half:72,state:'idle'},vf={g:'all',k:'all',p:'',s:'top'};
 async function loadVoices(){
@@ -751,7 +748,7 @@ async function loadVoices(){
   vo.people=(j.people||[]).filter(p=>p&&p.id&&p.n);vo.by=Object.fromEntries(vo.people.map(p=>[p.id,p]));vo.groups=j.groups||{};vo.half=+j.half_life_h||72;
   vo.takes=(j.takes||[]).filter(t=>t&&vo.by[t.p]&&(safe(t.u)||t.sid));vo.state='ok';
  }catch(e){vo.state='failed'}
- renderNav();if(cat==='voices'||cat==='all'||cat.startsWith('f-'))if(!curStory&&$('#cmp').hidden)render();
+ renderNav();if(cat==='voices'||cat==='all'||cat.startsWith('m-'))if(!curStory&&$('#cmp').hidden)render();
 }
 const takeRank=t=>((+t.w||0)+.5)*Math.pow(.5,Math.max(0,(Date.now()-new Date(t.at))/36e5)/vo.half);
 const KINDN={x:'On X',blog:'Wrote',talk:'Interview',news:'In the news'};
@@ -787,31 +784,146 @@ function voicesView(){
  if(!list.length)return h+`<div class="empty"><p>${vo.state==='loading'?'Loading…':'Nothing here yet.'}</p><p>${vo.state==='failed'?'Could not load voices.json.':'Try another filter.'}</p></div>`;
  return h+`<div class="takes wide">${list.slice(0,shown).map(t=>takeCard(t)).join('')}</div>`+(list.length>shown?`<div class="morebtn"><button type="button" id="more">Show ${Math.min(40,list.length-shown)} more</button></div>`:'');
 }
-const mdTakes=(m,n)=>pick(vo.takes.filter(t=>mdOfText(`${t.t||''} ${t.x||''}`)===m).sort((a,b)=>takeRank(b)-takeRank(a)),1,n);
 
-// ---- one medium's page
-function mediumView(m){
- const bs=boardsOf(m),rel=mdReleases(m),demos=demosOf(m,12),said=mdTakes(m,4);
- const news=inMd(m).filter(i=>i.c!=='models'&&i.c!=='uses').sort(byRank).slice(0,12);
- const built=inMd(m).filter(i=>i.c==='uses').sort(byRank).slice(0,4);
- let h=`<header class="vh" style="--c:var(--m${m})"><div class="kick"><span class="sec">Frontier</span><i>/</i><span>${rel.length} releases · ${bs.length} leaderboards</span></div><h1>${esc(MDNAME[m])}</h1><p>${esc(MDDESC[m])}</p></header>`;
- if(bs.length)h+=sh('Who leads',`Top of every public leaderboard for ${MDNAME[m].toLowerCase()}. “New” means it entered the top 10 in the last two weeks.`)+`<div class="boards" style="--c:var(--m${m})">${bs.map(b=>boardCard(b)).join('')}</div>`;
- else h+=sh('Who leads','')+`<p class="note">No public leaderboard measures ${esc(MDNAME[m].toLowerCase())} well yet, so this page goes by releases, their own benchmark results and what they can do in demos.</p>`;
- if(rel.length)h+=sh('Top new releases','Ranked for this medium: attention, leaderboard place, published benchmarks and real output, halving each week.','models','All releases')+`<div class="strip">${rel.slice(0,10).map(relCard).join('')}</div>`;
- if(demos.length)h+=sh('See what it can do','Demo videos and pictures from the releases above, and the most-liked work on X and Reddit.')+`<div class="demos">${demos.map(demoTile).join('')}</div>`;
- if(said.length)h+=sh('What people say','','voices','All voices')+`<div class="takes">${said.map(t=>takeCard(t,{short:true})).join('')}</div>`;
- if(built.length)h+=sh('Built with it','','uses')+`<div class="grid">${built.map(card).join('')}</div>`;
- if(news.length)h+=sh('News','Research, products and industry for this medium, ranked by attention now.')+`<div class="rows">${news.map(i=>row(i)).join('')}</div>`;
+// ---- the frontier models: what people made with each, where it breaks and what they say. frontier.json is built by
+// scripts/frontier.py from Reddit, Hacker News, YouTube, Bluesky, X and GitHub, without the makers' own posts or ads,
+// and holds 'What AI is solving' too. Posts rank by attention on their own site (log scale), halving every week.
+let fr={models:[],fields:[],by:{},state:'idle',days:30},ff={m:'all',f:'all',lane:'all',s:'top'};
+async function loadFrontier(){
+ if(fr.state==='loading')return;fr.state='loading';
+ try{const r=await fetch('frontier.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+  fr.models=(j.models||[]).filter(m=>m&&m.k&&m.n&&Array.isArray(m.posts));fr.fields=(j.fields||[]).filter(f=>f&&f.k&&Array.isArray(f.items));
+  fr.by=Object.fromEntries(fr.models.map(m=>[m.k,m]));fr.days=+j.days||30;fr.generated=j.generated||'';fr.state='ok';
+ }catch(e){fr.state='failed'}
+ renderNav();if((['all','frontier','solving'].includes(cat)||cat.startsWith('m-'))&&!curStory&&$('#cmp').hidden)render();
+}
+const ORGN={openai:'OpenAI',google:'Google',anthropic:'Anthropic',meta:'Meta',xai:'xAI',bytedance:'ByteDance',kling:'Kling',alibaba:'Alibaba',deepseek:'DeepSeek',minimax:'MiniMax',mistral:'Mistral',nvidia:'Nvidia',microsoft:'Microsoft',thinkingmachines:'Thinking Machines',moonshot:'Moonshot',zhipu:'Zhipu',tencent:'Tencent',elevenlabs:'ElevenLabs',runway:'Runway',suno:'Suno',midjourney:'Midjourney',pixverse:'PixVerse',luma:'Luma'};
+const postRank=p=>((+p.w||0)+.3)*Math.pow(.5,Math.max(0,(Date.now()-new Date(p.at||0))/864e5)/7);
+const LANES=[['made','Made with it','What people built or generated with it.'],['limits','Where it breaks','Failures, tests, comparisons and complaints.'],['says','What people say','Opinions from people using it.'],['news','In the news','Stories on this site about it.']];
+const LANEN=Object.fromEntries(LANES.map(l=>[l[0],l[1]]));
+const SRCN={reddit:'Reddit',hn:'Hacker News',hnc:'Hacker News',yt:'YouTube',bsky:'Bluesky',x:'X',gh:'GitHub',story:'News',voice:'AI leaders'};
+function engTxt(p){const e=Math.round(+p.e||0);
+ switch(p.src){case'reddit':return `▲ ${kfmt(e)}${p.nc?` · ${kfmt(p.nc)} comments`:''}`;case'hn':return `${kfmt(e)} points${p.nc?` · ${kfmt(p.nc)} comments`:''}`;
+  case'hnc':return 'Top comment';case'yt':return e?`${kfmt(e)} views`:'';case'bsky':case'x':return e?`♥ ${kfmt(e)}`:'';case'gh':return `★ ${kfmt(e)}`;default:return ''}}
+function postWho(p){const person=p.pid&&vo.by[p.pid];if(person)return person.n;
+ if(p.src==='reddit')return p.au?'u/'+p.au:'';if(p.src==='x'||p.src==='bsky')return p.an||(p.au?'@'+p.au:'');return p.au||''}
+const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-10).replace(/\s+\S*$/,'')+'…':s};
+const postLink=p=>p.sid&&feed.items.some(i=>i.id===p.sid)?{u:'#story='+encodeURIComponent(p.sid),go:1}:{u:safe(p.u),go:0};
+function postMedia(p){
+ if(/^[\w-]{11}$/.test(p.yt||''))return ytTile(p.yt,p.t||'video');
+ const v=p.vid&&typeof p.vid==='object'?p.vid:null,img=safe(p.img)||safe(v&&v.thumb);
+ if(v&&safe(v.mp4)&&!/\.m3u8/.test(v.mp4))return `<div class="t16"><video src="${esc(v.mp4)}" ${img?`poster="${esc(img)}"`:''} controls playsinline muted preload="none"></video></div>`;
+ if((v||p.bvid)&&img)return `<a class="t16" href="${esc(safe(p.u))}" target="_blank" rel="noopener"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}" onerror="this.style.visibility='hidden'"><span class="play" aria-hidden="true"><span></span></span></a>`;
+ if(img)return `<button type="button" class="t16 shot1" data-full="${esc(img)}" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}" onerror="this.parentElement.remove()"></button>`;
+ if(p.sid){const i=feed.items.find(x=>x.id===p.sid);if(i&&hasThumb(i))return thumb(i)}
+ return '';
+}
+function postTile(p){
+ const m=postMedia(p),l=postLink(p),title=p.t||clip(p.x,140);
+ const box=m||(p.src==='gh'?`<a class="t16 repo" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(p.t)}</b><span>${esc(clip(p.x,150))}</span><em>★ ${kfmt(+p.e||0)}</em></a>`:`<a class="t16 txt" href="${esc(l.u)}"${l.go?' data-go':' target="_blank" rel="noopener"'}><span>${esc(clip(p.x||p.t,230))}</span></a>`);
+ return `<div class="dt pt"${l.go?` data-id="${esc(p.sid)}"`:''}>${box}<div class="vt"><a href="${esc(l.u)}"${l.go?' data-go':' target="_blank" rel="noopener"'}>${esc(clip(title,150))}</a></div><div class="vc">${esc([SRCN[p.src]==='Reddit'?p.by:SRCN[p.src],postWho(p),engTxt(p),ago(p.at)].filter(Boolean).join(' · '))}</div></div>`;
+}
+function postQuote(p,opt={}){
+ const l=postLink(p),person=p.pid&&vo.by[p.pid],n=opt.short?200:420;
+ const text=p.x&&p.x!==p.t?clip(p.x,n):'';
+ const where=p.src==='hnc'?p.by:p.src==='reddit'?p.by:SRCN[p.src]||'';
+ return `<article class="take pq s-${esc(p.src)}"${l.go?` data-id="${esc(p.sid)}"`:''}><div class="tw2">${person?face(person):''}<span class="pqw"><b>${esc(postWho(p)||where)}</b><small>${esc(clip(where,80))}</small></span>${p.maker?'<span class="tk mk" title="Works for the maker">Maker</span>':''}</div>
+${p.t?`<h4><a href="${esc(l.u)}"${l.go?' data-go':' target="_blank" rel="noopener"'}>${esc(clip(p.t,160))}</a></h4>`:''}${text?`<p class="tx">${esc(text)}</p>`:''}
+<div class="tf"><span>${esc(engTxt(p))}</span><span>${esc(ago(p.at))}</span>${!p.t||!l.go?`<a href="${esc(safe(p.u))}" target="_blank" rel="noopener">Open ↗</a>`:''}</div></article>`;
+}
+const laneOf=(m,l)=>(m.posts||[]).filter(p=>p.lane===l).sort((a,b)=>postRank(b)-postRank(a));
+// projects with something to look at go first among similar ones
+const madeOf=m=>laneOf(m,'made').map(p=>({p,r:postRank(p)*(postMedia(p)?1.35:1)})).sort((a,b)=>b.r-a.r).map(x=>x.p);
+function engLine(m){
+ const e=m.eng||{},parts=[];
+ if(e.reddit)parts.push(`▲ ${kfmt(e.reddit)} on Reddit`);if(e.hn)parts.push(`${kfmt(e.hn)} Hacker News points`);
+ if(e.yt)parts.push(`${kfmt(e.yt)} YouTube views`);if(e.x)parts.push(`♥ ${kfmt(e.x)} on X`);if(e.bsky)parts.push(`♥ ${kfmt(e.bsky)} on Bluesky`);if(e.gh)parts.push(`★ ${kfmt(e.gh)} on GitHub`);
+ return parts.join(' · ');
+}
+function modelHead(m,n,big){
+ const boards=(m.boards||[]).filter(b=>+b.r&&+b.r<=10).sort((a,b)=>a.r-b.r).slice(0,3);
+ const rel=m.sid&&feed.items.find(i=>i.id===m.sid);
+ const meta=[ORGN[m.org]||(m.org?m.org[0].toUpperCase()+m.org.slice(1):''),MDNAME[m.mo]||'',m.d?'launched '+ago(m.d):''].filter(Boolean);
+ return `<div class="mh">${n?`<span class="mn">${n}</span>`:''}<div class="mt">${big?`<h1>${esc(m.n)}</h1>`:`<h3><a href="#" data-k="m-${esc(m.k)}">${esc(m.n)}</a></h3>`}<div class="mm">${esc(meta.join(' · '))}${boards.map(b=>` <span class="bd" title="${esc(b.site||'')} leaderboard">#${+b.r} ${esc(b.l)}</span>`).join('')}</div><div class="me">${esc(engLine(m))}</div></div>${rel?`<a class="mlaunch" href="${href(rel)}" data-go>The launch</a>`:''}</div>`;
+}
+function modelCard(m,n){
+ const made=madeOf(m).slice(0,4),lim=laneOf(m,'limits').slice(0,2),say=laneOf(m,'says').slice(0,2);
+ const rel=m.sid&&feed.items.find(i=>i.id===m.sid);
+ return `<section class="mcard" style="--c:var(--m${esc(m.mo)})"${rel?` data-id="${esc(rel.id)}"`:''}>${modelHead(m,n)}
+${made.length?`<h5>Made with it</h5><div class="mstrip">${made.map(postTile).join('')}</div>`:'<p class="note">Nobody has posted anything made with it yet.</p>'}
+${lim.length||say.length?`<div class="mcols">${lim.length?`<div><h5>Where it breaks</h5>${lim.map(p=>postQuote(p,{short:true})).join('')}</div>`:''}${say.length?`<div><h5>What people say</h5>${say.map(p=>postQuote(p,{short:true})).join('')}</div>`:''}</div>`:''}
+<div class="mfoot"><button type="button" class="go" data-k="m-${esc(m.k)}">Everything about ${esc(m.n)} (${(m.posts||[]).length}) →</button></div></section>`;
+}
+// the front page: the most talked-about models, no more than two of one kind, so video and images are not drowned out
+function topModels(n){const per={},out=[];for(const m of fr.models){if((per[m.mo]=(per[m.mo]||0)+1)>2)continue;out.push(m);if(out.length>=n)break}return out}
+function frontierHome(){
+ if(!fr.models.length)return fr.state==='loading'||fr.state==='idle'?sh('The frontier right now','')+'<p class="note">Loading…</p>':'';
+ const top=topModels(5),rest=fr.models.filter(m=>!top.includes(m)).slice(0,14);
+ return sh('The frontier right now',`The AI models people are talking about most, with what they made with them, where they break and what they say. Ordered by how much people engage with each, measured on Reddit, Hacker News, YouTube, X, Bluesky and GitHub. The makers' own posts and ads are left out.`,'frontier','All '+fr.models.length+' models')
+  +`<div class="mcards">${top.map((m,n)=>modelCard(m,n+1)).join('')}</div>`
+  +(rest.length?`<div class="mmore"><span>Also talked about</span>${rest.map(m=>`<button type="button" class="chip" data-k="m-${esc(m.k)}" style="--c:var(--m${esc(m.mo)})"><i class="dot"></i>${esc(m.n)}</button>`).join('')}</div>`:'');
+}
+function frontierView(){
+ const kinds=MEDIA.filter(([k])=>fr.models.some(m=>m.mo===k));
+ const list=fr.models.filter(m=>ff.m==='all'||m.mo===ff.m);
+ let h=`<header class="vh"><div class="kick"><span class="sec">${fr.models.length} models</span></div><h1>Frontier models</h1><p>The models people are talking about now, found automatically: new releases, the top of the public leaderboards and names that keep coming up in the news. Each shows what people made with it, where it breaks and what they say, from posts by people only.</p></header>`;
+ h+=`<div class="tools"><div class="chips">${[['all','Every kind'],...kinds].map(([k,n])=>`<button type="button" class="chip fm" data-v="${k}" aria-pressed="${ff.m===k}">${esc(n)}</button>`).join('')}</div></div>`;
+ if(!list.length)return h+`<div class="empty"><p>${fr.state==='loading'?'Loading…':fr.state==='failed'?'Could not load frontier.json.':'Nothing here yet.'}</p></div>`;
+ return h+`<div class="mcards">${list.map((m,n)=>modelCard(m,n+1)).join('')}</div>`;
+}
+function modelView(k){
+ const m=fr.by[k];
+ if(!m)return `<div class="empty"><p>${fr.state==='ok'?'This model is not followed any more.':'Loading…'}</p><p><a href="#" data-k="frontier">All frontier models</a></p></div>`;
+ const order=ff.s==='new'?(a,b)=>(b.at||'')>(a.at||'')?1:-1:null;
+ let h=`<header class="vh mvh" style="--c:var(--m${esc(m.mo)})"><div class="kick"><span class="sec">Frontier model</span><i>/</i><span>${(m.posts||[]).length} posts from people</span></div>${modelHead(m,0,true)}</header>`;
+ h+=`<div class="tools"><div class="seg" role="group" aria-label="Order"><button type="button" class="fs" data-v="top" aria-pressed="${ff.s==='top'}">Top now</button><button type="button" class="fs" data-v="new" aria-pressed="${ff.s==='new'}">Newest</button></div>
+<div class="chips">${[['all','Everything'],...LANES.map(l=>[l[0],l[1]])].map(([x,n])=>`<button type="button" class="chip fl" data-v="${x}" aria-pressed="${ff.lane===x}">${esc(n)} <b>${x==='all'?(m.posts||[]).length:(m.n_posts||{})[x]||0}</b></button>`).join('')}</div></div>`;
+ for(const [l,n,d] of LANES){
+  if(ff.lane!=='all'&&ff.lane!==l)continue;
+  let list=l==='made'?madeOf(m):laneOf(m,l);if(order)list=[...list].sort(order);
+  if(!list.length)continue;
+  const lim=ff.lane==='all'?(l==='made'?12:8):99;
+  h+=sh(n,d)+(l==='made'?`<div class="demos">${list.slice(0,lim).map(postTile).join('')}</div>`:`<div class="takes wide">${list.slice(0,lim).map(p=>postQuote(p)).join('')}</div>`);
+  if(list.length>lim)h+=`<div class="morebtn"><button type="button" class="chip fl" data-v="${l}">All ${list.length}</button></div>`;
+ }
+ if(!(m.posts||[]).length)h+=`<div class="empty"><p>Nothing from people yet.</p><p>It is searched again within ${esc('six hours')}.</p></div>`;
  return h;
 }
-
-// ---- the front page's frontier tiles: who leads each medium and its newest important release
-function frontierTiles(){
- return `<div class="sh"><h2>The frontier now</h2><p>Who leads each kind of AI, and the newest release that matters.</p></div><div class="ftiles">${MEDIA.map(([m,n])=>{
-  const b=boardsOf(m)[0],lead=b&&b.top[0],rel=mdReleases(m)[0],yt=rel&&topVideo(rel),pic=yt?`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`:rel&&safe(rel.img);
-  const led=lead?`<div class="fl"><small>#1 in ${esc(b.label)}${fresh14(lead.since)?' <em>New</em>':''}</small><b>${esc(lead.n)}</b>${lead.org?`<span>${esc(lead.org)}</span>`:''}</div>`:'';
-  const nw=rel?`<div class="fl"><small>Top new release · ${esc(ago(rel.d))}</small><b>${esc(rel.mn||rel.t)}</b></div>`:'';
-  return `<button type="button" class="ft" data-k="f-${m}" style="--c:var(--m${m})">${pic?`<span class="fp"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(pic)}" onerror="this.parentElement.remove()">${yt?'<span class="pg" aria-hidden="true"></span>':''}</span>`:''}<span class="fh">${esc(n)}</span>${led}${nw}${!led&&!nw?'<div class="fl"><small>Nothing new this month</small></div>':''}</button>`}).join('')}</div>`;
+// ---- what AI is solving: results in maths, biology, medicine, robotics and the sciences
+const resRank=o=>((+o.w||0)+.3)*Math.pow(.5,Math.max(0,(Date.now()-new Date(o.at||0))/864e5)/10);
+function resEng(o){const parts=[];const add=x=>{const t=engTxt(x);if(t&&x.src!=='story')parts.push(`${t} on ${SRCN[x.src]}`)};add(o);for(const a of o.also||[])add(a);
+ if(o.src==='story'){const i=feed.items.find(x=>x.id===o.sid);if(i){const s=sigOf(i);if(s.hp)parts.push(`${kfmt(s.hp)} Hacker News points`);if(s.rd)parts.push(`▲ ${kfmt(s.rd)} on Reddit`);if(s.xl)parts.push(`♥ ${kfmt(s.xl)} on X`)}}
+ return [...new Set(parts)].slice(0,3).join(' · ')}
+function resultCard(o,opt={}){
+ const i=o.sid&&feed.items.find(x=>x.id===o.sid),l=i?{u:href(i),go:1}:{u:safe(o.u),go:0};
+ const pic=i&&hasThumb(i)?thumb(i):safe(o.img)?`<div class="th"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" onerror="this.parentElement.remove()"></div>`:'';
+ const said=(o.said||[]).filter(c=>c&&c.x).slice(0,opt.short?1:2);
+ const disc=safe(o.hn)||((o.also||[]).find(a=>a.src==='hn')||{}).u||(o.src==='hn'?o.hn:'');
+ return `<article class="res"${i?` data-id="${esc(i.id)}"`:''}>${opt.short?'':pic}<div><div class="kick"><span>${esc(o.by||SRCN[o.src]||'')}</span><i>·</i><span>${esc(ago(o.at))}</span></div><h3><a href="${esc(l.u)}"${l.go?' data-go':' target="_blank" rel="noopener"'}>${esc(clip(o.t,170))}</a></h3>${!opt.short&&o.x?`<p class="s">${esc(clip(o.x,260))}</p>`:''}
+<div class="tf"><span>${esc(resEng(o))}</span>${(o.also||[]).length?`<span>${(o.also||[]).length+1} sources</span>`:''}${safe(disc)?`<a href="${esc(disc)}" target="_blank" rel="noopener">Discussion ↗</a>`:''}</div>
+${said.map(c=>`<blockquote class="said"><p>${esc(clip(c.x,opt.short?180:360))}</p><cite>${esc(c.au||'')} on <a href="${esc(safe(c.u))}" target="_blank" rel="noopener">Hacker News</a></cite></blockquote>`).join('')}</div></article>`;
+}
+function solvingStrip(){
+ const fs=fr.fields.filter(f=>f.items.length);if(!fs.length)return '';
+ return sh('What AI is solving','Results AI is getting in maths, biology, medicine, robotics and the sciences, ranked by attention.','solving','All results')+`<div class="fcards">${fs.map(f=>`<section class="fcard"><h3><a href="#" data-k="solving" data-f="${esc(f.k)}">${esc(f.n)}</a></h3>${[...f.items].sort((a,b)=>resRank(b)-resRank(a)).slice(0,3).map(o=>resultCard(o,{short:true})).join('')}</section>`).join('')}</div>`;
+}
+function solvingView(){
+ const fs=fr.fields;
+ let h=`<header class="vh"><div class="kick"><span class="sec">${fs.reduce((n,f)=>n+f.items.length,0)} results</span></div><h1>What AI is solving</h1><p>Open problems solved, discoveries, designs and robots doing real work, from the stories on this site and from Hacker News, Reddit and Bluesky. Ranked by attention, halving every ten days, with what people said under the biggest ones.</p></header>`;
+ h+=`<div class="tools"><div class="chips">${[['all','Every field'],...fs.map(f=>[f.k,f.n])].map(([k,n])=>`<button type="button" class="chip fk" data-v="${esc(k)}" aria-pressed="${ff.f===k}">${esc(n)}</button>`).join('')}</div></div>`;
+ for(const f of fs){
+  if(ff.f!=='all'&&ff.f!==f.k)continue;
+  const list=[...f.items].sort((a,b)=>resRank(b)-resRank(a));
+  h+=sh(f.n,f.d)+(list.length?`<div class="rlist">${list.slice(0,ff.f==='all'?6:40).map(o=>resultCard(o)).join('')}</div>`:'<p class="note">Nothing yet. The searches for this field run again every few hours.</p>');
+ }
+ if(!fs.length)h+=`<div class="empty"><p>${fr.state==='failed'?'Could not load frontier.json.':'Loading…'}</p></div>`;
+ return h;
+}
+// ---- leaderboards, for those who want them
+function boardsView(){
+ let h=`<header class="vh"><div class="kick"><span class="sec">${allBoards().length} leaderboards</span></div><h1>Leaderboards</h1><p>The top 10 of the public leaderboards, where people vote between two anonymous outputs. “New” means the model entered the top 10 in the last two weeks.</p></header>`;
+ for(const [m,n] of MEDIA){const bs=boardsOf(m);if(bs.length)h+=sh(n,'')+`<div class="boards" style="--c:var(--m${m})">${bs.map(b=>boardCard(b)).join('')}</div>`}
+ return h;
 }
 
 // ---- views
@@ -821,7 +933,7 @@ function homeView(){
  const items=feed.items;
  const ranked=[...items].sort(byRank);
  const lead=ranked[0],top=ranked.slice(1,6),skip=new Set([lead,...top].map(i=>i.id));
- let h=frontierTiles()+voicesStrip(6)+sh('Top stories','Every story ranked by measured attention, halving every two days.')+`<section class="front"><article class="lead${hasThumb(lead)?'':' nomedia'}" data-id="${esc(lead.id)}" style="--c:var(--${catOf(lead)})">${hasThumb(lead)?thumb(lead):''}${kicker(lead)}<h3>${headline(lead)}</h3>${lead.s?`<p class="s">${esc(lead.s)}</p>`:''}${badges(lead,4)}</article>
+ let h=frontierHome()+solvingStrip()+voicesStrip(6)+sh('Top stories','Every story ranked by measured attention, halving every two days.')+`<section class="front"><article class="lead${hasThumb(lead)?'':' nomedia'}" data-id="${esc(lead.id)}" style="--c:var(--${catOf(lead)})">${hasThumb(lead)?thumb(lead):''}${kicker(lead)}<h3>${headline(lead)}</h3>${lead.s?`<p class="s">${esc(lead.s)}</p>`:''}${badges(lead,4)}</article>
 <div class="toplist">${top.map((i,n)=>`<article class="tl" data-id="${esc(i.id)}" style="--c:var(--${catOf(i)})"><span class="n">${n+2}</span><div>${kicker(i)}<h3>${headline(i)}</h3>${badges(i,2)}</div>${thumb(i)}</article>`).join('')}</div></section>`;
  const week=Date.now()-7*864e5,built=items.filter(i=>i.c==='uses'&&!skip.has(i.id)&&new Date(i.d)>week).sort(byRank).slice(0,4);
  built.forEach(i=>skip.add(i.id));
@@ -877,8 +989,10 @@ ${extra.length?`<div class="sh"><h2>Reddit and X</h2></div><ul class="srcs">${ex
 // ---- navigation
 function navItems(){
  const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
- const md={};for(const i of feed.items){const m=mdOf(i);if(m)md[m]=(md[m]||0)+1}
- return [{g:'News'},{k:'all',n:'Front page',c:'ink',b:feed.items.length},{k:'voices',n:'What AI leaders say',c:'people',b:vo.takes.length||''},{g:'Frontier'},...MEDIA.map(([k,n])=>({k:'f-'+k,n,c:'m'+k,b:md[k]||0})),{g:'Sections'},...CATS.filter(([k])=>k!=='robotics').map(([k,n])=>({k,n,c:k,b:counts[k]||0})),{g:'Social'},{k:'reddit',n:'From Reddit',c:'reddit',b:rdCount()},{k:'x',n:'From X',c:'x',b:xCount()},{g:'About'},{k:'status',n:'Sources & ranking',c:'soft',b:''},...(window.AINewsApp?[{k:'alerts',n:'Notifications',c:'accent',b:''}]:[])];
+ const nres=fr.fields.reduce((n,f)=>n+f.items.length,0);
+ return [{g:'News'},{k:'all',n:'Front page',c:'ink',b:feed.items.length},{k:'frontier',n:'Frontier models',c:'accent',b:fr.models.length||''},{k:'solving',n:'What AI is solving',c:'research',b:nres||''},{k:'voices',n:'What AI leaders say',c:'people',b:vo.takes.length||''},
+  ...(fr.models.length?[{g:'Models people talk about'},...fr.models.slice(0,10).map(m=>({k:'m-'+m.k,n:m.n,c:'m'+m.mo,b:(m.posts||[]).length}))]:[]),
+  {g:'Sections'},...CATS.map(([k,n])=>({k,n,c:k,b:counts[k]||0})),{g:'Social'},{k:'reddit',n:'From Reddit',c:'reddit',b:rdCount()},{k:'x',n:'From X',c:'x',b:xCount()},{g:'About'},{k:'boards',n:'Leaderboards',c:'soft',b:allBoards().length||''},{k:'status',n:'Sources & ranking',c:'soft',b:''},...(window.AINewsApp?[{k:'alerts',n:'Notifications',c:'accent',b:''}]:[])];
 }
 function renderNav(){
  const it=navItems();
@@ -897,9 +1011,13 @@ function render(){
  else if(cat==='x')el.innerHTML=xView();
  else if(cat==='status')el.innerHTML=statusView();
  else if(cat==='voices')el.innerHTML=voicesView();
+ else if(cat==='frontier')el.innerHTML=frontierView();
+ else if(cat==='solving')el.innerHTML=solvingView();
+ else if(cat==='boards')el.innerHTML=boardsView();
+ else if(cat.startsWith('m-'))el.innerHTML=modelView(cat.slice(2));
  else if(!feed.items.length)el.innerHTML=`<div class="empty"><p>No stories yet.</p><p>${feedFailed?'Could not load the stories. Reload to try again.':'Loading the latest stories…'}</p></div>`;
  else if(query.trim())el.innerHTML=searchView();
- else el.innerHTML=cat==='all'?homeView():cat.startsWith('f-')?mediumView(cat.slice(2)):sectionView();
+ else el.innerHTML=cat==='all'?homeView():sectionView();
  if(curStory)setPos();
 }
 function go(k){cat=k;shown=40;store.set('cat',cat);if(query){query='';$('#q').value=''}render();window.scrollTo({top:0})}
@@ -1138,7 +1256,7 @@ async function loadReddit(force){
  else rd.state=rd.live.length?'stale':'failed';
  rdMerge();redditDone();
 }
-function redditDone(){renderNav();if(cat==='reddit'||(cat.startsWith('f-')&&!curStory))render();else{const b=$('#rdblock');if(b)b.innerHTML=redditBlock()}}
+function redditDone(){renderNav();if(cat==='reddit')render();else{const b=$('#rdblock');if(b)b.innerHTML=redditBlock()}}
 function rdParse(s){
  s=String(s||'');let m=s.match(/reddit\.com\/r\/(\w+)\/comments\/([a-z0-9]{4,12})(?:\/([^\s\/?#]*))?/i);
  if(m){let w=m[3]||'';try{w=decodeURIComponent(w)}catch(e){}return{id:m[2].toLowerCase(),sub:m[1],t:slugT(w)}}
@@ -1259,7 +1377,7 @@ async function loadX(){
  }catch(e){xt.state='failed'}
  xDone();
 }
-function xDone(){renderNav();if(cat==='x'||(cat.startsWith('f-')&&!curStory))render();else{const b=$('#xblock');if(b)b.innerHTML=xBlock()}}
+function xDone(){renderNav();if(cat==='x')render();else{const b=$('#xblock');if(b)b.innerHTML=xBlock()}}
 // X ranks by engagement per hour of age, so a fresh post with real traction beats an old giant
 const xHot=p=>(p.likes+2*p.reposts+p.replies)/Math.pow(Math.max(1,(Date.now()-new Date(p.at))/36e5)+2,1.1);
 function xMixed(list){const rank={},n={};for(const p of [...list].sort((a,b)=>b.likes-a.likes)){const k=p.h.toLowerCase();n[k]=(n[k]||0)+1;rank[p.id]=n[k]}return [...list].sort((a,b)=>rank[a.id]-rank[b.id]||b.likes-a.likes)}
@@ -1331,6 +1449,8 @@ document.addEventListener('click',e=>{
  if(play&&play.tagName==='BUTTON'){const box=play.parentElement,id=box.dataset.yt;if(!/^[\w-]{11}$/.test(id||''))return;box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
  const z=t.closest('.shot,.shot1,.zoom');if(z&&z.dataset.full){openViewer(z.dataset.full);return}
  const k=t.closest('[data-k]');
+ if(k&&k.dataset.f)ff.f=k.dataset.f;else if(k&&k.dataset.k==='solving')ff.f='all';
+ if(k&&k.dataset.k&&k.dataset.k.startsWith('m-')){ff.lane='all';ff.s='top'}
  if(k&&k.dataset.k==='alerts'){e.preventDefault();try{window.AINewsApp.openSettings()}catch(_){}return}
  if(k&&!t.closest('#cmp')){e.preventDefault();if(curStory||!$('#cmp').hidden){history.replaceState(null,'',location.pathname+location.search);route()}if(k.dataset.k==='all'&&cat==='all'&&!query){window.scrollTo({top:0,behavior:'smooth'});return}go(k.dataset.k);$('#top').classList.remove('sopen');return}
  const a=t.closest('a');
@@ -1343,6 +1463,7 @@ document.addEventListener('click',e=>{
  if(t.closest('#pprev')){step(-1);return}
  if(t.closest('#pnext')){step(1);return}
  const vp=t.closest('[data-vp]');if(vp){vf.p=vf.p===vp.dataset.vp&&cat==='voices'?'':vp.dataset.vp;shown=40;if(cat!=='voices')go('voices');else{render();window.scrollTo({top:0})}return}
+ const fb=t.closest('.chip.fm,.chip.fk,.chip.fl,.fs');if(fb){const v=fb.dataset.v;if(fb.classList.contains('fm'))ff.m=v;else if(fb.classList.contains('fk'))ff.f=v;else if(fb.classList.contains('fl'))ff.lane=v;else ff.s=v;render();return}
  const vb=t.closest('.vs,.chip.vg,.chip.vk');if(vb){if(vb.classList.contains('vs'))vf.s=vb.dataset.v;else if(vb.classList.contains('vg')){vf.g=vb.dataset.v;vf.p=''}else vf.k=vb.dataset.v;shown=40;render();return}
  const srt=t.closest('.srt');if(srt){sort=srt.dataset.s;store.set('sort',sort);shown=40;render();return}
  const mb=t.closest('.chip.mod');if(mb){mod=mb.dataset.m;store.set('mod',mod);shown=40;render();return}
@@ -1376,12 +1497,12 @@ rdShared();
 fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(f=>{
  feed=f&&Array.isArray(f.items)?f:{items:[]};
  if(feed.rank&&+feed.rank.half_life_h>0)HALF=+feed.rank.half_life_h;
- header();render();route();loadReddit();loadX();loadHN();loadVoices();
+ header();render();route();loadReddit();loadX();loadHN();loadVoices();loadFrontier();
  store.set('lastVisit',new Date().toISOString().slice(0,16));
-}).catch(()=>{feedFailed=true;$('#upd').textContent='Could not load the stories';render();loadReddit();loadX();loadHN();loadVoices()});
+}).catch(()=>{feedFailed=true;$('#upd').textContent='Could not load the stories';render();loadReddit();loadX();loadHN();loadVoices();loadFrontier()});
 // keep it current while the page stays open: re-rank every few minutes, new data every 15
 setInterval(()=>{if(document.hidden)return;header();if(!curStory&&$('#cmp').hidden&&!query)render()},5*6e4);
-setInterval(()=>{if(document.hidden)return;loadHN();loadVoices();fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(f=>{if(f&&Array.isArray(f.items)&&f.generated!==feed.generated){feed=f;header();if(!curStory&&$('#cmp').hidden)render()}}).catch(()=>{})},15*6e4);
+setInterval(()=>{if(document.hidden)return;loadHN();loadVoices();loadFrontier();fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(f=>{if(f&&Array.isArray(f.items)&&f.generated!==feed.generated){feed=f;header();if(!curStory&&$('#cmp').hidden)render()}}).catch(()=>{})},15*6e4);
 }
 </script>
 </body>
