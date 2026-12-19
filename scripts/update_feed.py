@@ -867,7 +867,17 @@ ARENA = "lmarena-ai/leaderboard-dataset"
 
 
 def board_modality(variant):
-    v = variant.lower()
+    """The medium a leaderboard measures: text, code (coding and agents), vision (understanding pictures),
+    image, video, audio or 3d. None for boards we don't show (the agent sub-scores)."""
+    v = variant.lower().replace("_style_control", "")
+    if v.startswith("agent_"):
+        return None
+    if v in ("agent", "webdev") or "code" in v:
+        return "code"
+    if v == "vision":
+        return "vision"
+    if v in ("search", "search_factuality", "document"):
+        return "text"
     if "video" in v:
         return "video"
     if "image" in v:
@@ -883,7 +893,9 @@ def board_modality(variant):
 
 def board_label(variant):
     v = variant.lower().replace("_style_control", "").replace("_", "-")
-    return {"text": "Text", "webdev": "WebDev (coding)"}.get(v, v.replace("-", " ").capitalize())
+    return {"text": "Text", "webdev": "WebDev (coding)", "agent": "Agents", "vision": "Vision", "search": "Search",
+            "document": "Documents", "text-factuality": "Factuality", "search-factuality": "Search factuality"
+            }.get(v, v.replace("-", " ").capitalize())
 
 
 def arena_boards(cfg):
@@ -897,8 +909,9 @@ def arena_boards(cfg):
     folders = [e["path"] for e in r.json() if isinstance(e, dict) and e.get("type") == "directory"]
     skip = set(cfg.get("skip_boards", []))
     # "text" and "text_style_control" rank the same models; keep the style-controlled one (Arena's default view)
-    if "text_style_control" in folders:
-        skip.add("text")
+    for f in folders:
+        if f.endswith("_style_control") and f[: -len("_style_control")] in folders:
+            skip.add(f[: -len("_style_control")])
     boards = {}
     for folder in folders:
         mod = board_modality(folder)
@@ -932,8 +945,9 @@ def arena_boards(cfg):
             if not n or n in names:
                 continue
             names.add(n)
+            sc = float(x.get(scol) or 0)  # an Elo-style rating, or a share of tasks done (the agent board: 0.35)
             top.append({"n": n, "org": str(x.get("organization") or "").strip(), "rank": int(x.get("rank") or len(top) + 1),
-                        "score": round(float(x.get(scol) or 0))})
+                        "score": round(sc) if sc > 10 else round(sc, 3)})
             if len(top) >= cfg.get("top", 10):
                 break
         boards[f"lmarena:{folder}"] = {"mod": mod, "label": board_label(folder), "site": "LMArena", "date": latest,
@@ -1003,6 +1017,26 @@ def frontier_of(state):
     for b in (state.get("boards") or {}).values():
         for m in b["top"][:5]:
             out.setdefault(b["mod"], []).append({**m, "board": b["label"], "site": b["site"], "url": b["url"]})
+    return out
+
+
+def board_list(state):
+    """Every leaderboard's current top 10 for the site, with the day each model entered it ('since'; empty when it
+    was already there the first time we looked), so the site can show newcomers and new leaders."""
+    seen = state.setdefault("board_seen", {})
+    out = []
+    for key, b in sorted((state.get("boards") or {}).items()):
+        first = key not in seen
+        had = seen.setdefault(key, {})
+        top = []
+        for m in b.get("top") or []:
+            if m["n"] not in had:
+                had[m["n"]] = "" if first else NOW.date().isoformat()
+            top.append({**m, "since": had[m["n"]]})
+        names = {m["n"] for m in top}
+        seen[key] = {n: d for n, d in had.items() if n in names}  # a model that drops out and returns counts as new
+        out.append({"k": key, "mod": b["mod"], "label": b["label"], "site": b["site"], "url": b["url"],
+                    "date": b.get("date", ""), "top": top})
     return out
 
 
@@ -3379,46 +3413,47 @@ def x_live(xcfg, since):
         if not re.fullmatch(r"[A-Za-z0-9_]{1,15}", handle):
             continue
         name = f"X live @{handle}"
-        try:
-            j, err = x_timeline(handle)
-            if j is None:
-                xst[name] = f"failed: {err}"
-                continue
-            res = (((j.get("data") or {}).get("user_result_by_screen_name") or {}).get("result") or {})
-            typ = res.get("__typename") if isinstance(res, dict) else None
-            if typ != "User":
-                xst[name] = f"failed: {typ or 'account not found'}"
-                continue
-            tl = (res.get("profile_user_originals_timeline") or {}).get("timeline") or {}
-            tweets = []
-            for ins in tl.get("instructions") or []:
-                if not isinstance(ins, dict):
-                    continue
-                ents = list(ins.get("entries") or [])
-                if isinstance(ins.get("entry"), dict):
-                    ents.append(ins["entry"])
-                for e in ents:
-                    if not isinstance(e, dict):
-                        continue
-                    tr = ((((e.get("content") or {}).get("itemContent") or {}).get("tweet_results") or {}).get("result")) or {}
-                    if isinstance(tr, dict) and tr.get("__typename") == "TweetWithVisibilityResults":
-                        tr = tr.get("tweet") or {}
-                    if isinstance(tr, dict) and tr.get("rest_id"):
-                        tweets.append(tr)
-            got = []
-            for t in tweets:
-                p = x_post_from_tweet(t, handle, since=since, min_likes=mn)
-                if p and p["id"] not in seen:
-                    seen.add(p["id"])
-                    got.append(p)
-            out += got
-            xst[name] = f"ok: {len(got)} posts"
-        except Exception as e:
-            xst[name] = f"failed: {type(e).__name__}"
-            log(f"  X @{handle} failed: {type(e).__name__}: {e}")
+        got, xst[name] = x_account(handle, since, mn)
+        for p in got:
+            if p["id"] not in seen:
+                seen.add(p["id"])
+                out.append(p)
         if i < len(accts) - 1:
             time.sleep(0.3)
     return out, xst
+
+
+def x_account(handle, since, min_likes=0):
+    """One account's newest original posts: (posts, status line)."""
+    try:
+        j, err = x_timeline(handle)
+        if j is None:
+            return [], f"failed: {err}"
+        res = (((j.get("data") or {}).get("user_result_by_screen_name") or {}).get("result") or {})
+        typ = res.get("__typename") if isinstance(res, dict) else None
+        if typ != "User":
+            return [], f"failed: {typ or 'account not found'}"
+        tl = (res.get("profile_user_originals_timeline") or {}).get("timeline") or {}
+        tweets = []
+        for ins in tl.get("instructions") or []:
+            if not isinstance(ins, dict):
+                continue
+            ents = list(ins.get("entries") or [])
+            if isinstance(ins.get("entry"), dict):
+                ents.append(ins["entry"])
+            for e in ents:
+                if not isinstance(e, dict):
+                    continue
+                tr = ((((e.get("content") or {}).get("itemContent") or {}).get("tweet_results") or {}).get("result")) or {}
+                if isinstance(tr, dict) and tr.get("__typename") == "TweetWithVisibilityResults":
+                    tr = tr.get("tweet") or {}
+                if isinstance(tr, dict) and tr.get("rest_id"):
+                    tweets.append(tr)
+        got = [p for p in (x_post_from_tweet(t, handle, since=since, min_likes=min_likes) for t in tweets) if p]
+        return got, f"ok: {len(got)} posts"
+    except Exception as e:
+        log(f"  X @{handle} failed: {type(e).__name__}: {e}")
+        return [], f"failed: {type(e).__name__}"
 
 
 def x_found():
@@ -3456,6 +3491,191 @@ def x_found():
     log(f"X: {len(keep)} posts from {ok} of {len(xst)} accounts; {len(fresh)} this run; "
         f"{len(bad)} failed: {', '.join(bad)[:300] or 'none'}")
     return keep
+
+
+# ---------------------------------------------------------------- voices: what important AI people say
+#
+# config/people.json lists the people. Each run collects their takes into docs/voices.json: their own X posts
+# (every six hours, like the rest of X), their blog or podcast posts, and stories on the site that name them in the
+# headline (interviews and talks count separately from news about them). No AI model is used. 'w' is a take's
+# weight: blogs, talks and news by kind and attention, X posts by likes against that person's usual likes.
+# The site divides it by age (half every VOICE_HALF_LIFE_H hours) to order the takes.
+
+PEOPLE_CFG = Path(os.environ.get("PEOPLE_PATH", ROOT / "config" / "people.json"))
+VOICES = Path(os.environ.get("VOICES_PATH", ROOT / "docs" / "voices.json"))
+VOICE_HALF_LIFE_H = 72
+TALK_RE = re.compile(r"podcast|interview|youtube|dwarkesh|lex fridman|latent space|no priors|big technology|hard fork|"
+                     r"decoder|20vc|acquired|stratechery|fireside|keynote|in conversation|sits down|talks (?:to|with)|"
+                     r"\bon (?:the )?(?:show|pod)|episode", re.I)
+
+
+def person_re(p):
+    names = p.get("names") or [p["n"].split()[-1]]
+    return re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(n) for n in names) + r")(?![\w-])")
+
+
+def entry_time(e):
+    t = e.get("published_parsed") or e.get("updated_parsed")
+    return datetime(*t[:6], tzinfo=UTC) if t else None
+
+
+def voice_feed(p, url, since):
+    """A person's blog or podcast posts since 'since'."""
+    name = f"Voices · {p['n']}"
+    r = get(url, name, timeout=20, headers={"User-Agent": "Mozilla/5.0 (ai-news voices)"})
+    if r is None:
+        return []
+    d = feedparser.parse(r.content)
+    out = []
+    for e in d.entries[:20]:
+        when = entry_time(e)
+        link = str(e.get("link") or "")
+        if not when or when < since or when > NOW + timedelta(hours=2) or not link.startswith("http"):
+            continue
+        title = text_of(e.get("title") or "", 220)
+        raw = e.get("summary") or ((e.get("content") or [{}])[0] or {}).get("value") or ""
+        body = text_of(raw, 700)
+        if p.get("ai_only") is False and not AI_RE.search(f"{title} {body}"):
+            continue
+        if p.get("skip") and re.search(p["skip"], title, re.I):
+            continue
+        out.append({"id": "b" + item_id(link), "p": p["id"], "k": "talk" if p.get("talk") else "blog", "t": title,
+                    "x": body, "u": link, "at": when.isoformat(timespec="minutes"),
+                    "src": text_of(d.feed.get("title") or "", 60)})
+    status[name] = f"ok: {len(out)} posts"
+    return out
+
+
+def voice_x(p, posts):
+    """A person's X posts as takes. Posts that aren't about AI and short replies are left out."""
+    out = []
+    for x in posts:
+        text = str(x.get("text") or x.get("t") or "")
+        if not AI_RE.search(text):
+            continue
+        if len(text) < 60 and not x.get("img") and not x.get("vid"):
+            continue
+        out.append({"id": "x" + str(x["id"]), "p": p["id"], "k": "x", "t": "", "x": text[:900], "u": x.get("u") or "",
+                    "at": x.get("at") or "", "likes": x_int(x.get("likes")),
+                    "rp": x_int(x.get("reposts")) + x_int(x.get("quotes")), "views": x_int(x.get("views")),
+                    "img": x.get("img") or "", "vid": x.get("vid") or None})
+    return out
+
+
+def voice_weights(takes, items):
+    """'w' for every take (see the note above)."""
+    att = {i["id"]: i.get("att") or 0 for i in items}
+    logs = {}
+    for t in takes:
+        if t["k"] == "x":
+            logs.setdefault(t["p"], []).append(math.log10(1 + (t.get("likes") or 0)))
+    med = {k: sorted(v)[len(v) // 2] for k, v in logs.items()}
+    for t in takes:
+        if t["k"] == "x":
+            lk = math.log10(1 + (t.get("likes") or 0))
+            w = 0.6 * max(0.0, lk - math.log10(50)) + max(-1.0, min(1.0, lk - med.get(t["p"], lk)))
+            w += 0.4 if len(t.get("x") or "") >= 280 else 0
+        elif t["k"] in ("blog", "talk"):
+            w = 2.2 if t["k"] == "talk" else 2.0
+        else:
+            w = 1.0 + min(3.0, 0.4 * att.get(t.get("sid"), 0))
+        t["w"] = round(w, 2)
+
+
+def build_voices(feed):
+    """Collect the takes and write docs/voices.json."""
+    cfg = load(PEOPLE_CFG, {})
+    people = [p for p in cfg.get("people") or [] if isinstance(p, dict) and p.get("id") and p.get("n")]
+    if not people:
+        return
+    days = int(cfg.get("days") or 21)
+    since = NOW - timedelta(days=days)
+    old = load(VOICES, {})
+    byid = {p["id"]: p for p in people}
+
+    def still_wanted(t):  # saved takes go through today's rules again, so a changed rule cleans up old ones too
+        p = byid.get(t.get("p"))
+        if not p or (parse_time(t.get("at")) or since) < since:
+            return False
+        if t.get("k") == "x":
+            return bool(AI_RE.search(t.get("x") or ""))
+        if t.get("k") in ("blog", "talk") and not t.get("sid") and p.get("skip"):
+            return not re.search(p["skip"], t.get("t") or "", re.I)
+        return not str(t.get("id", "")).startswith("n")  # news takes are rebuilt from the feed below
+
+    takes = {t["id"]: t for t in old.get("takes") or [] if isinstance(t, dict) and t.get("id") and still_wanted(t)}
+    avatars = {p["id"]: p.get("av") for p in old.get("people") or [] if isinstance(p, dict) and p.get("av")}
+
+    # X: accounts the From X list already follows come from x_found.json; the others are asked here, every six hours
+    found = {}
+    for x in load(X_FOUND, {}).get("posts") or []:
+        if isinstance(x, dict):
+            found.setdefault(str(x.get("h") or "").lower(), []).append(x)
+    x_due = MODE == "normal" or NOW.hour % 6 < 2 or os.environ.get("X_EVERY_RUN") == "1"
+    asked = 0
+    for p in people:
+        h = str(p.get("x") or "")
+        if not h:
+            continue
+        posts = found.get(h.lower())
+        if posts is None and x_due:
+            posts, st = x_account(h, since, 10)
+            status[f"Voices · X @{h}"] = st
+            asked += 1
+            time.sleep(0.3)
+        for x in posts or []:
+            if x.get("av") and not avatars.get(p["id"]):
+                avatars[p["id"]] = re.sub(r"_normal(\.\w+)$", r"_200x200\1", x["av"])
+        for t in voice_x(p, posts or []):
+            takes[t["id"]] = t
+
+    # blogs and podcasts, read in parallel
+    jobs = [(p, u) for p in people for u in p.get("feeds") or []]
+    with ThreadPoolExecutor(6) as ex:
+        for got in ex.map(lambda pu: safely(lambda: voice_feed(pu[0], pu[1], since)) or [], jobs):
+            for t in got:
+                takes[t["id"]] = {**takes.get(t["id"], {}), **t}
+
+    # stories on the site that name a person in the headline; podcast episodes also count for the guests they name
+    res = {p["id"]: person_re(p) for p in people}
+    items = feed.get("items") or []
+    for i in items:
+        for p in people:
+            if res[p["id"]].search(i.get("t") or ""):
+                src = str(i.get("src") or "")
+                talk = TALK_RE.search(i.get("t") or "") or i.get("yt") or re.search(r"youtube|podcast", src, re.I)
+                kind = "talk" if talk and not src.startswith("X via") else "news"
+                takes["n" + i["id"] + p["id"]] = {"id": "n" + i["id"] + p["id"], "p": p["id"], "k": kind, "t": i["t"],
+                                                  "x": i.get("s") or "", "u": i["u"], "at": i["d"], "sid": i["id"],
+                                                  "src": re.sub(r" \(via Google News\)$", "", str(i.get("src") or ""))}
+    for t in list(takes.values()):
+        if t["k"] == "talk" and not t.get("via"):
+            for p in people:
+                if p["id"] != t["p"] and res[p["id"]].search(t.get("t") or ""):
+                    k = t["id"] + "-" + p["id"]
+                    takes[k] = {**t, "id": k, "p": p["id"], "via": t["p"]}
+
+    keep = sorted(takes.values(), key=lambda t: t.get("at") or "", reverse=True)
+    voice_weights(keep, items)
+    out = {"generated": NOW.isoformat(timespec="minutes"), "half_life_h": VOICE_HALF_LIFE_H,
+           "groups": cfg.get("groups") or {},
+           "people": [{k: v for k, v in {"id": p["id"], "n": p["n"], "r": p.get("r", ""), "g": p.get("group", ""),
+                                          "x": p.get("x", ""), "av": avatars.get(p["id"], "")}.items() if v}
+                      for p in people],
+           "takes": keep}
+    VOICES.parent.mkdir(parents=True, exist_ok=True)
+    VOICES.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    kinds = {}
+    for t in keep:
+        kinds[t["k"]] = kinds.get(t["k"], 0) + 1
+    log(f"Voices: {len(keep)} takes from {len({t['p'] for t in keep})} people {kinds}; asked X for {asked} accounts")
+
+
+def voices_safely(feed):
+    try:
+        build_voices(feed)
+    except Exception as e:  # the news must still be saved
+        log(f"Voices failed: {type(e).__name__}: {e}")
 
 
 # ---------------------------------------------------------------- main
@@ -3817,9 +4037,13 @@ def fresh_run(cfg, state, feed, seen):
     rank_items(items, state)
     items.sort(key=lambda i: i["d"], reverse=True)
     feed["items"] = items[:MAX_ITEMS]
+    voices_safely(feed)
     feed["generated"] = NOW.isoformat(timespec="minutes")
     feed["sources"] = dict(sorted({**(feed.get("sources") or {}), **status}.items()))
     feed["rank"] = {"v": RANK_VERSION, "half_life_h": RANK_HALF_LIFE_H}
+    if state.get("boards"):
+        feed["frontier"] = frontier_of(state)
+        feed["boards"] = board_list(state)
     FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
     log(f"{len(feed['items'])} stories on the site ({elapsed()})")
@@ -3893,6 +4117,9 @@ def main():
                     f"media {[m['t'] + ' ' + m['u'][-40:] for m in (info or {}).get('media', [])[:5]]}; browser {BROWSER}")
         return
 
+    if MODE == "voices":  # only rebuild voices.json from the saved feed (free)
+        build_voices(feed)
+        return
     if MODE == "fresh":  # new stories, Reddit and X posts and every story's rank (free: no AI model calls)
         fresh_run(cfg, state, feed, seen)
         return
@@ -4292,8 +4519,11 @@ def main():
         "items": items[:MAX_ITEMS],
         "sources": dict(sorted(status.items())),
         "frontier": frontier,
+        "boards": board_list(state) if state.get("boards") else feed.get("boards") or [],
         "rank": {"v": RANK_VERSION, "half_life_h": RANK_HALF_LIFE_H},
     }
+    if MODE in ("normal", "notes"):
+        voices_safely(feed)
     if report:
         feed["health"] = report
     old = int((NOW - timedelta(days=KEEP_DAYS + 10)).timestamp())

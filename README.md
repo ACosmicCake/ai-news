@@ -12,6 +12,31 @@ newsroom, and its leaderboard rank. The front page and "Top now" divide that sco
 page live. Each story's "Why it ranks here" shows its signals, and "Sources & ranking" on the site shows
 the formula. It is in `attention()` in both `scripts/update_feed.py` and `docs/index.html`.
 
+**The frontier, medium by medium.** The front page opens with one tile per kind of AI: text & reasoning,
+code & agents, vision, images, video, speech & music, 3D & worlds, and robotics. Each tile shows who leads
+that medium's main leaderboard and its top new release. Each medium has its own page:
+
+- **Who leads:** the top 10 of every public leaderboard for it (LMArena's text, factuality, search,
+  documents, WebDev, agents, vision, text-to-image, image edit, text-to-video, image-to-video and video edit
+  boards; Artificial Analysis's image, video and speech arenas too when `ARTIFICIAL_ANALYSIS_API_KEY` is
+  set). "New" marks a model that entered a top 10 in the last two weeks.
+- **Top new releases**, ranked for that medium: attention, leaderboard place, published benchmarks and real
+  output, halving each week (releases matter longer than news).
+- **See what it can do:** demo videos, launch videos, samples and pictures from those releases, plus the
+  most-liked videos and pictures about that medium on X and Reddit and the Built with AI stories.
+- **What people say**, **Built with it** and the medium's **news**.
+
+A story's medium comes from its model kind or, for other stories, from words in its headline (`MD_RULES` in
+`docs/index.html`).
+
+**What AI leaders say (Voices).** The takes of about 55 people listed in `config/people.json`: lab leaders,
+researchers, safety people and critics, analysts and podcasters, builders and investors. It collects their
+own posts on X (posts about AI only), their essays and blog posts, their interviews and podcast
+appearances, and news stories that name them in the headline, into `docs/voices.json` (free: no AI model).
+Takes are ordered by attention for that person (X likes against their usual likes; essays and interviews
+count more), halving every three days, with at most three per person. You can filter by group, by kind of
+take or by person. Edit the people, their X handles, feeds and the names to look for in `config/people.json`.
+
 Sections: model releases, Built with AI (creative things people make), research, products & industry,
 open source & tools, robotics, and AI figures & interviews.
 
@@ -157,6 +182,7 @@ another computer needs the old app uninstalled first. `assembleDebug` makes a te
 - **Sources:** edit `config/sources.json`. Sources that fail are skipped and listed under
   "Sources and status" at the bottom of the website.
 - **How often:** edit the `cron` lines in `.github/workflows/update.yml`.
+- **People on Voices:** edit `config/people.json` (see its `_help`).
 - **Ranking:** the weights and the 48-hour half-life are in `attention()` and `RANK_HALF_LIFE_H` in
   `scripts/update_feed.py`, and in `SIG` in `docs/index.html`. Change both together.
 
