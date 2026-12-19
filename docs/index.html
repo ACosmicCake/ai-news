@@ -461,8 +461,24 @@ a.t16 .play{pointer-events:none}
 @media(max-width:1020px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.ft{min-height:0}.fl b{font-size:15px}}
 /* ---------- frontier models ---------- */
-.mcards{display:flex;flex-direction:column;gap:22px}
-.mcard{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:18px 20px 14px;box-shadow:var(--shadow)}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px;align-items:stretch}
+.mcard{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:13px 15px 10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;min-width:0}
+.mcard .mh{gap:10px}
+.mcard .mn{font-size:20px;min-width:16px}
+.mcard .mt h3{font-size:19px}
+.mcard .mm{font-size:12px;margin-top:3px}
+.mcard .me{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.mcard .mlaunch{font-size:12px;padding:3px 8px}
+.mthumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mth{min-width:0}
+.mth .t16{border-radius:7px}
+.mth .play{transform:scale(.7)}
+.mth>span{display:block;margin-top:4px;font-size:11.5px;line-height:1.3;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml{margin:0;display:grid;grid-template-columns:52px 1fr;column-gap:8px;font-size:13px;line-height:1.4}
+.ml b{font:600 10px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.ml a{text-decoration:none;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ml a:hover{text-decoration:underline}
+.ml span{grid-column:2;font:500 11px var(--mono);color:var(--soft)}
 .mh{display:flex;align-items:flex-start;gap:14px}
 .mn{flex:none;font:700 28px/1 var(--serif);color:var(--c);min-width:26px}
 .mt{flex:1;min-width:0}
@@ -478,7 +494,7 @@ a.t16 .play{pointer-events:none}
 .mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:14px}
 .mcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:4px 18px}
 .mcols .take{margin-bottom:10px;box-shadow:none;background:var(--bg)}
-.mfoot{display:flex;justify-content:flex-end;margin-top:6px}
+.mfoot{display:flex;justify-content:flex-end;margin-top:auto}
 .mfoot .go{font-size:13.5px}
 .mmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
 .mmore>span{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin-right:4px}
@@ -812,7 +828,7 @@ const postLink=p=>p.sid&&feed.items.some(i=>i.id===p.sid)?{u:'#story='+encodeURI
 function postMedia(p){
  if(/^[\w-]{11}$/.test(p.yt||''))return ytTile(p.yt,p.t||'video');
  const v=p.vid&&typeof p.vid==='object'?p.vid:null,img=safe(p.img)||safe(v&&v.thumb);
- if(v&&safe(v.mp4)&&!/\.m3u8/.test(v.mp4))return `<div class="t16"><video src="${esc(v.mp4)}" ${img?`poster="${esc(img)}"`:''} controls playsinline muted preload="none"></video></div>`;
+ if(v&&safe(v.mp4)&&!/\.m3u8/.test(v.mp4))return `<div class="t16"><video src="${esc(v.mp4)}#t=0.5" ${img?`poster="${esc(img)}"`:''} controls playsinline muted preload="${img?'none':'metadata'}"></video></div>`;
  if((v||p.bvid)&&img)return `<a class="t16" href="${esc(safe(p.u))}" target="_blank" rel="noopener"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}" onerror="this.style.visibility='hidden'"><span class="play" aria-hidden="true"><span></span></span></a>`;
  if(img)return `<button type="button" class="t16 shot1" data-full="${esc(img)}" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(img)}" onerror="this.parentElement.remove()"></button>`;
  if(p.sid){const i=feed.items.find(x=>x.id===p.sid);if(i&&hasThumb(i))return thumb(i)}
@@ -846,20 +862,25 @@ function modelHead(m,n,big){
  const meta=[ORGN[m.org]||(m.org?m.org[0].toUpperCase()+m.org.slice(1):''),MDNAME[m.mo]||'',m.d?'launched '+ago(m.d):''].filter(Boolean);
  return `<div class="mh">${n?`<span class="mn">${n}</span>`:''}<div class="mt">${big?`<h1>${esc(m.n)}</h1>`:`<h3><a href="#" data-k="m-${esc(m.k)}">${esc(m.n)}</a></h3>`}<div class="mm">${esc(meta.join(' · '))}${boards.map(b=>` <span class="bd" title="${esc(b.site||'')} leaderboard">#${+b.r} ${esc(b.l)}</span>`).join('')}</div><div class="me">${esc(engLine(m))}</div></div>${rel?`<a class="mlaunch" href="${href(rel)}" data-go>The launch</a>`:''}</div>`;
 }
+function modelLine(p,label){
+ const l=postLink(p),text=p.t||p.x||'';
+ return `<p class="ml"><b>${esc(label)}</b><a href="${esc(l.u)}"${l.go?' data-go':' target="_blank" rel="noopener"'}>${esc(clip(text,130))}</a><span>${esc([p.src==='reddit'||p.src==='hnc'?(p.src==='hnc'?'Hacker News':p.by):SRCN[p.src],engTxt(p)].filter(Boolean).join(' · '))}</span></p>`;
+}
+// a compact card: three things people made, one place it breaks and one opinion; the model's page has the rest
 function modelCard(m,n){
- const made=madeOf(m).slice(0,4),lim=laneOf(m,'limits').slice(0,2),say=laneOf(m,'says').slice(0,2);
- const rel=m.sid&&feed.items.find(i=>i.id===m.sid);
- return `<section class="mcard" style="--c:var(--m${esc(m.mo)})"${rel?` data-id="${esc(rel.id)}"`:''}>${modelHead(m,n)}
-${made.length?`<h5>Made with it</h5><div class="mstrip">${made.map(postTile).join('')}</div>`:'<p class="note">Nobody has posted anything made with it yet.</p>'}
-${lim.length||say.length?`<div class="mcols">${lim.length?`<div><h5>Where it breaks</h5>${lim.map(p=>postQuote(p,{short:true})).join('')}</div>`:''}${say.length?`<div><h5>What people say</h5>${say.map(p=>postQuote(p,{short:true})).join('')}</div>`:''}</div>`:''}
-<div class="mfoot"><button type="button" class="go" data-k="m-${esc(m.k)}">Everything about ${esc(m.n)} (${(m.posts||[]).length}) →</button></div></section>`;
+ const made=madeOf(m),pics=made.filter(p=>postMedia(p)).slice(0,3),lim=laneOf(m,'limits')[0],say=laneOf(m,'says')[0];
+ const built=!pics.length&&made[0];
+ return `<section class="mcard" style="--c:var(--m${esc(m.mo)})">${modelHead(m,n)}
+${pics.length?`<div class="mthumbs">${pics.map(p=>`<div class="mth" title="${esc(clip(p.t||p.x,200))}">${postMedia(p)}<span>${esc(clip(p.t||p.x,70))}</span></div>`).join('')}</div>`:''}
+${built?modelLine(built,'Made'):''}${lim?modelLine(lim,'Breaks'):''}${say?modelLine(say,'Says'):''}${!pics.length&&!built&&!lim&&!say?'<p class="note">Nothing from people yet.</p>':''}
+<div class="mfoot"><button type="button" class="go" data-k="m-${esc(m.k)}">All ${(m.posts||[]).length} posts →</button></div></section>`;
 }
 // the front page: the most talked-about models, no more than two of one kind, so video and images are not drowned out
 function topModels(n){const per={},out=[];for(const m of fr.models){if((per[m.mo]=(per[m.mo]||0)+1)>2)continue;out.push(m);if(out.length>=n)break}return out}
 function frontierHome(){
  if(!fr.models.length)return fr.state==='loading'||fr.state==='idle'?sh('The frontier right now','')+'<p class="note">Loading…</p>':'';
- const top=topModels(5),rest=fr.models.filter(m=>!top.includes(m)).slice(0,14);
- return sh('The frontier right now',`The AI models people are talking about most, with what they made with them, where they break and what they say. Ordered by how much people engage with each, measured on Reddit, Hacker News, YouTube, X, Bluesky and GitHub. The makers' own posts and ads are left out.`,'frontier','All '+fr.models.length+' models')
+ const top=topModels(6),rest=fr.models.filter(m=>!top.includes(m)).slice(0,14);
+ return sh('The frontier right now',`The models people engage with most, measured on Reddit, Hacker News, YouTube, X, Bluesky and GitHub. Makers' posts and ads left out.`,'frontier','All '+fr.models.length+' models')
   +`<div class="mcards">${top.map((m,n)=>modelCard(m,n+1)).join('')}</div>`
   +(rest.length?`<div class="mmore"><span>Also talked about</span>${rest.map(m=>`<button type="button" class="chip" data-k="m-${esc(m.k)}" style="--c:var(--m${esc(m.mo)})"><i class="dot"></i>${esc(m.n)}</button>`).join('')}</div>`:'');
 }
