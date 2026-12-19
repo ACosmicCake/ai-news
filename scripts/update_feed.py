@@ -11,6 +11,7 @@ import base64
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -30,9 +31,16 @@ CONFIG = Path(os.environ.get("SOURCES_PATH", ROOT / "config" / "sources.json"))
 FEED = Path(os.environ.get("FEED_PATH", ROOT / "docs" / "feed.json"))
 STATE = Path(os.environ.get("STATE_PATH", ROOT / "data" / "state.json"))
 
-API_BASE = (os.environ.get("AI_API_BASE") or "https://opencode.ai/zen/v1").rstrip("/")
-API_KEY = os.environ.get("AI_API_KEY", "")
-MODEL = os.environ.get("AI_MODEL") or "deepseek-v4.1-flash"
+# With an OPENROUTER_API_KEY the job uses OpenRouter, and by default its best free model (an id ending in ':free').
+# Free models allow 20 requests a minute and 1000 a day (with at least 10 credits bought; 50 without), so on a free
+# model the job keeps to one call every AI_MIN_GAP seconds and at most AI_MAX_CALLS calls per run (four write-up runs
+# a day). Calls go to the most important stories first; what is left waits for the next run, already on the site.
+OPENROUTER = "https://openrouter.ai/api/v1"
+API_KEY = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("AI_API_KEY", "")
+API_BASE = (os.environ.get("AI_API_BASE") or (OPENROUTER if os.environ.get("OPENROUTER_API_KEY") else "https://opencode.ai/zen/v1")).rstrip("/")
+MODEL = os.environ.get("AI_MODEL") or ("" if "openrouter.ai" in API_BASE else "deepseek-v4.1-flash")
+CALLS = {"n": 0, "max": 0, "gap": 0.0, "last": 0.0, "out": ""}
+CALL_LOCK = threading.Lock()
 
 CATS = ["models", "research", "industry", "opensource", "robotics", "people", "uses"]
 MODALITIES = ["text", "image", "video", "audio", "robotics", "3d"]
@@ -1125,6 +1133,18 @@ def chat(system, user, max_tokens=6000, images=None):
         return fake_chat(("[with %d images] " % len(images) if images else "") + user)
     content = [{"type": "text", "text": user}] + [{"type": "image_url", "image_url": {"url": u}} for u in images] \
         if images else user
+    with CALL_LOCK:  # keep to the free tier's limits: a budget per run and a gap between calls
+        if CALLS["out"]:
+            raise RuntimeError(f"Model API error: {CALLS['out']}")
+        if CALLS["max"] and CALLS["n"] >= CALLS["max"]:
+            CALLS["out"] = f"this run's budget of {CALLS['max']} calls is used up; the rest waits for the next run"
+            log(f"  {CALLS['out']}")
+            raise RuntimeError(f"Model API error: {CALLS['out']}")
+        CALLS["n"] += 1
+        wait = CALLS["last"] + CALLS["gap"] - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        CALLS["last"] = time.monotonic()
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
@@ -1136,8 +1156,18 @@ def chat(system, user, max_tokens=6000, images=None):
             log(f"  model request error: {e}; retrying")
             time.sleep(10 * (attempt + 1))
             continue
+        if r.status_code == 429 and r.headers.get("X-RateLimit-Remaining") == "0":
+            try:
+                reset = float(r.headers.get("X-RateLimit-Reset") or 0)
+            except ValueError:
+                reset = 0
+            reset = reset / 1000 if reset > 1e12 else reset
+            if reset - time.time() > 180:  # the day's free requests are used up: stop asking until tomorrow
+                CALLS["out"] = "the model's daily free requests are used up; the rest waits for the next run"
+                log(f"  {CALLS['out']}")
+                raise RuntimeError(f"Model API error: {CALLS['out']}")
         if r.status_code in (429, 500, 502, 503, 504):
-            wait = min(90, 10 * 2 ** attempt)
+            wait = min(90, float(r.headers.get("Retry-After") or 0) or 10 * 2 ** attempt)
             log(f"  model busy (HTTP {r.status_code}); waiting {wait}s")
             time.sleep(wait)
             continue
@@ -1156,16 +1186,53 @@ def parse_json(text):
     return json.loads(text[a: b + 1])
 
 
+FREE_PREFERENCE = ("deepseek", "qwen", "kimi", "moonshot", "glm", "z-ai", "gemini", "google", "llama", "meta", "mistral",
+                   "nvidia", "openai")
+
+
+def pick_free_model(rows, vision=False):
+    """OpenRouter's best free model: a known lab first, then the longest context."""
+    def free(m):
+        p = m.get("pricing") or {}
+        return str(m.get("id", "")).endswith(":free") or (str(p.get("prompt")) in ("0", "0.0") and str(p.get("completion")) in ("0", "0.0"))
+    rows = [m for m in rows if free(m) and m.get("id") and "router" not in m["id"]]
+    if vision:
+        rows = [m for m in rows if "image" in ((m.get("architecture") or {}).get("input_modalities") or [])]
+
+    def score(m):
+        mid = m["id"].lower()
+        pref = next((n for n, w in enumerate(FREE_PREFERENCE) if w in mid), len(FREE_PREFERENCE))
+        return (pref, -(m.get("context_length") or 0))
+    return min(rows, key=score)["id"] if rows else ""
+
+
 def check_model():
+    global MODEL
     if os.environ.get("AI_FAKE"):
         return
     if not API_KEY:
-        sys.exit("Missing API key: add the OPENCODE_API_KEY secret in the repository settings.")
+        sys.exit("Missing API key: add the OPENROUTER_API_KEY (or OPENCODE_API_KEY) secret in the repository settings.")
     try:
         r = HTTP.get(f"{API_BASE}/models", headers={"Authorization": f"Bearer {API_KEY}"}, timeout=30)
-        ids = [m.get("id") for m in r.json().get("data", [])] if r.ok else []
+        rows = r.json().get("data", []) if r.ok else []
+        ids = [m.get("id") for m in rows]
     except (requests.RequestException, ValueError):
-        ids = []
+        rows, ids = [], []
+    if not MODEL:
+        MODEL = pick_free_model(rows)
+        if not MODEL:
+            sys.exit("Could not find a free model on OpenRouter. Set the AI_MODEL repository variable to one.")
+        if not os.environ.get("AI_VISION_MODEL"):
+            vis = pick_free_model(rows, vision=True)
+            if vis:
+                os.environ["AI_VISION_MODEL"] = vis
+        log(f"Picked OpenRouter's free model {MODEL} (pictures: {os.environ.get('AI_VISION_MODEL') or 'none'})")
+    free = MODEL.endswith(":free") or ("openrouter.ai" in API_BASE and MODEL in {m.get("id") for m in rows
+                                                                                 if pick_free_model([m]) == m.get("id")})
+    CALLS["max"] = int(os.environ.get("AI_MAX_CALLS") or (200 if free else 0))
+    CALLS["gap"] = float(os.environ.get("AI_MIN_GAP") or (3.2 if free else 0))
+    if CALLS["max"]:
+        log(f"Model budget: at most {CALLS['max']} calls this run, one every {CALLS['gap']:g}s or more")
     if ids and MODEL not in ids:
         sys.exit(f"Model '{MODEL}' is not offered. Models right now: {', '.join(i for i in ids if i)}. "
                  f"Set the AI_MODEL repository variable to one of these.")
@@ -1531,7 +1598,7 @@ def add_notes(item, text):
 
 LINK_SKIP = ("twitter.com", "x.com", "facebook.com", "linkedin.com", "reddit.com", "instagram.com", "threads.net",
              "t.co", "bsky.app", "news.google.com", "apple.com/app", "play.google.com", "youtube.com", "youtu.be")
-QUANT_RE = re.compile(r"gguf|awq|gptq|mlx|bnb|\d-?bits?\b|fp8|int[48]|exl\d|quant|unsloth|lmstudio|bartowski|onnx|"
+QUANT_RE = re.compile(r"gguf|awq|gptq|mlx|bnb|\d-?bits?\b|fp8|n?v?fp4|mxfp4|int[48]|exl\d|quant|unsloth|lmstudio|bartowski|onnx|"
                       r"abliterat|uncensor|heretic|lora\b", re.I)
 SCORE_RE = re.compile(r"\d{1,3}(?:\.\d+)?\s?%|\bElo\b|benchmark|MMLU|GPQA|SWE-?bench|AIME|LiveCodeBench|HumanEval|"
                       r"Arena|leaderboard|\bWER\b|\bFID\b|VBench|Terminal-?Bench|HLE\b|BrowseComp|MATH-?500|tau-?bench", re.I)
@@ -3400,6 +3467,364 @@ def load(path, default):
         return default
 
 
+# ---------------------------------------------------------------- ranking and new stories without a model
+#
+# Importance is measured, not judged: every story gets signals that anyone can check (Hacker News points and
+# comments, how many outlets covered it, Reddit upvotes and X likes for it, upvotes, stars and likes where it was
+# posted, whether it comes from the maker itself, and its leaderboard rank). 'att' is the attention score made from
+# them; the site divides it by age (half of it every RANK_HALF_LIFE_H hours) to rank what matters now.
+# The same formula is in docs/index.html (attention()); change both together.
+
+RANK_HALF_LIFE_H = 48
+RANK_VERSION = 1
+REPUTABLE_HOSTS = ("reuters.com", "bloomberg.com", "ft.com", "wsj.com", "nytimes.com", "theinformation.com", "axios.com",
+                   "semafor.com", "theverge.com", "techcrunch.com", "wired.com", "arstechnica.com", "cnbc.com",
+                   "technologyreview.com", "spectrum.ieee.org", "scmp.com", "apnews.com", "bbc.co.uk", "bbc.com",
+                   "theguardian.com", "economist.com", "nature.com", "science.org")
+SIGNAL_RES = {"pu": re.compile(r"([\d,]+) upvotes on Hugging Face"), "gs": re.compile(r"with ([\d,]+) stars"),
+              "hl": re.compile(r"Likes: ([\d,]+)"), "hp": re.compile(r"([\d,]+) points, [\d,]+ comments on Hacker News"),
+              "hc": re.compile(r"[\d,]+ points, ([\d,]+) comments on Hacker News")}
+STOP_WORDS = set("a an the and or of to in on for with by from at as is are its it this that new now how why what "
+                 "into over after says say will can just more than".split())
+
+
+def host_of(url):
+    return urlsplit(url or "").netloc.lower().removeprefix("www.")
+
+
+def source_tier(i):
+    """2: the maker's own page or blog; 1: a reputable newsroom; 0: anything else (aggregators, posts, forums)."""
+    host = host_of(i.get("u"))
+    if host.endswith(MAKER_HOSTS) or host in ("huggingface.co", "github.com", "arxiv.org"):
+        return 2
+    if host.endswith(REPUTABLE_HOSTS) or any(h in (i.get("src") or "") for h in ("Reuters", "Bloomberg", "Financial Times")):
+        return 1
+    return 0
+
+
+def attention(sig):
+    """The attention score of a story from its signals (see the comment above)."""
+    lg = lambda v: math.log10(1 + max(0.0, float(v or 0)))
+    a = (1.0 * lg(sig.get("hp")) + 0.5 * lg(sig.get("hc")) + 0.8 * lg(sig.get("rd")) + 0.6 * lg((sig.get("xl") or 0) / 10)
+         + 0.5 * lg(sig.get("pu")) + 0.4 * lg((sig.get("gs") or 0) / 10) + 0.4 * lg((sig.get("hl") or 0) / 10)
+         + 1.4 * math.log2(max(1, sig.get("cov") or 1)) + (0, 0.6, 1.0)[sig.get("tier") or 0])
+    fr = sig.get("fr") or 0
+    if fr:
+        a += 1.2 if fr <= 3 else 0.8 if fr <= 5 else 0.4
+    return round(a, 3)
+
+
+def text_signals(text):
+    """Counts the source itself printed (Hacker News points, Hugging Face upvotes and likes, GitHub stars)."""
+    out = {}
+    for k, rx in SIGNAL_RES.items():
+        m = rx.search(text or "")
+        if m:
+            out[k] = int(m.group(1).replace(",", ""))
+    return out
+
+
+def hn_signal(url):
+    """(points, comments, item id) of the best Hacker News thread for exactly this address, or None."""
+    want = norm_url(url)
+    if not want or "news.ycombinator.com" in want:
+        return None
+    try:
+        r = HTTP.get("https://hn.algolia.com/api/v1/search", timeout=15, params={
+            "query": want.removeprefix("https://"), "restrictSearchableAttributes": "url", "tags": "story", "hitsPerPage": 5})
+        hits = [h for h in r.json().get("hits", []) if h.get("url") and norm_url(h["url"]) == want]
+    except (requests.RequestException, ValueError):
+        return None
+    if not hits:
+        return (0, 0, "")
+    h = max(hits, key=lambda h: h.get("points") or 0)
+    return (h.get("points") or 0, h.get("num_comments") or 0, h.get("objectID") or "")
+
+
+def title_words(t):
+    t = re.sub(r"^(?:show hn|ask hn|\[ainews\])\s*:?\s*", "", plain(t or ""))
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9.\-]*", t) if w not in STOP_WORDS and (len(w) > 1 or w.isdigit())}
+
+
+COMMON_WORDS = set("ai model models agent agents agentic llm llms open source data launch launches launched release releases "
+                   "released chatgpt app apps tool tools new update updates company startup tech google openai".split())
+
+
+def same_story(words, mn, item):
+    """Is a headline (its words) about the same event as a story already on the site? Either most words are shared,
+    or a short headline ('Gemini Helium', 'Mistral 5 Nano and Flash') is wholly inside the other one and names
+    something more specific than 'AI model'."""
+    if item.get("mn") and len(item["mn"]) >= 5 and mn and model_key(mn) == model_key(item["mn"]):
+        return True
+    other = item.setdefault("_w", title_words(item["t"]))
+    shared = words & other
+    short = min(len(words), len(other))
+    if len(shared) >= 4 and len(shared) / max(1, short) >= 0.6:
+        return True
+    return 2 <= short <= 4 and len(shared) == short and len(shared - COMMON_WORDS) >= 1 and \
+        any(not w.isdigit() for w in shared - COMMON_WORDS)
+
+
+def rank_items(items, state):
+    """Measure every story's signals and its attention score. Free: no model calls."""
+    hn_cache = state.setdefault("hn", {})
+    week = (NOW - timedelta(days=7)).isoformat()
+    now_ts = int(NOW.timestamp())
+
+    def stale(i):  # new stories are checked on every run, older ones twice a day, and after a week no more
+        got = hn_cache.get(i["id"])
+        age = (NOW - (parse_time(i["d"]) or NOW)).total_seconds() / 3600
+        return i["d"] >= week and (not got or now_ts - got[3] > (3000 if age < 48 else 43000))
+    todo = [i for i in items if stale(i)][:300]
+
+    deadline = time.monotonic() + 240
+
+    def look(i):
+        if time.monotonic() > deadline:
+            return  # the rest is checked on the next run
+        got = hn_signal(i["u"])
+        if got is not None:
+            hn_cache[i["id"]] = [got[0], got[1], got[2], now_ts]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(look, todo))
+    state["hn"] = {k: v for k, v in hn_cache.items() if now_ts - v[3] < 14 * 86400}
+
+    rposts = load(REDDIT_FOUND, {}).get("posts", [])
+    xposts = load(X_FOUND, {}).get("posts", [])
+    rd_by_url, x_by_url = {}, {}
+    for p in rposts:
+        if p.get("link"):
+            rd_by_url[norm_url(p["link"])] = max(rd_by_url.get(norm_url(p["link"]), 0), int(p.get("score") or 0))
+    for p in xposts:
+        for u in [p.get("link"), (p.get("card") or {}).get("u"), (p.get("art") or {}).get("u")]:
+            if u:
+                x_by_url[norm_url(u)] = max(x_by_url.get(norm_url(u), 0), int(p.get("likes") or 0))
+
+    def mentions(posts, name, field, count):
+        rx = re.compile(r"(?<![\w.])" + re.escape(name) + r"(?![\w])", re.I)
+        return max([int(p.get(count) or 0) for p in posts if rx.search(str(p.get(field) or "") + " " + str(p.get("text") or ""))]
+                   or [0])
+
+    for i in items:
+        old = i.get("sig") or {}
+        sig = {k: old[k] for k in ("pu", "gs", "hl") if old.get(k)}  # counts printed by the source when it was found
+        urls = [norm_url(i["u"])] + [norm_url(m["u"]) for m in i.get("more") or [] if m.get("u")]
+        h = hn_cache.get(i["id"])
+        hp, hc = max(h[0] if h else 0, old.get("hp", 0)), max(h[1] if h else 0, old.get("hc", 0))  # points only grow
+        if h and h[2] and not i.get("hn") and h[0] >= 20:
+            i["hn"] = f"https://news.ycombinator.com/item?id={h[2]}"
+        sig.update({k: v for k, v in (("hp", hp), ("hc", hc)) if v})
+        rd = max([rd_by_url.get(u, 0) for u in urls] + [0])
+        xl = max([x_by_url.get(u, 0) for u in urls] + [0])
+        if i.get("mn") and len(i["mn"]) >= 5 and re.search(r"\d", i["mn"]):  # posts naming the model with its version
+            rd = max(rd, mentions(rposts, i["mn"], "t", "score"))
+            xl = max(xl, mentions(xposts, i["mn"], "text", "likes"))
+        if rd:
+            sig["rd"] = rd
+        if xl:
+            sig["xl"] = xl
+        cov = len({host_of(u) for u in urls if u}) or 1
+        if cov > 1:
+            sig["cov"] = cov
+        tier = source_tier(i)
+        if tier:
+            sig["tier"] = tier
+        if (i.get("fr") or {}).get("rank"):
+            sig["fr"] = int(i["fr"]["rank"])
+        i["sig"] = sig
+        i["att"] = attention(sig)
+        i.pop("_w", None)
+    log(f"Ranked {len(items)} stories from their signals; Hacker News checked for {len(todo)} ({elapsed()})")
+
+
+# words that move a story with no section hint (or a general one) into a section, checked in this order
+SECTION_RULES = [
+    ("robotics", re.compile(r"\brobot\w*|humanoid|self-driving|robotaxi|waymo|unitree|boston dynamics|figure ai|"
+                            r"embodied|autonomous (?:vehicle|driving|car)|drone", re.I)),
+    ("models", re.compile(r"\b(?:launch|releas|introduc|unveil|announc|debut|open-sourc|ship)\w*\b.{0,60}\bmodels?\b|"
+                          r"\bmodels?\b.{0,40}\b(?:launch|releas|introduc|unveil|debut)\w*|"
+                          r"text-to-(?:image|video|speech|music)|enters the .{0,40} top 10", re.I)),
+    ("research", re.compile(r"\bpaper\b|arxiv|researchers?\b|\bstudy\b|we propose|\bnew method\b", re.I)),
+    ("people", re.compile(r"\binterview|podcast|\bin conversation\b|keynote|fireside", re.I)),
+    ("opensource", re.compile(r"open[- ]source|\bgithub\b|\blibrary\b|\bframework\b|\bsdk\b|\bcli\b|toolkit", re.I)),
+]
+MODALITY_RULES = [("video", r"\bvideo"), ("image", r"\bimage|text-to-image|photo"), ("audio", r"speech|voice|music|audio|tts\b"),
+                  ("robotics", r"robot|embodied|vla\b"), ("3d", r"\b3d\b|world model"), ("text", r".")]
+JUNK_RE = re.compile(r"\b(?:\d+% off|black friday|prime day|coupon|on sale\b|sponsored|webinar|hiring|job opening|giveaway|"
+                     r"(?:\d+ )?best\b.{0,40}\b(?:books|tools|apps|gifts|laptops|phones|picks)|how to\b|step-by-step|"
+                     r"\bin \d+ steps|review insights|pricing, and|stocks? to buy|stock price|shares (?:rise|fall|jump|drop)|falls \d+%)", re.I)
+PATCH_RE = re.compile(r"\bv?\d+\.\d+\.(?:[1-9]\d*)\b")
+CJK_RE = re.compile(r"[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]")
+
+
+def first_sentences(text, limit=280):
+    t = re.sub(r"^\s*(?:Reported by [^.]+\.|[\d,]+ points, [\d,]+ comments on Hacker News(?: \(Show HN\))?\.)\s*", "",
+               text or "").strip()
+    if len(t) <= limit:
+        return t
+    cut = t[:limit]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    return cut[: end + 1] if end > 80 else cut.rsplit(" ", 1)[0] + "…"
+
+
+NAMED_VERSION_RE = re.compile(r"\b(?!Top\b|Series\b|Round\b|Gen\b|Phase\b|Section\b|Day\b|Part\b)[A-Z][A-Za-z]+(?:[ -][A-Z][a-z]+)?"
+                              r"[ -]v?(?!(?:19|20)\d\d\b)\d+(?:\.\d+)*\b")
+
+
+def raw_section(c):
+    text = f"{c['title']} {c['text'][:300]}"
+    if NAMED_VERSION_RE.search(c["title"]) and c.get("hint") not in ("uses", "research", "robotics") \
+            and not re.search(r"\b(?:raises?|funding|lawsuit|sues|acquir)", c["title"], re.I):
+        return "models"  # 'GPT-Live-1.2', 'Mistral 5 Nano and Flash': a named model with its version
+    hint = c.get("hint") or ""
+    if hint in ("models", "research", "robotics", "people", "uses", "opensource") and c["source"] not in ("Hacker News",) \
+            and "Google News" not in c["source"]:
+        if hint == "models" and not SECTION_RULES[1][1].search(text) and "Hugging Face" not in c["source"] \
+                and "LMArena" not in c["source"] and "Artificial Analysis" not in c["source"]:
+            hint = ""  # a lab's blog posts are not all model launches: decide from the words
+        else:
+            return hint
+    for sec, rx in SECTION_RULES:
+        if rx.search(text):
+            return sec
+    return hint or "industry"
+
+
+RAW_SKIP_SOURCES = ("YouTube", "X via", "Product Hunt", "Bluesky", "Hugging Face Spaces")  # wait for the model's run
+RAW_GATED = ("Hacker News", "Show HN", "Hugging Face papers", "Hugging Face", "GitHub", "LMArena", "Artificial Analysis")
+
+
+def add_raw_stories(found, items, seen, cfg):
+    """New stories straight from the sources, between the model's runs, with no model call: the source's own
+    headline and opening lines, and a section from the source and the headline's words.
+    A story gets in on evidence, not judgement: it comes from a hand-picked source in config/sources.json, from the
+    maker's own site or a major newsroom, or from a source that only lists what crossed a bar (Hacker News points,
+    Hugging Face upvotes, GitHub stars, a leaderboard); anything else needs three outlets reporting the same event.
+    Reports of one event become one story, and the others its coverage ('more'), which raises its rank; a report of a
+    story already on the site becomes coverage of that story. The next model run rewrites raw stories (marked 'raw')
+    and removes the ones it would not have kept."""
+    curated = {f["name"] for f in cfg.get("feeds", [])}
+    by_url = {norm_url(i["u"]): i for i in items}
+    for i in items:
+        for m in i.get("more") or []:
+            by_url.setdefault(norm_url(m["u"]), i)
+
+    def attach(item, c):
+        sig = text_signals(c["text"])
+        if sig:
+            have = item.setdefault("sig", {})
+            for k, v in sig.items():
+                have[k] = max(have.get(k, 0), v)
+        if c.get("hn") and not item.get("hn"):
+            item["hn"] = c["hn"]
+        more = item.setdefault("more", [])
+        src = re.sub(r" \(via Google News\)$", "", c["source"])
+        if c["url"] != item["u"] and not any(norm_url(m["u"]) == norm_url(c["url"]) for m in more) and len(more) < 12:
+            more.append({"src": src, "u": c["url"]})
+            by_url[norm_url(c["url"])] = item
+            return 1
+        return 0
+
+    covered, clusters = 0, []
+    for c in sorted(found, key=lambda c: c["date"]):
+        c["id"] = item_id(c["url"])
+        title = c["title"]
+        if c["id"] in seen or norm_url(c["url"]) in by_url or c["source"].startswith(RAW_SKIP_SOURCES):
+            continue
+        if CJK_RE.search(title) or JUNK_RE.search(title) or not AI_RE.search(title + " " + c["text"][:400]):
+            continue  # stories in Chinese wait for the model, which writes them up in English
+        if c["source"].startswith("GitHub ·"):
+            continue  # a project's release notes: the model run picks the notable ones
+        c["_w"], mn = title_words(title), c.get("mn") or ""
+        twin = next((i for i in items if same_story(c["_w"], mn, i)), None)
+        if twin:
+            covered += attach(twin, c)
+            continue
+        group = next((g for g in clusters if same_story(c["_w"], mn, {"t": g[0]["title"], "_w": g[0]["_w"], "mn": g[0].get("mn")})), None)
+        if group is not None:
+            group.append(c)
+        else:
+            clusters.append([c])
+
+    def strength(c):
+        tier = source_tier({"u": c["url"], "src": c["source"]})
+        return (tier, c["source"] in curated, c["source"].startswith(RAW_GATED), "Google News" not in c["source"])
+
+    added, gn = [], 0
+    for g in clusters:
+        outlets = {re.sub(r" \(via Google News\)$", "", c["source"]) for c in g}
+        best = max(g, key=lambda c: (strength(c), -c["date"].timestamp()))
+        st = strength(best)
+        if not (st[0] or st[1] or st[2] or len(outlets) >= 3):
+            continue
+        if "news.google.com" in best["url"]:
+            if gn >= 40:
+                continue
+            gn += 1
+            real = decode_google_news(best["url"])
+            if not real or norm_url(real) in by_url or item_id(real) in seen:
+                continue
+            best["url"], best["id"] = real, item_id(real)
+        c = best
+        sec = raw_section(c)
+        item = {"id": c["id"], "t": c["title"][:140], "s": first_sentences(c["text"]), "src": c["source"], "u": c["url"],
+                "d": min(x["date"] for x in g).isoformat(timespec="minutes"), "c": sec, "imp": 2,
+                "a": NOW.isoformat(timespec="minutes"), "raw": 1}
+        for k_in, k_out in (("author", "au"), ("yt", "yt"), ("hn", "hn"), ("img", "img"), ("tw", "tw"), ("link", "lk")):
+            if c.get(k_in):
+                item[k_out] = c[k_in]
+        if not item.get("img"):
+            item["img"] = next((x["img"] for x in g if x.get("img")), None) or item.pop("img", None)
+            if not item["img"]:
+                item.pop("img")
+        if sec == "models":
+            if c.get("mn"):
+                item["mn"] = c["mn"]
+            item["mo"] = c.get("mo") or next(m for m, rx in MODALITY_RULES if re.search(rx, c["title"], re.I))
+        sig = {}
+        for x in g:
+            for k, v in text_signals(x["text"]).items():
+                sig[k] = max(sig.get(k, 0), v)
+        if sig:
+            item["sig"] = sig
+        item["_w"] = c["_w"]
+        for x in g:
+            if x is not c:
+                attach(item, x)
+        items.insert(0, item)
+        by_url[norm_url(c["url"])] = item
+        added.append(item)
+    log(f"Added {len(added)} new stories without a model (from {len(clusters)} events); "
+        f"{covered} reports added as coverage of stories on the site")
+    return added
+
+
+def fresh_run(cfg, state, feed, seen):
+    """Mode 'fresh' (every two hours, free): new stories, Reddit and X posts, and every story's rank."""
+    found = collect(cfg, state, NOW - timedelta(days=2))
+    log(f"Read {len(status)} sources, {len(found)} stories ({elapsed()})")
+    items = feed.get("items", [])
+    add_raw_stories(found, items, seen, cfg)
+    for job, name in ((reddit_found, "Reddit"), (x_found, "X")):
+        if name == "X" and NOW.hour % 6 >= 2 and os.environ.get("X_EVERY_RUN") != "1":
+            continue  # X is asked every six hours, so its guest access is not worn out
+        try:
+            job()
+        except Exception as e:  # the news must still be saved
+            log(f"{name} finder failed: {type(e).__name__}: {e}")
+    cut = (NOW - timedelta(days=KEEP_DAYS)).isoformat()
+    items = [i for i in items if i["d"] >= cut]
+    rank_items(items, state)
+    items.sort(key=lambda i: i["d"], reverse=True)
+    feed["items"] = items[:MAX_ITEMS]
+    feed["generated"] = NOW.isoformat(timespec="minutes")
+    feed["sources"] = dict(sorted({**(feed.get("sources") or {}), **status}.items()))
+    feed["rank"] = {"v": RANK_VERSION, "half_life_h": RANK_HALF_LIFE_H}
+    FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
+    log(f"{len(feed['items'])} stories on the site ({elapsed()})")
+
+
 def main():
     if MODE in ("normal", "notes"):
         check_model()
@@ -3468,6 +3893,9 @@ def main():
                     f"media {[m['t'] + ' ' + m['u'][-40:] for m in (info or {}).get('media', [])[:5]]}; browser {BROWSER}")
         return
 
+    if MODE == "fresh":  # new stories, Reddit and X posts and every story's rank (free: no AI model calls)
+        fresh_run(cfg, state, feed, seen)
+        return
     if MODE in ("reddit", "x", "daily"):  # only refresh Reddit and/or X posts (free: no AI model calls)
         if MODE in ("reddit", "daily"):
             reddit_found()
@@ -3541,8 +3969,13 @@ def main():
     else:
         found = collect(cfg, state, NOW - timedelta(days=WINDOW_DAYS))
         log(f"Read {len(status)} sources ({elapsed()})")
+    # stories added between runs without a model are reviewed and written up now, like any new story
+    raw_ids = {i["id"] for i in feed["items"] if i.get("raw")}
+    if MODE == "normal":
+        found += [cand(i["u"], i["t"], i.get("s", ""), i["src"], i["c"], parse_time(i["d"]) or NOW,
+                       **{k: i[k] for k in ("yt", "hn", "img", "tw") if i.get(k)}) for i in feed["items"] if i.get("raw")]
 
-    have = {i["id"] for i in feed["items"]}
+    have = {i["id"] for i in feed["items"] if not (MODE == "normal" and i.get("raw"))}
     fresh, ids = [], set()
     for c in sorted(found, key=lambda c: c["date"], reverse=True):
         c["id"] = item_id(c["url"])
@@ -3550,6 +3983,11 @@ def main():
             continue
         ids.add(c["id"])
         fresh.append(c)
+    # the model sees the most important candidates first (by the same signals the site ranks by), so a run that
+    # runs out of calls leaves only the least important ones for later; they are on the site already as raw stories
+    raw_att = {i["id"]: i.get("att", 0) for i in feed["items"] if i.get("raw")}
+    fresh.sort(key=lambda c: -(raw_att.get(c["id"]) or attention({**text_signals(c["text"]),
+                                                                    "tier": source_tier({"u": c["url"], "src": c["source"]})})))
     fresh = fresh[:MAX_CANDIDATES]
     log(f"{len(found)} stories found, {len(fresh)} new to review")
 
@@ -3566,7 +4004,7 @@ def main():
     # Ask the model about several batches at once; stop starting new ones when time runs
     # short, so the run always saves what it has. Unreviewed stories wait for the next run.
     batches = [fresh[n: n + BATCH] for n in range(0, len(fresh), BATCH)]
-    kept, done, give_up = [], 0, []
+    kept, done, give_up, rejected = [], 0, [], set()
     given = load(VERDICTS, {}) if MODE == "apply" else {}
 
     def review(batch):
@@ -3605,11 +4043,13 @@ def main():
                 seen[c["id"]] = int(NOW.timestamp())
                 if v.get("keep") and v.get("section") in CATS:
                     kept.append((c, v))
+                else:
+                    rejected.add(c["id"])
             log(f"  batch {done}/{len(batches)} reviewed; {len(kept)} kept so far ({elapsed()})")
 
     if MODE == "normal":
         recent_cut = (NOW - timedelta(days=WINDOW_DAYS)).isoformat()
-        kept = drop_duplicates(kept, [i for i in feed["items"] if i["d"] >= recent_cut][:150])
+        kept = drop_duplicates(kept, [i for i in feed["items"] if i["d"] >= recent_cut and not i.get("raw")][:150])
 
     def build(cv):
         c, v = cv
@@ -3620,6 +4060,9 @@ def main():
             "src": c["source"], "u": c["url"], "d": c["date"].isoformat(timespec="minutes"),
             "c": sec, "imp": max(1, min(5, int(v.get("importance") or 2))), "a": NOW.isoformat(timespec="minutes"),
         }
+        sig = text_signals(c["text"])
+        if sig:
+            item["sig"] = sig
         for k_in, k_out in (("author", "au"), ("quote", "q"), ("yt", "yt"), ("hn", "hn"), ("img", "img"), ("tw", "tw"),
                             ("link", "lk")):
             if c.get(k_in):
@@ -3797,7 +4240,19 @@ def main():
         if backfill:
             log(f"Wrote 'how / what it shows' notes for {len(backfill)} older Built with AI stories ({elapsed()})")
 
-    everything = new_items + feed["items"]
+    # a raw story the model wrote up keeps the coverage found for it; one the model would not keep goes
+    old_by_id = {i["id"]: i for i in feed["items"]}
+    for i in new_items:
+        was = old_by_id.get(i["id"])
+        if was and was.get("raw"):
+            i["a"] = was.get("a", i["a"])
+            if was.get("more"):
+                i["more"] = was["more"] + [m for m in i.get("more") or [] if m not in was["more"]]
+    new_ids = {i["id"] for i in new_items}
+    gone = (rejected & raw_ids) if MODE == "normal" else set()
+    everything = new_items + [i for i in feed["items"] if i["id"] not in new_ids and i["id"] not in gone]
+    if gone:
+        log(f"Removed {len(gone)} stories added without a model that the model would not keep")
     if MODE in ("normal", "notes"):
         everything = repair(everything, cfg)
 
@@ -3825,6 +4280,10 @@ def main():
             x_found()
         except Exception as e:  # the news must still be saved
             log(f"X finder failed: {type(e).__name__}: {e}")
+    try:
+        rank_items(items, state)
+    except Exception as e:  # the news must still be saved
+        log(f"Ranking failed: {type(e).__name__}: {e}")
     items.sort(key=lambda i: i["d"], reverse=True)
     report = health(items[:MAX_ITEMS], status) if MODE in ("normal", "notes") else feed.get("health")
     feed = {
@@ -3833,6 +4292,7 @@ def main():
         "items": items[:MAX_ITEMS],
         "sources": dict(sorted(status.items())),
         "frontier": frontier,
+        "rank": {"v": RANK_VERSION, "half_life_h": RANK_HALF_LIFE_H},
     }
     if report:
         feed["health"] = report

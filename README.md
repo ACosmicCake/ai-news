@@ -1,7 +1,16 @@
 # AI news
 
-A personal AI news website that updates itself every 3 days. It runs for free on GitHub Pages
-and works on a computer and on a phone (you can add it to your Android home screen).
+A personal AI news website that updates itself every 2 hours and ranks every story by measured importance.
+It runs for free on GitHub Pages, with OpenRouter's free AI models for the write-ups, and works on a
+computer and on a phone (you can add it to your Android home screen).
+
+**Ranking.** No AI model decides what matters. Each story gets an attention score from signals anyone can
+check: Hacker News points and comments, how many outlets covered it, Reddit upvotes and X likes for it,
+Hugging Face upvotes and likes and GitHub stars, whether it comes from the maker's own page or a major
+newsroom, and its leaderboard rank. The front page and "Top now" divide that score by age (half of it every
+48 hours). Your browser recalculates the order whenever you open the page and reads the Hacker News front
+page live. Each story's "Why it ranks here" shows its signals, and "Sources & ranking" on the site shows
+the formula. It is in `attention()` in both `scripts/update_feed.py` and `docs/index.html`.
 
 Sections: model releases, Built with AI (creative things people make), research, products & industry,
 open source & tools, robotics, and AI figures & interviews.
@@ -43,12 +52,22 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 ## How it works
 
-1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py` every 3 days (you can also start it from the Actions tab), and every day it refreshes just the Reddit and X posts (free).
+1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py`:
+   - every 2 hours, mode `fresh` (free, no AI model): it reads every source, adds new stories with their
+     own headline and opening lines (marked "Just in"), refreshes the Reddit and X posts (X every 6 hours)
+     and re-ranks every story. A story gets in on evidence, not judgement. It has to come from a source
+     listed in `config/sources.json`, the maker's own site, a major newsroom, or a source with a bar to clear
+     (Hacker News points, Hugging Face upvotes, GitHub stars, a leaderboard). Anything else needs three
+     outlets reporting the same event. Reports of the same event become one story and count as its
+     coverage.
+   - every 6 hours, mode `normal`: the AI model writes up the new and "Just in" stories (steps 3–6),
+     most important first, and removes "Just in" stories it would not keep.
+   You can also start either from the Actions tab.
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
    accounts, AI figures' blogs, Hacker News and Chinese AI news sites (QbitAI, InfoQ China, Leiphone,
    Pandaily, SCMP Tech, ChinaTalk) so launches from Chinese labs show up early, written up in English.
-3. DeepSeek V4.1 Flash on OpenCode Zen filters the new stories, sorts them into sections and
+3. A free model on OpenRouter (or DeepSeek V4.1 Flash on OpenCode Zen) filters the new stories, sorts them into sections and
    writes a short summary of each. For new model releases it reads the announcement page and pulls
    out the benchmark scores. A score is kept only if the same number appears on that page.
 4. For each release it searches for real output: the announcement page (following news articles'
@@ -74,9 +93,13 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 ## Setup (one time)
 
-1. **API key.** Create an OpenCode Zen API key at https://opencode.ai/zen. In this repository go to
-   Settings → Secrets and variables → Actions → New repository secret, name it `OPENCODE_API_KEY`
-   and paste the key.
+1. **API key.** Create an OpenRouter key at https://openrouter.ai/keys. In this repository go to
+   Settings → Secrets and variables → Actions → New repository secret, name it `OPENROUTER_API_KEY`
+   and paste the key. The job then uses OpenRouter's best free model (an id ending in `:free`), picked
+   at the start of each run. Free models allow 1000 requests a day once the account has bought at least
+   10 credits (50 a day without), and 20 a minute. The job keeps to at most 200 calls per write-up run
+   (4 runs a day, so 800 at most), one every 3.2 seconds. (An `OPENCODE_API_KEY` secret for OpenCode Zen
+   still works if there is no OpenRouter key.)
 2. **Website.** Settings → Pages → Build and deployment: Source "Deploy from a branch",
    Branch `main`, folder `/docs`. Save. The address appears on the same page after a minute.
 3. **First run.** Actions tab → "Update AI news" → Run workflow. After it finishes (a few
@@ -92,18 +115,24 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 Run modes (Actions tab → Run workflow → mode): `normal`; `notes` fills in Built with AI notes,
 release output and leaderboards for stories already on the site; `images` adds pictures;
+`fresh` adds new stories, refreshes Reddit and X and re-ranks, all without the AI model;
 `daily` refreshes the Reddit and X posts; `reddit` or `x` refreshes only one of them;
 `probe` is a free check of the YouTube and Bluesky searches; `collect` / `apply` are for testing.
 
 ## Changing things
 
-- **Model:** the job uses `deepseek-v4.1-flash`. This is the paid model (about $0.30 per million words in); add credit on OpenCode Zen. If OpenCode renames it,
-  the run fails with a message listing the models that exist. Set the one you want under
-  Settings → Secrets and variables → Actions → Variables → `AI_MODEL`.
-  Any OpenAI-compatible service also works: set `AI_API_BASE` to its URL.
+- **Model:** with an OpenRouter key the job picks a free model itself. To choose one, set it under
+  Settings → Secrets and variables → Actions → Variables → `AI_MODEL` (for example an id ending in `:free`).
+  `AI_VISION_MODEL` is the model that reads benchmark charts, and `AI_MAX_CALLS` changes the per-run budget
+  (lower it to 45 if the account gets only 50 free requests a day, and run the write-ups once a day). If
+  the day's free requests run out, the run stops calling the model and keeps what it has. The rest stay
+  on the site as "Just in" stories until the next run. Any OpenAI-compatible service also works: set
+  `AI_API_BASE` to its URL.
 - **Sources:** edit `config/sources.json`. Sources that fail are skipped and listed under
   "Sources and status" at the bottom of the website.
-- **How often:** edit the `cron` line in `.github/workflows/update.yml`.
+- **How often:** edit the `cron` lines in `.github/workflows/update.yml`.
+- **Ranking:** the weights and the 48-hour half-life are in `attention()` and `RANK_HALF_LIFE_H` in
+  `scripts/update_feed.py`, and in `SIG` in `docs/index.html`. Change both together.
 
 ## Limits
 

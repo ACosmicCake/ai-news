@@ -2,12 +2,12 @@ name: Update AI news
 
 on:
   schedule:
-    - cron: "17 7 */3 * *"   # every 3 days or so (days 1, 4, 7 … of each month)
-    - cron: "43 11 * * *"    # every day: only the Reddit and X posts (free: no AI model calls)
+    - cron: "47 */6 * * *"     # every 6 hours: write-ups by the AI model (fits OpenRouter's 1000 free requests a day)
+    - cron: "23 1-23/2 * * *"  # every 2 hours in between: new stories, Reddit and X posts and the ranking (free: no AI model calls)
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
-        description: "normal, notes (fill in Built with AI notes and release showcases for stories already on the site), daily (Reddit and X posts), reddit (only the Reddit posts), x (only the X posts), images, collect or apply"
+        description: "normal, fresh (new stories, Reddit, X and ranking without the AI model), notes (fill in Built with AI notes and release showcases for stories already on the site), daily (Reddit and X posts), reddit (only the Reddit posts), x (only the X posts), images, collect or apply"
         default: normal
       probe:
         description: "only for mode probe or release_probe: model names to check, comma separated"
@@ -35,10 +35,13 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Collect and summarise stories
         env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           AI_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_VISION_MODEL: ${{ vars.AI_VISION_MODEL }}
           AI_API_BASE: ${{ vars.AI_API_BASE }}
-          RUN_MODE: ${{ inputs.mode || (github.event.schedule == '43 11 * * *' && 'daily') || 'normal' }}
+          AI_MAX_CALLS: ${{ vars.AI_MAX_CALLS }}
+          RUN_MODE: ${{ inputs.mode || (github.event.schedule == '23 1-23/2 * * *' && 'fresh') || 'normal' }}
           PROBE: ${{ inputs.probe }}
           GITHUB_TOKEN: ${{ github.token }}
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}

@@ -2,294 +2,470 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI news</title>
-<meta name="description" content="A personal AI news feed: model releases with benchmarks, research, products, open source, robotics videos, interviews with AI leaders and how people use AI.">
-<meta name="theme-color" content="#f2f3f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)">
+<meta name="description" content="AI news ranked by measured importance: model releases with benchmarks and real output, research, products, open source, robotics, interviews, and the top posts on Reddit and X.">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f3f5;--card:#fff;--ink:#23272f;--body:#3d434d;--soft:#6b7280;--line:#e6e8eb;--chip:#eceef1;--accent:#3b6fd8;--accent-soft:#e1e9fb;--pill:rgba(255,255,255,.94);
---models:#d0483f;--research:#3b6fd8;--industry:#5b6475;--opensource:#b7791f;--robotics:#7c5cc4;--people:#c2417a;--uses:#2f8f83;--ca:#3b6fd8;--cb:#d9822b;--reddit:#e0521f;--x:#1d9bf0}
-@media(prefers-color-scheme:dark){:root{--bg:#111317;--card:#1a1d22;--ink:#e4e6ea;--body:#c3c8cf;--soft:#959ca7;--line:#2a2e35;--chip:#252930;--accent:#7aa2f7;--accent-soft:#25304a;--pill:rgba(26,29,34,.92);
---models:#f08a83;--research:#7aa2f7;--industry:#aab2bf;--opensource:#e3b363;--robotics:#b39cf0;--people:#ef8fb8;--uses:#6fcfc2;--ca:#7aa2f7;--cb:#f0a45c;--reddit:#ff8b5c;--x:#7cc4fa}}
+:root{
+ --bg:#f4f1ea;--paper:#fffdf8;--ink:#15161a;--body:#3b3e45;--soft:#767983;--faint:#a3a5ab;--line:#e3ded2;--line2:#d4cec0;--chip:#ebe6da;
+ --accent:#d23f1f;--accent-soft:#f8e2da;--shadow:0 1px 0 rgba(30,25,15,.04),0 6px 20px -8px rgba(30,25,15,.12);
+ --models:#c8372d;--research:#2f62c7;--industry:#56606f;--opensource:#a86a09;--robotics:#6f4cc0;--people:#b8326f;--uses:#18877a;
+ --reddit:#e0521f;--x:#1489d9;--hn:#e5660e;--ca:#2f62c7;--cb:#d9822b;
+ --serif:Newsreader,Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+ --top:64px;
+}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#0d0e10;--paper:#15171a;--ink:#eceae4;--body:#c3c4c7;--soft:#8c9099;--faint:#5d616a;--line:#24272c;--line2:#30343a;--chip:#1d2024;
+ --accent:#ff6b4a;--accent-soft:#3a1f19;--shadow:none;
+ --models:#ff8a7e;--research:#82a8ff;--industry:#aab3c0;--opensource:#e8b65c;--robotics:#b9a0f5;--people:#f08fb9;--uses:#5fd3c3;
+ --reddit:#ff8b5c;--x:#6cc0fb;--hn:#ff9a4d;--ca:#82a8ff;--cb:#f0a45c}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:130px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{scroll-padding-top:calc(var(--top) + 60px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html.lock body{overflow:hidden}
 a{color:inherit}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-.in{max-width:1200px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* top bar */
-#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:12px;padding-top:10px}
-.brand{flex:1}
-h1{font-size:22px;line-height:1.2;font-weight:700;margin:0;letter-spacing:-.01em}
-#upd{margin:0;font-size:13px;color:var(--soft)}
-.ib{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:var(--chip);display:grid;place-items:center}
-.ib svg{width:20px;height:20px}
-#sbox{padding-top:10px}
-#q{width:100%;height:44px;font:16px Inter,system-ui,sans-serif;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
-#chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:0;background:var(--chip);font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.chip b{font-weight:500;color:var(--soft);font-size:13px}
-.chip[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+/* ---------- header ---------- */
+#top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.tin{max-width:1440px;margin:0 auto;height:var(--top);display:flex;align-items:center;gap:18px;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;flex:none}
+.brand b{font:700 27px/1 var(--serif);letter-spacing:-.02em}
+.brand b i{font-style:normal;color:var(--accent)}
+.dl{font:500 11.5px/1.3 var(--mono);color:var(--soft);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl .live{color:var(--uses)}
+.dl .live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 6px 1px 0;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.grow{flex:1}
+.search{display:flex;align-items:center;gap:8px;height:40px;width:min(360px,34vw);padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);color:var(--soft)}
+.search input{flex:1;border:0;outline:0;background:none;font-size:14.5px;color:var(--ink)}
+.search kbd{font:500 11px var(--mono);border:1px solid var(--line2);border-radius:5px;padding:1px 6px;color:var(--faint)}
+.ib{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);display:none;place-items:center}
+#tabs{display:none}
+
+/* ---------- layout ---------- */
+.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:236px minmax(0,1fr);gap:0 36px;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+#side{position:sticky;top:var(--top);align-self:start;height:calc(100vh - var(--top));overflow-y:auto;padding:22px 0 30px;scrollbar-width:thin}
+.ng{margin:0 0 18px}
+.nh{font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 10px 8px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px;font-weight:500;color:var(--body)}
+.nv:hover{background:var(--chip)}
+.nv .dot{width:8px;height:8px;border-radius:2px;background:var(--c,var(--soft));flex:none}
+.nv span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv b{font:500 11.5px var(--mono);color:var(--faint)}
+.nv[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nv[aria-current=true] b{color:color-mix(in srgb,var(--bg) 65%,var(--ink))}
+.nv[aria-current=true] .dot{background:var(--bg)}
+.sidefoot{margin:22px 10px 0;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--soft)}
+.sidefoot b{color:var(--body);font-weight:600}
+main{padding:26px 0 80px;min-height:70vh}
+
+/* ---------- section headings ---------- */
+.sh{display:flex;align-items:baseline;gap:14px;margin:44px 0 16px;padding-top:12px;border-top:2px solid var(--ink)}
+.sh:first-child{margin-top:0}
+.sh h2{margin:0;font:700 24px/1.15 var(--serif);letter-spacing:-.015em}
+.sh p{margin:0;flex:1;color:var(--soft);font-size:13.5px}
+.sh .go{border:0;background:none;color:var(--accent);font-weight:600;font-size:13.5px;padding:4px 0;white-space:nowrap}
+.sh .go::after{content:" →"}
+.vh{margin:0 0 22px}
+.vh .kick{margin-bottom:8px}
+.vh h1{margin:0;font:700 clamp(32px,4vw,46px)/1.05 var(--serif);letter-spacing:-.025em}
+.vh p{margin:10px 0 0;max-width:62ch;color:var(--body);font-size:15.5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:2px;background:var(--paper)}
+.seg button{border:0;background:none;height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:500;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line2);background:none;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip b{font:500 11px var(--mono);color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 .chip[aria-pressed=true] b{color:var(--accent)}
+.chip.do{border-style:dashed;color:var(--accent)}
+.toolnote{font-size:12.5px;color:var(--soft);margin-left:auto}
 
-/* sections */
-main{padding-top:6px;padding-bottom:48px}
-h2{font-size:19px;font-weight:700;margin:30px 2px 14px;letter-spacing:-.015em}
-.grid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
-@media(min-width:700px){.grid{grid-template-columns:1fr 1fr;gap:22px}}
-@media(min-width:1100px){.grid{grid-template-columns:1fr 1fr 1fr}}
+/* ---------- kicker line, badges ---------- */
+.kick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:500 11px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.kick .sec{color:var(--c);font-weight:600}
+.kick .new{color:var(--accent);font-weight:600}
+.kick .raw{color:var(--faint)}
+.kick i{font-style:normal;color:var(--faint)}
+.bds{display:flex;flex-wrap:wrap;gap:6px}
+.bd{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;background:var(--chip);font-size:12px;color:var(--body);white-space:nowrap}
+.bd b{font:600 12px var(--mono);color:var(--ink)}
+.bd svg{width:13px;height:13px}
+.bd.fr{background:color-mix(in srgb,var(--opensource) 15%,var(--paper));color:var(--opensource);font-weight:600}
+.bd.hn{color:var(--hn)}
+.bd.hn b{color:var(--hn)}
+.rk{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;border-radius:6px;font:600 12px var(--mono);color:var(--bg);background:var(--ink)}
 
-/* cards */
-.card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,32,.05),0 4px 14px rgba(20,24,32,.05)}
-@media(prefers-color-scheme:dark){.card{box-shadow:none;border:1px solid var(--line)}}
-.media{position:relative;aspect-ratio:16/9;background:var(--chip);display:grid;place-items:center;color:var(--c);overflow:hidden}
-.media::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.14}
-.media.ph{aspect-ratio:21/8}
-.media>svg{position:relative;width:38px;height:38px;opacity:.8}
-.media img,.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:var(--chip)}
-.pill{position:absolute;left:12px;top:12px;z-index:2;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--pill);color:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.play{position:absolute;inset:0;z-index:1;border:0;padding:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.35));display:grid;place-items:center}
-.play span{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-.play span::after{content:"";border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #23272f;margin-left:5px}
-.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
-.meta{margin:0;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
-.meta .who{font-weight:500;color:var(--body)}
-.new{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px}
-h3{font-size:18px;line-height:1.35;font-weight:650;margin:0;letter-spacing:-.005em;overflow-wrap:anywhere}
-h3 a{text-decoration:none}
-h3 a:hover{text-decoration:underline;text-underline-offset:3px}
-.sum{margin:0;font-size:15.5px;line-height:1.6;color:var(--body)}
-.hl{margin:0;display:flex;flex-wrap:wrap;gap:6px}
-.topsc{font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:999px;padding:3px 10px}.topsc b{color:var(--ink);font-weight:600}
-/* the row of things a card can open */
-.tabs{display:flex;gap:8px;margin:2px -18px 0;padding:0 18px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar,.strip::-webkit-scrollbar,.shots::-webkit-scrollbar{display:none}
-.tab,.tabs .act{flex:none;white-space:nowrap}
-.tabs.wrap{flex-wrap:wrap;overflow:visible}
-.strip,.shots{scroll-padding:0 18px}
-.tab{height:40px;padding:0 8px 0 13px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
-.tab b{font-size:12px;font-weight:600;color:var(--soft);background:var(--chip);border-radius:10px;padding:1px 7px}
-.tab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:transform .15s}
-.tab[aria-expanded=true]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
-.tab[aria-expanded=true] b{background:var(--card);color:var(--accent)}
-.tab[aria-expanded=true] svg{transform:rotate(180deg)}
-.panel{display:grid;gap:14px;padding-top:2px}
-.panel[hidden]{display:none}
+/* ---------- thumbnails ---------- */
+.th{position:relative;overflow:hidden;background:color-mix(in srgb,var(--c) 12%,var(--chip));display:grid;place-items:center;color:var(--c);border-radius:8px}
+.th>svg{width:30px;height:30px;opacity:.55}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pg{position:absolute;left:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:rgba(10,10,12,.72);display:grid;place-items:center}
+.pg::after{content:"";border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff;margin-left:3px}
+
+/* ---------- front page: lead + top list ---------- */
+.front{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:0 34px}
+.lead{cursor:pointer}
+.lead .th{aspect-ratio:16/9;border-radius:10px}
+.lead .th>svg{width:46px;height:46px}
+.lead .kick{margin:16px 0 8px}
+.lead h3{margin:0;font:700 clamp(28px,3vw,38px)/1.08 var(--serif);letter-spacing:-.022em}
+.lead p.s{margin:12px 0 14px;font-size:16.5px;line-height:1.55;color:var(--body);max-width:62ch}
+.lead.nomedia{padding-top:8px;border-top:1px solid var(--line)}
+.lead.nomedia .kick{margin-top:14px}
+.lead.nomedia h3{font-size:clamp(34px,3.8vw,52px)}
+.toplist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+@media(max-width:1300px){.front{grid-template-columns:minmax(0,1fr)}.toplist{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;margin-top:26px}}
+.tl{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tl .n{font:600 20px/1 var(--serif);color:var(--faint);padding-top:2px}
+.tl h3{margin:6px 0 0;font:600 18px/1.22 var(--serif);letter-spacing:-.01em}
+.tl .th{aspect-ratio:1;border-radius:7px}
+.tl .th>svg{width:22px;height:22px}
+.tl .bds{margin-top:8px}
+
+/* ---------- story card + row ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px 26px}
+.card{display:flex;flex-direction:column;gap:10px;cursor:pointer;min-width:0}
+.card .th{aspect-ratio:16/10}
+.card.nothumb{padding-top:14px;border-top:3px solid var(--c)}
+.card.nothumb h3{font-size:22px}
+.card.nothumb p.s{-webkit-line-clamp:6}
+.card h3{margin:0;font:600 19px/1.22 var(--serif);letter-spacing:-.01em}
+.card p.s{margin:0;color:var(--body);font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card h3 a,.tl h3 a,.lead h3 a,.row h3 a{text-decoration:none}
+.card:hover h3 a,.tl:hover h3 a,.lead:hover h3 a,.row:hover h3 a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:22px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:first-child{padding-top:4px}
+.row h3{margin:6px 0 4px;font:600 20px/1.22 var(--serif);letter-spacing:-.01em}
+.row p.s{margin:0 0 8px;color:var(--body);font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .th{aspect-ratio:4/3}
+.row.nothumb{grid-template-columns:minmax(0,1fr)}
+.day{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:28px 0 8px;display:flex;gap:10px;align-items:center}
+.day::after{content:"";flex:1;height:1px;background:var(--line)}
+.day:first-child{margin-top:0}
+.ranked{counter-reset:r}
+.morebtn{display:flex;justify-content:center;margin-top:22px}
+.morebtn button{height:42px;padding:0 22px;border-radius:21px;border:1px solid var(--line2);background:var(--paper);font-weight:600;font-size:14px}
+
+/* ---------- release strip ---------- */
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.rel{scroll-snap-align:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;box-shadow:var(--shadow)}
+.rel .th{aspect-ratio:16/9;border-radius:0}
+.rel .rb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.rel .mn{font:700 19px/1.15 var(--serif);letter-spacing:-.01em;overflow-wrap:anywhere}
+.rel .mk{font-size:12.5px;color:var(--soft)}
+.rel .bds{margin-top:auto;padding-top:4px}
+.mod{position:absolute;right:8px;top:8px;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(10,10,12,.72);color:#fff;padding:5px 7px;border-radius:5px}
+
+/* ---------- two-column social / live ---------- */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 34px}
+.cols>div>.sh{margin-top:44px}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.mini.nothumb{grid-template-columns:minmax(0,1fr)}
+.mini .mt{font-weight:600;font-size:14.5px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mini .mt.x{font-weight:400;color:var(--body)}
+.mini .mk{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font:500 11.5px var(--mono);color:var(--soft)}
+.mini .mk b{color:var(--ink);font-weight:600}
+.mini .who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:4px}
+.mini .who span{color:var(--soft);font-weight:400}
+.mini .th{aspect-ratio:1;border-radius:7px}
+.mini:hover .mt{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.av{width:20px;height:20px;border-radius:50%;object-fit:cover;background:var(--chip);flex:none}
+.note{margin:10px 0 0;color:var(--soft);font-size:13px}
+
+/* ---------- full posts (Reddit, X) ---------- */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px;align-items:start}
+.post{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);--c:var(--reddit)}
+.post.xp{--c:var(--x)}
+.pm{position:relative;aspect-ratio:16/10;background:#000;display:grid;place-items:center}
+.pm img,.pm video,.pm iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.pm video{object-fit:contain}
+.pm.zoom{cursor:zoom-in;background:var(--chip)}
+.pb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px}
+.pb h3{margin:0;font:600 18px/1.25 var(--serif)}
+.pb h3 a{text-decoration:none}
+.pb h3 a:hover{text-decoration:underline}
+.ptext{margin:0;font-size:14.5px;line-height:1.6;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
+.ptext a{color:var(--x);text-decoration:none}
+.stats{display:flex;flex-wrap:wrap;gap:4px 12px;font:500 12px var(--mono);color:var(--soft)}
+.stats b{color:var(--ink);font-weight:600}
+.stats .pin{color:var(--reddit);font-weight:600}
+.pwho{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600}
+.pwho span{color:var(--soft);font-weight:400}
+.pwho .t{margin-left:auto;font:500 11.5px var(--mono)}
+details.dx{border-top:1px solid var(--line);padding-top:8px}
+details.dx summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--c);list-style:none}
+details.dx summary::-webkit-details-marker{display:none}
+details.dx summary::after{content:" +";font-family:var(--mono)}
+details.dx[open] summary::after{content:" −"}
+details.dx>*:not(summary){margin-top:10px}
+.qt{padding:10px 12px;border-radius:9px;background:var(--chip);border-left:3px solid var(--x);font-size:14px;line-height:1.5;color:var(--body);overflow-wrap:anywhere}
+.qt p{margin:0;white-space:pre-line}
+.qt img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:7px;margin-top:6px}
+.lc{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none}
+.lc b{font-size:14px;line-height:1.35}
+.lc span{font-size:13px;color:var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lc small{font:500 11px var(--mono);color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.act{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--chip);color:var(--accent);font-size:14px;font-weight:500;display:inline-flex;align-items:center;text-decoration:none}
-.src{margin:0;font-size:12.5px;color:var(--soft)}
-.sounds{display:grid;gap:8px}.sounds audio{width:100%;height:40px}
-.panel>.shot{display:block;width:100%}.src a{color:var(--accent);text-decoration:none}
-blockquote{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:15px;line-height:1.5;white-space:pre-line;border-left:3px solid var(--c);overflow-wrap:anywhere}
-.facts{display:grid;gap:4px;margin:0;padding:0;list-style:none}
-.facts li{font-size:14px;line-height:1.45;color:var(--body);padding-left:14px;position:relative}
-.facts li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.6}
-.links{display:flex;flex-wrap:wrap;gap:0 18px;margin:0}
-.links a,.links button{font-size:14px;font-weight:500;color:var(--accent);background:none;border:0;padding:8px 0;text-decoration:none}
+.act{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--paper);font-size:13.5px;font-weight:600;text-decoration:none;color:var(--ink)}
+.act:hover{border-color:var(--ink)}
+.act.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act.acc{color:var(--accent);border-style:dashed}
+.via{margin:0;font-size:12.5px;color:var(--soft)}
+.via a{color:var(--c)}
+.cmts{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.55;color:var(--body)}
+.pinbox{margin-top:30px;padding:18px;border:1px dashed var(--line2);border-radius:12px;display:grid;gap:10px;max-width:640px}
+.pinbox label{font-weight:600}
+.pinbox .r{display:flex;gap:8px}
+.pinbox input{flex:1;height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--paper);font-size:15px}
+.msg{padding:14px 16px;border-radius:10px;background:var(--paper);border:1px solid var(--line);color:var(--body)}
+.msg p{margin:0 0 10px}
+.flash{color:var(--reddit);font-weight:600;margin:0 0 14px}
 
-/* lead story */
-.lead{grid-column:1/-1}
-.lead h3{font-size:21px;line-height:1.25;font-weight:700}
-.lead .sum{font-size:16px}
-@media(min-width:700px){.lead{flex-direction:row}.lead .media{flex:0 0 55%;aspect-ratio:auto;min-height:320px}.lead .body{padding:22px 24px;justify-content:center}.lead h3{font-size:26px}}
-
-/* benchmarks */
-.bench{background:color-mix(in srgb,var(--chip) 55%,var(--card));border-radius:12px;padding:10px 12px}
-.bench>p{font-size:12px;font-weight:600;margin:0 0 2px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
-.br{padding:5px 0}
-.bn{font-size:13px;margin-bottom:4px;color:var(--body)}
-.bl{display:grid;grid-template-columns:minmax(0,1fr) 9ch;align-items:center;gap:10px}
-.bl b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
-.bar{display:block;height:10px;background:var(--chip);border-radius:5px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--c);border-radius:5px}
-.vsn{font-size:12px;color:var(--soft);margin-top:4px}
-.vs .bar{height:6px}.vs .bar i{background:var(--soft);opacity:.55}.vs b{font-size:12px;font-weight:500;color:var(--soft)}
-.br small{display:block;color:var(--soft);font-size:12px;margin-top:3px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:6px}
-.tile{background:var(--chip);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
-.tile b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.tile span,.tile small{font-size:12px;color:var(--soft)}
-.tw{max-width:550px}
-
-/* modality filter and frontier badge */
-#mods{display:flex;gap:8px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none}
-#mods::-webkit-scrollbar{display:none}
-#mods .chip{height:34px;font-size:13px;background:transparent;border:1px solid var(--line)}
-#mods .chip[aria-pressed=true]{background:var(--accent-soft);border-color:transparent}
-.fr{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;text-decoration:none;
- color:var(--opensource);background:color-mix(in srgb,var(--opensource) 14%,var(--card));border-radius:999px;padding:3px 10px}
-.fr svg{width:14px;height:14px}
-
-/* Built with AI notes */
-.notes{margin:0;display:grid;gap:6px;border-left:3px solid color-mix(in srgb,var(--c) 45%,transparent);padding:2px 0 2px 12px}
-.notes div{display:grid;grid-template-columns:3em 1fr;gap:8px;font-size:14.5px;line-height:1.5}
-.notes dt{font-weight:600;color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+/* ---------- reading pane ---------- */
+#scrim{position:fixed;inset:0;z-index:20;background:rgba(8,8,10,.42);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
+#pane{position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(760px,100%);background:var(--paper);box-shadow:-20px 0 60px -20px rgba(0,0,0,.35);transform:translateX(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;display:flex;flex-direction:column}
+#pane.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pbar{flex:none;display:flex;align-items:center;gap:8px;height:56px;padding:0 14px;border-bottom:1px solid var(--line)}
+.pbar .pos{font:500 12px var(--mono);color:var(--soft);margin-right:auto;padding-left:4px}
+.sq{width:38px;height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--paper);display:grid;place-items:center}
+.sq:disabled{opacity:.35;cursor:default}
+#pbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px 28px 60px}
+.dm{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--chip);margin-bottom:18px}
+.dm img,.dm iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.dm.zoom{cursor:zoom-in}
+.play{position:absolute;inset:0;border:0;padding:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.35));display:grid;place-items:center}
+.play span{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.play span::after{content:"";border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #15161a;margin-left:5px}
+#pbody h2.hd{margin:10px 0 12px;font:700 clamp(26px,3.2vw,34px)/1.1 var(--serif);letter-spacing:-.02em}
+#pbody h2.hd a{text-decoration:none}
+#pbody h2.hd a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#pbody .lede{margin:0 0 16px;font:400 18px/1.55 var(--serif);color:var(--body)}
+.rawnote{margin:-6px 0 16px;font-size:12.5px;color:var(--soft)}
+.dsec{margin-top:26px;padding-top:14px;border-top:1px solid var(--line)}
+.dsec>h4{margin:0 0 12px;display:flex;align-items:center;gap:8px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.dsec>h4 b{color:var(--ink)}
+.why{display:grid;gap:6px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:12px;align-items:center;font-size:13.5px}
+.wr span{color:var(--body)}
+.wr .bar{height:6px}
+.wr b{font:600 12.5px var(--mono);text-align:right}
+.wsum{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12.5px;color:var(--soft)}
+.wsum b{font-family:var(--mono);color:var(--ink)}
+.notes{margin:0 0 6px;display:grid;gap:8px;border-left:3px solid var(--c);padding-left:14px}
+.notes div{display:grid;grid-template-columns:3.2em 1fr;gap:8px;font-size:14.5px;line-height:1.5}
+.notes dt{font:600 10.5px/1.9 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .notes dd{margin:0;color:var(--body)}
-.more{display:flex;justify-content:center;margin-top:14px}
-.more button{height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;color:var(--accent)}
-.intro{margin:-6px 0 12px;color:var(--soft);font-size:14px}
-
-/* launch images: uncropped, full width; tap opens the viewer */
-.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 4px;align-items:flex-start;scrollbar-width:none}
-.shot{flex:0 0 100%;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;padding:0;background:#fff;overflow:hidden;cursor:zoom-in}
-.shots.many .shot{flex-basis:88%}
-.shot img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
-.zoom{cursor:zoom-in}
-#lb{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.95);display:flex;flex-direction:column}
-#lb[hidden]{display:none}
-#lbs{flex:1;overflow:auto;display:flex;padding:8px}
-#lbi{flex:none;margin:auto;max-width:100%;max-height:calc(100vh - 80px);background:#fff;border-radius:8px;cursor:zoom-in}
-#lbi.big{max-width:none;max-height:none;width:220%;cursor:zoom-out}
-@media(min-width:900px){#lbi.big{width:160%}}
-.lbbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:12px}
-.lbbar a{color:#cfd6e4;font-size:14px}
-#lbx{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:1}
-
-/* release showcase */
-.show>p{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
-.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
-.strip>*{flex:0 0 78%;max-width:260px;scroll-snap-align:start}
-.tile16{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--chip);display:block}
-.tile16 img,.tile16 video,.tile16 iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
-.tile16 img{background:var(--chip)}
-button.tile16{width:100%;border:0;padding:0;cursor:zoom-in}
-a.tile16 .play{pointer-events:none}
-.tile16 .play span{width:44px;height:44px}
-.tile16 .play span::after{border-width:8px 0 8px 13px;margin-left:4px}
+blockquote{margin:0;padding:12px 14px;border-radius:9px;background:var(--chip);font-size:15px;line-height:1.55;white-space:pre-line;border-left:3px solid var(--c);overflow-wrap:anywhere}
+.facts{display:grid;gap:5px;margin:0 0 12px;padding:0;list-style:none}
+.facts li{font-size:14px;line-height:1.45;color:var(--body);padding-left:16px;position:relative}
+.facts li::before{content:"";position:absolute;left:3px;top:.6em;width:5px;height:5px;border-radius:1px;background:var(--c)}
+.bench{display:grid;gap:10px}
+.br .bn{font-size:13px;color:var(--body);margin-bottom:4px}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) 9ch;align-items:center;gap:10px}
+.bl b{font:600 13.5px var(--mono);text-align:right;white-space:nowrap}
+.bar{display:block;height:9px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:3px}
+.br small{display:block;color:var(--soft);font-size:12px;margin-top:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:4px}
+.tile{background:var(--chip);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:1px}
+.tile b{font:600 17px var(--mono);overflow-wrap:anywhere}
+.tile span,.tile small{font-size:12px;color:var(--soft)}
+.src{margin:10px 0 0;font-size:12.5px;color:var(--soft)}
+.src a{color:var(--accent);text-decoration:none}
+.show{margin-top:16px}
+.show:first-child{margin-top:0}
+.show>p{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--body)}
+.hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.hs>*{flex:0 0 min(260px,78%);scroll-snap-align:start}
+.t16{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--chip);display:block}
+.t16 img,.t16 video,.t16 iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
+.t16 img{background:var(--chip)}
+button.t16{width:100%;border:0;padding:0;cursor:zoom-in}
+a.t16 .play{pointer-events:none}
+.t16 .play span{width:42px;height:42px}
+.t16 .play span::after{border-width:8px 0 8px 13px;margin-left:4px}
 .vt{font-size:13px;line-height:1.35;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vc{font-size:12px;color:var(--soft);margin-top:2px}
-details.bd summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--accent);padding:6px 0}
-details.bd .bench{margin-top:4px}
+.vc a{color:var(--accent)}
+.sounds{display:grid;gap:8px}
+.sounds audio{width:100%;height:40px}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;padding-bottom:6px}
+.shot{flex:0 0 100%;scroll-snap-align:start;border:1px solid var(--line);border-radius:8px;padding:0;background:#fff;overflow:hidden;cursor:zoom-in}
+.shots.many .shot{flex-basis:86%}
+.shot img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.cov{margin:0;padding:0;list-style:none;display:grid}
+.cov li{border-bottom:1px solid var(--line)}
+.cov a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;text-decoration:none;font-size:14px}
+.cov a span{color:var(--soft);font:500 11.5px var(--mono)}
+.cov a:hover b{text-decoration:underline}
+.cov b{font-weight:500}
+.tw{max-width:550px}
 
-.empty{padding:48px 0;max-width:46ch}
-.empty p:first-child{font-size:20px;font-weight:600;margin:0 0 6px}
-.empty p{margin:0;color:var(--soft)}
-footer{padding-bottom:48px;font-size:14px;color:var(--soft)}
-footer summary{cursor:pointer;padding:10px 0}
-footer ul{columns:2 240px;padding-left:18px}
-.bad{color:var(--models)}
-.also{font-size:13px;color:var(--soft);margin:4px 0 0}.also a{color:var(--accent);text-decoration:none}
-footer ul.hc{columns:1;list-style:none;padding:0}footer ul.hc li{padding:4px 0}footer ul.hc li.ok{color:var(--soft)}
-footer h3.hc{font-size:15px;margin:8px 0 4px}footer small{color:var(--soft)}
-
-/* compare two models */
-.tab.cmpo{color:var(--accent);border-style:dashed}
-.tab.cmpo svg{opacity:.9}
-#mods .cmpgo{color:var(--accent);border-style:dashed}
-#cmp{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+/* ---------- compare ---------- */
+#cmp{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 #cmp[hidden]{display:none}
-.cbar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding-top:8px;padding-bottom:8px}
-.cbar h2{flex:1;margin:0;font-size:19px}
-#cmpb{padding-top:14px;padding-bottom:60px;max-width:900px}
+.cbar{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.cbar>div{max-width:940px;margin:0 auto;height:60px;display:flex;align-items:center;gap:12px;padding:0 18px}
+.cbar h2{flex:1;margin:0;font:700 22px var(--serif)}
+#cmpb{max-width:940px;margin:0 auto;padding:18px 18px 70px}
 .picks{display:grid;gap:10px}
-@media(min-width:520px){.picks{grid-template-columns:1fr 1fr}}
+@media(min-width:560px){.picks{grid-template-columns:1fr 1fr}}
 .pick{display:flex;align-items:center;gap:8px}
-.pick select{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:0 10px}
-.lt{flex:none;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--k)}
+.pick select{flex:1;height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);padding:0 10px;font-size:14.5px}
+.lt{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 12px var(--mono);color:#fff;background:var(--k)}
 .ka{--k:var(--ca)}.kb{--k:var(--cb)}
-.csec{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:16px;box-shadow:0 1px 2px rgba(20,24,32,.05),0 4px 14px rgba(20,24,32,.05)}
-@media(prefers-color-scheme:dark){.csec{box-shadow:none;border:1px solid var(--line)}}
-.csec>h3{font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.csec{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+.csec>h3{margin:0 0 12px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .who2{display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--k);padding-top:8px;--c:var(--k)}
-.who2 .tile16{margin-bottom:4px}
-.who2 b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-.who2 span{font-size:12.5px;color:var(--soft);line-height:1.4}
-.who2 .fr{align-self:flex-start;margin-top:2px}
-.crow{padding:8px 0;border-top:1px solid var(--line)}
+.who2 .t16{margin-bottom:4px}
+.who2 b{font:700 17px/1.2 var(--serif);overflow-wrap:anywhere}
+.who2 span{font-size:12.5px;color:var(--soft)}
+.who2 .bd{align-self:flex-start}
+.crow{padding:9px 0;border-top:1px solid var(--line)}
 .crow:first-of-type{border-top:0;padding-top:0}
 .crow>div:first-child{font-size:13.5px;color:var(--body);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
 .crow>div:first-child small{color:var(--soft);font-size:12px}
 .cl{display:grid;grid-template-columns:20px minmax(0,1fr) 8.5ch;align-items:center;gap:8px;margin-top:4px}
-.cl .lt{width:20px;height:20px;font-size:11px}
+.cl .lt{width:20px;height:20px;font-size:10.5px;border-radius:5px}
 .cl .bar i{background:var(--k)}
-.cl b{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+.cl b{font:500 13px var(--mono);text-align:right;white-space:nowrap}
 .cl.win b{font-weight:700}
 .cl.win b::after{content:" \2713";color:var(--k)}
 .cnote{margin:10px 0 0;font-size:12.5px;color:var(--soft)}
-.only{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.35;color:var(--body);overflow-wrap:anywhere}
-.only b{display:block;font-size:15px;color:var(--ink)}
-.only b{font-variant-numeric:tabular-nums;font-weight:600}
-.duo .facts li{font-size:13.5px}
-.cout{border-left:3px solid var(--k);padding-left:12px;margin-top:14px}
+.only{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--body);overflow-wrap:anywhere}
+.only b{display:block;font:600 14px var(--mono);color:var(--ink)}
+.cout{border-left:3px solid var(--k);padding-left:12px;margin-top:14px;--c:var(--k)}
 .cout:first-of-type{margin-top:0}
-.cout>p{margin:0 0 8px;font-size:14px;font-weight:600}
-.cout .strip,.cout .shots{margin-left:-15px;padding-left:15px}
+.cout>p{margin:0 0 8px;font-weight:600}
 .cempty{margin:0;font-size:14px;color:var(--soft)}
 
-/* live from Reddit */
-.rstat{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.rstat span{font-size:12.5px;color:var(--soft);background:var(--chip);border-radius:999px;padding:3px 10px}
-.rstat b{color:var(--ink);font-weight:600}
-.rstat .pin{color:var(--reddit);background:color-mix(in srgb,var(--reddit) 14%,var(--card));font-weight:600}
-.rtext{margin:0;font-size:15px;line-height:1.6;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
-.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}
-.rnote{margin:0;font-size:12.5px;color:var(--soft)}
-.rmsg{background:var(--card);border-radius:18px;padding:16px 18px;color:var(--body);font-size:15px}
-.rmsg p{margin:0 0 10px}
-.rnotes{margin:0;padding-left:20px;display:grid;gap:10px;font-size:14.5px;line-height:1.55;color:var(--body)}
-.rdpin{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:20px;display:grid;gap:8px}
-.rdpin label{font-weight:600;font-size:15px;color:var(--ink)}
-.rdrow{display:flex;gap:8px}
-.rdrow input{flex:1;min-height:40px;font:inherit;font-size:16px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.rmsgline{color:var(--reddit);font-weight:600}
+/* ---------- viewer ---------- */
+#lb{position:fixed;inset:0;z-index:40;background:rgba(8,9,11,.95);display:flex;flex-direction:column}
+#lb[hidden]{display:none}
+#lbs{flex:1;overflow:auto;display:flex;padding:8px}
+#lbi{flex:none;margin:auto;max-width:100%;max-height:calc(100vh - 80px);background:#fff;border-radius:6px;cursor:zoom-in}
+#lbi.big{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+.lbbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.lbbar a{color:#cfd6e4;font-size:14px}
+#lbx{width:42px;height:42px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
 
-/* live from X */
-.xwho{display:inline-flex;align-items:center;gap:6px;min-width:0}
-.xav{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--chip);flex:none}
-.xh{color:var(--soft);font-weight:400}
-.xtext{margin:0;font-size:15.5px;line-height:1.6;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
-.xtext a{color:var(--accent);text-decoration:none}
-.xtext a:hover{text-decoration:underline}
-.xq{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);border-left:3px solid var(--x);display:grid;gap:4px;font-size:14.5px;line-height:1.5;color:var(--body);overflow-wrap:anywhere}
-.xq p{margin:0;white-space:pre-line}
-.xq .who{font-weight:600;color:var(--ink)}
-.xq img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:8px;margin-top:4px}
-.xc{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:color-mix(in srgb,var(--chip) 45%,var(--card))}
-.xc b{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.35}
-.xc span{font-size:13.5px;line-height:1.45;color:var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.xc small{font-size:12px;color:var(--soft)}
+/* ---------- status ---------- */
+.hc{list-style:none;margin:0;padding:0;display:grid}
+.hc li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hc li b{font:600 15px var(--mono);text-align:right}
+.hc li.bad b{color:var(--accent)}
+.hc small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+.srcs{columns:2 300px;column-gap:30px;margin:0;padding:0;list-style:none;font-size:13px}
+.srcs li{break-inside:avoid;padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.srcs li span{color:var(--soft);font:500 11.5px var(--mono);white-space:nowrap}
+.srcs li.bad span{color:var(--accent)}
+.formula{font:500 12.5px/1.7 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--body);overflow-x:auto;white-space:pre}
+.empty{padding:50px 0;max-width:48ch}
+.empty p:first-child{font:600 24px var(--serif);margin:0 0 6px}
+.empty p{margin:0;color:var(--soft)}
+.prose{max-width:68ch;color:var(--body);font-size:15px}
+.prose p{margin:0 0 12px}
+
+/* ---------- small screens ---------- */
+@media(max-width:1020px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ #side{display:none}
+ #tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 max(14px,env(safe-area-inset-left)) 10px}
+ #tabs::-webkit-scrollbar{display:none}
+ #tabs .nv{width:auto;flex:none;height:34px;border:1px solid var(--line2);border-radius:17px;padding:0 12px;font-size:13.5px}
+ #tabs .nv .dot{display:none}
+ #tabs .nv[aria-current=true]{border-color:var(--ink)}
+ html{scroll-padding-top:150px}
+ .front{grid-template-columns:minmax(0,1fr)}
+ .toplist{margin-top:22px}
+}
+@media(max-width:760px){.toplist{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ :root{--top:56px}
+ .tin{gap:10px}
+ .brand b{font-size:24px}
+ .dl{display:none}
+ .ib{display:grid}
+ .search{display:none;position:absolute;left:12px;right:12px;top:8px;width:auto;z-index:2;height:40px}
+ #top.sopen .search{display:flex}
+ main{padding-top:18px}
+ .row{grid-template-columns:minmax(0,1fr) 92px;gap:14px}
+ .row h3{font-size:18px}
+ .tl{grid-template-columns:24px minmax(0,1fr) 72px}
+ .tl h3{font-size:17px}
+ .sh h2{font-size:21px}
+ .sh p{display:none}
+ #pbody{padding:16px 16px 60px}
+ .wr{grid-template-columns:minmax(0,1fr) 70px 46px}
+ .posts{grid-template-columns:minmax(0,1fr)}
+ .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 14px}
+ .card h3{font-size:16.5px}
+ .card p.s{display:none}
+}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}.card p.s{display:-webkit-box}}
+@media(prefers-reduced-motion:reduce){#pane,#scrim{transition:none!important}.dl .live::before{animation:none}}
 </style>
 </head>
 <body>
-<header id="bar">
-  <div class="in">
-    <div class="row">
-      <div class="brand"><h1>AI news</h1><p id="upd">Loading the latest stories…</p></div>
-      <button class="ib" id="sbtn" type="button" aria-label="Search stories" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-    </div>
-    <div id="sbox" hidden><input id="q" type="search" placeholder="Search stories" aria-label="Search stories" autocomplete="off"></div>
-    <div id="chips" role="group" aria-label="Filter by section"></div>
-  </div>
+<header id="top">
+ <div class="tin">
+  <a class="brand" href="./" data-k="all" aria-label="AI news, front page"><b>AI <i>news</i></b></a>
+  <div class="dl" id="upd">Loading…</div>
+  <div class="grow"></div>
+  <label class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">Search stories</span><input id="q" type="search" placeholder="Search stories" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+  <button class="ib" id="sbtn" type="button" aria-label="Search" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+ </div>
+ <nav id="tabs" aria-label="Sections"></nav>
 </header>
-<main class="in" id="main" aria-live="polite"></main>
-<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
-  <div class="lbbar"><a id="lbo" href="#" target="_blank" rel="noopener">Open original</a><button type="button" id="lbx" aria-label="Close">&times;</button></div>
-  <div id="lbs"><img id="lbi" alt="" referrerpolicy="no-referrer"></div>
+<div class="shell">
+ <aside id="side"><nav id="snav" aria-label="Sections"></nav><div class="sidefoot" id="sidefoot"></div></aside>
+ <main id="main" aria-live="polite"></main>
 </div>
+<div id="scrim"></div>
+<aside id="pane" role="dialog" aria-modal="true" aria-label="Story" inert>
+ <div class="pbar">
+  <span class="pos" id="ppos"></span>
+  <button class="sq" type="button" id="pprev" aria-label="Previous story"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="sq" type="button" id="pnext" aria-label="Next story"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="sq" type="button" id="pclose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ </div>
+ <div id="pbody"></div>
+</aside>
 <div id="cmp" hidden role="dialog" aria-modal="true" aria-label="Compare two models">
-  <div class="cbar in"><h2>Compare models</h2><button class="ib" type="button" id="cmpx" aria-label="Close compare">&times;</button></div>
-  <div class="in" id="cmpb"></div>
+ <div class="cbar"><div><h2>Compare models</h2><button class="sq" type="button" id="cmpx" aria-label="Close compare"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+ <div id="cmpb"></div>
 </div>
-<footer class="in"><details><summary>Sources and status</summary><div id="src"></div></details></footer>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
+ <div class="lbbar"><a id="lbo" href="#" target="_blank" rel="noopener">Open original</a><button type="button" id="lbx" aria-label="Close">&times;</button></div>
+ <div id="lbs"><img id="lbi" alt="" referrerpolicy="no-referrer"></div>
+</div>
 <script>
 {
 const CATS=[['models','Model releases'],['uses','Built with AI'],['research','Research'],['industry','Products & industry'],['opensource','Open source & tools'],['robotics','Robotics'],['people','AI figures & interviews']];
+const DESC={models:'New models in every modality from any company, with their benchmark scores and what people made with them.',uses:'Creative and surprising things people built or did with AI.',research:'Papers and results from labs and universities.',industry:'Launches, deals, chips, policy and the business of AI.',opensource:'Open models, libraries and developer tools.',robotics:'Robots, self-driving and embodied AI.',people:'Interviews, essays and talks from the people shaping AI.'};
 const MODS=[['text','Text'],['image','Image'],['video','Video'],['audio','Audio'],['robotics','Robotics'],['3d','3D & world']];
 const KIND={build:'Personal build',impact:'Real-world impact',weird:'Weird & fun',hardware:'Robots & hardware'};
-const NAME=Object.fromEntries(CATS);
+const NAME=Object.fromEntries(CATS),MODNAME=Object.fromEntries(MODS);
 const ICON={
  models:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
  research:'<path d="M9 3h6M10 3v6l-5.2 9.1A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.9L14 9V3"/><path d="M7.5 15h9"/>',
@@ -297,213 +473,326 @@ const ICON={
  opensource:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
  robotics:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/>',
  people:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
- uses:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'};
+ uses:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ reddit:'<circle cx="12" cy="13" r="7"/><path d="M9 14.5c1.6 1.2 4.4 1.2 6 0M12 6l1.2-3 3.3.8"/><circle cx="17.5" cy="4" r="1.2"/>',
+ x:'<path d="M5 4l14 16M19 4L5 20"/>',
+ status:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ home:'<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>'};
+const TROPHY='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let feed={items:[]},cat=store.get('cat')||'all',query='',mod=store.get('mod')||'all';
-if(mod!=='all'&&!MODS.some(m=>m[0]===mod))mod='all';
-if(cat!=='all'&&cat!=='reddit'&&cat!=='x'&&!NAME[cat])cat='all';
+const icon=c=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[c]||ICON.industry}</svg>`;
+const kfmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(n||0);
+const num=s=>{const m=String(s??'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0};
+const pc=p=>Math.max(0,Math.min(100,p));
+
+let feed={items:[]},cat=store.get('cat')||'all',query='',mod=store.get('mod')||'all',sort=store.get('sort')||'top',shown=40;
+if(!['top','imp','new'].includes(sort))sort='top';
+if(mod!=='all'&&!MODNAME[mod])mod='all';
+if(!['all','reddit','x','status'].includes(cat)&&!NAME[cat])cat='all';
 const lastVisit=store.get('lastVisit')||'';
 
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(!(m>=0))return'';if(m<60)return Math.max(m,1)+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
 function dayKey(iso){const d=new Date(iso);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()}
 function dayLabel(iso){const d=new Date(iso),t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const diff=Math.round((t-x)/864e5);return diff===0?'Today':diff===1?'Yesterday':d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}
-const icon=c=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[c]||ICON.industry}</svg>`;
 
-const num=s=>{const m=String(s??'').replace(/,/g,'').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):0};
-const pc=p=>Math.max(0,Math.min(100,p));
+// ---- importance, measured. Same formula as attention() in scripts/update_feed.py; change both together.
+// Every story's signals are things anyone can check: Hacker News points and comments, how many outlets covered it,
+// Reddit upvotes and X likes for it, upvotes, stars and likes where it was posted, the maker's own page, its leaderboard rank.
+const lg=v=>Math.log10(1+Math.max(0,+v||0));
+const SIG=[
+ ['hp','Hacker News points',s=>1.0*lg(s.hp),s=>kfmt(s.hp)],
+ ['hc','Hacker News comments',s=>0.5*lg(s.hc),s=>kfmt(s.hc)],
+ ['cov','Outlets covering it',s=>1.4*Math.log2(Math.max(1,s.cov||1)),s=>s.cov],
+ ['rd','Reddit upvotes',s=>0.8*lg(s.rd),s=>kfmt(s.rd)],
+ ['xl','Likes on X',s=>0.6*lg((s.xl||0)/10),s=>kfmt(s.xl)],
+ ['pu','Hugging Face paper upvotes',s=>0.5*lg(s.pu),s=>kfmt(s.pu)],
+ ['gs','GitHub stars',s=>0.4*lg((s.gs||0)/10),s=>kfmt(s.gs)],
+ ['hl','Hugging Face likes',s=>0.4*lg((s.hl||0)/10),s=>kfmt(s.hl)],
+ ['tier','Source',s=>[0,.6,1][s.tier||0],s=>s.tier===2?"Maker's own page":s.tier===1?'Major newsroom':''],
+ ['fr','Leaderboard rank',s=>s.fr?(s.fr<=3?1.2:s.fr<=5?.8:.4):0,s=>'#'+s.fr]];
+let HALF=48;
+const sigOf=i=>{const s={...(i.sig||{})},l=liveHN[normU(i.u)];if(l&&l.p>(s.hp||0)){s.hp=l.p;s.hc=Math.max(s.hc||0,l.c)}if(i.fr&&i.fr.rank&&!s.fr)s.fr=+i.fr.rank;return s};
+const attention=i=>SIG.reduce((a,x)=>a+x[2](sigOf(i)),0);
+const ageH=i=>Math.max(0,(Date.now()-new Date(i.d))/36e5);
+const rankNow=i=>(attention(i)+.25)*Math.pow(.5,ageH(i)/HALF);
+const byRank=(a,b)=>rankNow(b)-rankNow(a)||(b.d>a.d?1:-1);
+const byAtt=(a,b)=>attention(b)-attention(a)||(b.d>a.d?1:-1);
+const byDate=(a,b)=>b.d>a.d?1:b.d<a.d?-1:byRank(a,b);
+function normU(u){try{const x=new URL(u);return x.hostname.replace(/^www\./,'')+x.pathname.replace(/\/$/,'')}catch(e){return''}}
+// Hacker News, live in the browser: its front page right now (refreshes points for stories on the site, and shows what is rising)
+let liveHN={},hnFront=[],hnAt=0;
+const AIW=/\b(AI|AGI|LLMs?|GPT[\w.-]*|ChatGPT|Claude|Gemini|Llama|DeepSeek|Qwen|Mistral|Grok|OpenAI|Anthropic|DeepMind|Hugging ?Face|agents?|agentic|robots?|robotics|humanoids?|neural|transformers?|diffusion|machine learning|inference|fine-?tun\w*|prompt\w*|Copilot|Cursor|MCP|Ollama|Sora|Veo|Midjourney|chatbots?|Kimi|text-to-\w+|world model)\b/i;
+async function loadHN(){
+ try{const r=await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=60',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  hnFront=(j.hits||[]).filter(h=>AIW.test(h.title||'')).map(h=>({id:h.objectID,t:h.title,u:safe(h.url)||`https://news.ycombinator.com/item?id=${h.objectID}`,p:h.points||0,c:h.num_comments||0,at:h.created_at,dom:h.url?normU(h.url).split('/')[0]:'news.ycombinator.com'}));
+  liveHN={};for(const h of j.hits||[])if(h.url)liveHN[normU(h.url)]={p:h.points||0,c:h.num_comments||0,id:h.objectID};
+  hnAt=Date.now();
+  if(!['reddit','x','status'].includes(cat)&&!curStory&&$('#cmp').hidden)render();
+ }catch(e){}
+}
+
+// ---- pieces of a story
+function topVideo(i){
+ if(/^[\w-]{11}$/.test(i.yt||''))return i.yt;
+ const g=(Array.isArray(i.gal)?i.gal:[]).find(m=>m.t==='yt'&&/^[\w-]{11}$/.test(m.u));if(g)return g.u;
+ const t=(i.c==='models'||!/^https:\/\//i.test(i.img||''))&&Array.isArray(i.demos)&&i.demos.find(v=>/^[\w-]{11}$/.test(v.id));
+ return t?t.id:'';
+}
+const catOf=i=>NAME[i.c]?i.c:'industry';
+const outCount=i=>(i.demos||[]).length+(i.civ||[]).length+(i.gal||[]).filter(m=>m.t!=='img').length;
+const topScore=i=>(i.bench||[]).filter(b=>typeof b.pct==='number').sort((a,b)=>b.pct-a.pct)[0];
+const srcName=i=>String(i.src||'').replace(/ \(via Google News\)$/,'');
+function thumb(i,extra=''){
+ const c=catOf(i),yt=topVideo(i),src=yt?`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`:safe(i.img);
+ return `<div class="th" style="--c:var(--${c})">${icon(c)}${src?`<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(src)}" onerror="this.remove()">`:''}${yt?'<span class="pg" aria-hidden="true"></span>':''}${extra}</div>`;
+}
+const hasThumb=i=>!!(topVideo(i)||safe(i.img));
+function kicker(i,opt={}){
+ const c=catOf(i),isNew=lastVisit&&i.a&&i.a>lastVisit;
+ const sec=c==='uses'&&KIND[i.k]?KIND[i.k]:NAME[c];
+ return `<div class="kick">${opt.nosec?'':`<span class="sec">${esc(sec)}</span><i>/</i>`}<span>${esc(srcName(i))}</span><i>/</i><span>${esc(ago(i.d))}</span>${isNew?'<i>/</i><span class="new">New</span>':''}${i.raw?'<i>/</i><span class="raw" title="Added straight from the source; the summary is the source\'s own opening lines">Just in</span>':''}</div>`;
+}
+function badges(i,max=3){
+ const b=[],s=sigOf(i);
+ if(i.fr&&i.fr.rank)b.push(`<span class="bd fr" title="#${+i.fr.rank} in ${esc(i.fr.board)} on ${esc(i.fr.site)}">${TROPHY}#${+i.fr.rank} ${esc(i.fr.board)}</span>`);
+ const t=topScore(i);if(t)b.push(`<span class="bd">${esc(t.name)} <b>${esc(t.value)}</b></span>`);
+ if(s.hp>=20)b.push(`<span class="bd hn" title="Hacker News points">▲ <b>${kfmt(s.hp)}</b></span>`);
+ if(s.cov>1)b.push(`<span class="bd" title="Outlets that covered it"><b>${s.cov}</b> outlets</span>`);
+ const n=outCount(i);if(n)b.push(`<span class="bd"><b>${n}</b> made with it</span>`);
+ return b.length?`<div class="bds">${b.slice(0,max).join('')}</div>`:'';
+}
+const href=i=>`#story=${encodeURIComponent(i.id)}`;
+const headline=i=>`<a href="${href(i)}" data-go>${esc(i.t)}</a>`;
+function card(i,opt={}){const t=hasThumb(i);return `<article class="card${t?'':' nothumb'}" data-id="${esc(i.id)}" style="--c:var(--${catOf(i)})">${t?thumb(i):''}${kicker(i,opt)}<h3>${headline(i)}</h3>${i.s?`<p class="s">${esc(i.s)}</p>`:''}${badges(i)}</article>`}
+function row(i,opt={}){const t=hasThumb(i);return `<article class="row${t?'':' nothumb'}" data-id="${esc(i.id)}" style="--c:var(--${catOf(i)})"><div>${kicker(i,opt)}<h3>${headline(i)}</h3>${i.s?`<p class="s">${esc(i.s)}</p>`:''}${badges(i,4)}</div>${t?thumb(i):''}</article>`}
+function relCard(i){
+ const t=topScore(i);
+ return `<article class="rel" data-id="${esc(i.id)}" style="--c:var(--models)">${thumb(i,i.mo?`<span class="mod">${esc(MODNAME[i.mo]||i.mo)}</span>`:'')}<div class="rb"><a class="mn" href="${href(i)}" data-go style="text-decoration:none">${esc(i.mn||i.t)}</a><div class="mk">${esc(srcName(i))} · ${esc(ago(i.d))}</div>${badges(i,2)}</div></article>`;
+}
+const sh=(title,sub,k,goLabel)=>`<div class="sh"><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}${k?`<button type="button" class="go" data-k="${k}">${esc(goLabel||'See all')}</button>`:''}</div>`;
+
+// ---- views
+const releases=()=>feed.items.filter(i=>i.c==='models'&&i.mn);
+let nReleases=0;
+function homeView(){
+ const items=feed.items;
+ const ranked=[...items].sort(byRank);
+ const lead=ranked[0],top=ranked.slice(1,6),skip=new Set([lead,...top].map(i=>i.id));
+ let h=`<section class="front"><article class="lead${hasThumb(lead)?'':' nomedia'}" data-id="${esc(lead.id)}" style="--c:var(--${catOf(lead)})">${hasThumb(lead)?thumb(lead):''}${kicker(lead)}<h3>${headline(lead)}</h3>${lead.s?`<p class="s">${esc(lead.s)}</p>`:''}${badges(lead,4)}</article>
+<div class="toplist">${top.map((i,n)=>`<article class="tl" data-id="${esc(i.id)}" style="--c:var(--${catOf(i)})"><span class="n">${n+2}</span><div>${kicker(i)}<h3>${headline(i)}</h3>${badges(i,2)}</div>${thumb(i)}</article>`).join('')}</div></section>`;
+ const rel=releases().sort(byRank).slice(0,12);
+ if(rel.length)h+=sh('Model releases','Ranked by measured attention, newest weighted up.','models','All '+items.filter(i=>i.c==='models').length)+`<div class="strip">${rel.map(relCard).join('')}</div>`;
+ const week=Date.now()-7*864e5,built=items.filter(i=>i.c==='uses'&&!skip.has(i.id)&&new Date(i.d)>week).sort(byRank).slice(0,4);
+ built.forEach(i=>skip.add(i.id));
+ if(built.length)h+=sh('Built with AI','Creative and surprising things people made this week.','uses','All '+items.filter(i=>i.c==='uses').length)+`<div class="grid">${built.map(card).join('')}</div>`;
+ h+=`<div class="cols"><div id="rdblock">${redditBlock()}</div><div id="xblock">${xBlock()}</div><div id="hnblock">${hnBlock()}</div></div>`;
+ const rest=items.filter(i=>!skip.has(i.id)).sort(byDate);
+ h+=sh('Latest','Everything else, newest first.')+dayRows(rest.slice(0,shown))+(rest.length>shown?`<div class="morebtn"><button type="button" id="more">Show ${Math.min(40,rest.length-shown)} more</button></div>`:'');
+ return h;
+}
+function dayRows(list,opt){let h='',day=0;for(const i of list){const k=dayKey(i.d);if(k!==day){h+=(day?'</div>':'')+`<div class="day">${esc(dayLabel(i.d))}</div><div class="rows">`;day=k}h+=row(i,opt)}return h+(day?'</div>':'')}
+function sortTools(extra=''){
+ return `<div class="tools"><div class="seg" role="group" aria-label="Order">${[['top','Top now'],['imp','Most attention'],['new','Newest']].map(([k,n])=>`<button type="button" class="srt" data-s="${k}" aria-pressed="${sort===k}">${n}</button>`).join('')}</div>${extra}<span class="toolnote">${sort==='top'?`Attention, halved every ${HALF} h of age`:sort==='imp'?'Attention, whatever the age':'By publication time'}</span></div>`;
+}
+function sectionView(){
+ const all=feed.items.filter(i=>i.c===cat);
+ let extra='';
+ if(cat==='models'){const mc={};for(const i of all)if(i.mo)mc[i.mo]=(mc[i.mo]||0)+1;
+  extra=`<div class="chips" role="group" aria-label="Kind of model">${nReleases>1?'<button type="button" class="chip do cmpgo">Compare two</button>':''}${[['all','All kinds'],...MODS].map(([k,n])=>`<button type="button" class="chip mod" data-m="${k}" aria-pressed="${mod===k}">${esc(n)}${k==='all'?'':` <b>${mc[k]||0}</b>`}</button>`).join('')}</div>`}
+ const list=all.filter(i=>cat!=='models'||mod==='all'||i.mo===mod).sort(sort==='top'?byRank:sort==='imp'?byAtt:byDate);
+ let h=`<header class="vh" style="--c:var(--${cat})"><div class="kick"><span class="sec">${list.length} stories</span></div><h1>${esc(NAME[cat])}</h1><p>${esc(DESC[cat])}</p></header>`+sortTools(extra);
+ if(!list.length)return h+'<div class="empty"><p>Nothing here.</p><p>Try another kind of model.</p></div>';
+ const vis=list.slice(0,shown);
+ if(sort==='new')h+=dayRows(vis,{nosec:true});
+ else{const [a,...b]=vis;h+=`<div class="grid">${[a,...b.slice(0,5)].map(i=>card(i,{nosec:true})).join('')}</div>`+(b.length>5?`<div class="rows" style="margin-top:26px">${b.slice(5).map(i=>row(i,{nosec:true})).join('')}</div>`:'')}
+ return h+(list.length>shown?`<div class="morebtn"><button type="button" id="more">Show ${Math.min(40,list.length-shown)} more</button></div>`:'');
+}
+function searchView(){
+ const q=query.trim().toLowerCase();
+ const list=feed.items.filter(i=>(cat==='all'||i.c===cat)&&[i.t,i.s,i.src,i.au,i.q,i.mn].join(' ').toLowerCase().includes(q)).sort(byRank);
+ return `<header class="vh"><div class="kick"><span>Search</span></div><h1>“${esc(query.trim())}”</h1><p>${list.length} ${list.length===1?'story':'stories'}${cat!=='all'?' in '+esc(NAME[cat]):''}, ranked by attention now.</p></header>`+
+  (list.length?`<div class="rows">${list.slice(0,120).map(i=>row(i)).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try fewer words or another section.</p></div>');
+}
+function statusView(){
+ const s=feed.sources||{},keys=Object.keys(s),bad=keys.filter(k=>String(s[k]).startsWith('failed'));
+ const h=feed.health&&Array.isArray(feed.health.checks)?feed.health.checks:[];
+ const extra=[...Object.entries(rd.srcs||{}),...Object.entries(xt.srcs||{})];
+ const li=([k,v])=>`<li class="${String(v).startsWith('failed')?'bad':''}">${esc(k)}<span>${esc(v)}</span></li>`;
+ return `<header class="vh"><div class="kick"><span>Under the hood</span></div><h1>Sources and status</h1><p>Updated ${esc(ago(feed.generated||''))}. ${keys.length-bad.length} of ${keys.length} news sources worked on the last run.</p></header>
+<div class="sh"><h2>How stories are ranked</h2></div><div class="prose"><p>The order isn't an opinion, and no AI model sets it. Each story's <b>attention score</b> adds up signals anyone can check. The front page and “Top now” divide it by the story's age: half of it is gone every ${HALF} hours. Your browser recalculates the order every time you open the page, and refreshes the Hacker News points live.</p></div>
+<div class="formula">attention = 1.0·log10(1+HN points) + 0.5·log10(1+HN comments)
+          + 1.4·log2(outlets covering it)
+          + 0.8·log10(1+Reddit upvotes) + 0.6·log10(1+X likes/10)
+          + 0.5·log10(1+HF paper upvotes) + 0.4·log10(1+GitHub stars/10) + 0.4·log10(1+HF likes/10)
+          + 1.0 maker's own page | 0.6 major newsroom
+          + 1.2 leaderboard top 3 | 0.8 top 5 | 0.4 top 10
+top now   = (attention + 0.25) × 0.5^(age in hours / ${HALF})</div>
+<div class="prose" style="margin-top:12px"><p>New stories are collected from the sources every two hours without an AI model, along with their Hacker News, Reddit and X signals. Stories marked “Just in” show the source's own headline and opening lines until the next write-up run (every six hours), where a free AI model adds summaries, benchmark scores and model names. That is all the model does here. Model in use: ${esc(feed.model||'none yet')}.</p></div>
+${h.length?`<div class="sh"><h2>Site check</h2><p>What is still missing. Each run retries these gaps.</p></div><ul class="hc">${h.map(c=>`<li class="${c.n?'bad':''}"><b>${+c.n}</b><div>${esc(c.check)}${c.gave_up?` (${+c.gave_up} given up)`:''}${c.n&&Array.isArray(c.ex)&&c.ex.length?`<small>${c.ex.map(esc).join('; ')}</small>`:''}</div></li>`).join('')}</ul>`:''}
+<div class="sh"><h2>News sources</h2></div><ul class="srcs">${keys.map(k=>li([k,s[k]])).join('')}</ul>
+${extra.length?`<div class="sh"><h2>Reddit and X</h2></div><ul class="srcs">${extra.map(li).join('')}</ul>`:''}`;
+}
+
+// ---- navigation
+function navItems(){
+ const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
+ return [{g:'News'},{k:'all',n:'Front page',c:'ink',b:feed.items.length},...CATS.map(([k,n])=>({k,n,c:k,b:counts[k]||0})),{g:'Social'},{k:'reddit',n:'From Reddit',c:'reddit',b:rdCount()},{k:'x',n:'From X',c:'x',b:xCount()},{g:'About'},{k:'status',n:'Sources & ranking',c:'soft',b:''}];
+}
+function renderNav(){
+ const it=navItems();
+ const btn=x=>`<button type="button" class="nv" data-k="${x.k}" aria-current="${cat===x.k}" style="--c:var(--${x.c})"><i class="dot"></i><span>${esc(x.n)}</span><b>${x.b}</b></button>`;
+ let h='',open=false;
+ for(const x of it){if(x.g){h+=(open?'</div>':'')+`<div class="ng"><div class="nh">${x.g}</div>`;open=true}else h+=btn(x)}
+ $('#snav').innerHTML=h+(open?'</div>':'');
+ $('#tabs').innerHTML=it.filter(x=>!x.g).map(btn).join('');
+ const cur=$('#tabs [aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function render(){
+ nReleases=releases().length;
+ renderNav();
+ const el=$('#main');
+ if(cat==='reddit')el.innerHTML=redditView();
+ else if(cat==='x')el.innerHTML=xView();
+ else if(cat==='status')el.innerHTML=statusView();
+ else if(!feed.items.length)el.innerHTML=`<div class="empty"><p>No stories yet.</p><p>${feedFailed?'Could not load the stories. Reload to try again.':'Loading the latest stories…'}</p></div>`;
+ else if(query.trim())el.innerHTML=searchView();
+ else el.innerHTML=cat==='all'?homeView():sectionView();
+ if(curStory)setPos();
+}
+function go(k){cat=k;shown=40;store.set('cat',cat);if(query){query='';$('#q').value=''}render();window.scrollTo({top:0})}
+
+// ---- reading pane: #story=<id>; opening one pushes history, so Back closes it
+let curStory='';
+const listIds=()=>[...new Set([...document.querySelectorAll('#main [data-id]')].map(e=>e.dataset.id))];
+function setPos(){const ids=listIds(),n=ids.indexOf(curStory);$('#ppos').textContent=n>=0?`${n+1} of ${ids.length}`:'';$('#pprev').disabled=n<=0;$('#pnext').disabled=n<0||n>=ids.length-1}
+function why(i){
+ const s=sigOf(i),rows=SIG.map(([k,label,f,show])=>({k,label,v:f(s),show:s[k]?show(s):''})).filter(x=>x.v>0);
+ const att=attention(i),max=Math.max(...rows.map(r=>r.v),1);
+ const allRank=[...feed.items].sort(byRank).findIndex(x=>x.id===i.id)+1;
+ return `<section class="dsec"><h4>Why it ranks here <span class="rk" title="Rank on the site right now">#${allRank}</span></h4>${rows.length?`<div class="why">${rows.map(r=>`<div class="wr"><span>${esc(r.label)}${r.show?` · <b style="font-family:var(--mono);font-weight:600">${esc(r.show)}</b>`:''}</span><span class="bar" style="--c:var(--accent)"><i style="width:${pc(r.v/max*100)}%"></i></span><b>+${r.v.toFixed(2)}</b></div>`).join('')}</div>`:'<p class="cempty">No outside signals yet: no Hacker News thread, no other outlet and no Reddit or X posts found for it. It ranks on age alone until some appear.</p>'}
+<div class="wsum"><span>Attention <b>${att.toFixed(2)}</b></span><span>Age <b>${Math.round(ageH(i))} h</b></span><span>Top now <b>${rankNow(i).toFixed(2)}</b></span><a href="#" data-k="status" class="go" style="color:var(--accent);text-decoration:none">How ranking works</a></div></section>`;
+}
+function storyHTML(i){
+ const c=catOf(i),yt=topVideo(i);
+ let m='';
+ if(yt)m=`<div class="dm" data-yt="${yt}"><img alt="" src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" onerror="this.remove()"><button type="button" class="play" aria-label="Play video"><span></span></button></div>`;
+ else if(safe(i.img))m=`<div class="dm zoom" data-full="${esc(i.img)}" role="button" tabindex="0" aria-label="View picture full size"><img alt="" referrerpolicy="no-referrer" src="${esc(i.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/9)>.35)this.style.objectFit='contain'" onerror="this.parentElement.remove()"></div>`;
+ const more=(Array.isArray(i.more)?i.more:[]).filter(x=>safe(x.u));
+ const canCmp=i.c==='models'&&i.mn&&nReleases>1;
+ const acts=[`<a class="act pri" href="${esc(safe(i.u))}" target="_blank" rel="noopener">Read the story ↗</a>`,
+  safe(i.lk)&&i.lk!==i.u?`<a class="act" href="${esc(i.lk)}" target="_blank" rel="noopener">Official page</a>`:'',
+  safe(i.hn)?`<a class="act" href="${esc(i.hn)}" target="_blank" rel="noopener">Hacker News discussion</a>`:'',
+  canCmp?`<button type="button" class="act acc cmpo" data-id="${esc(i.id)}">Compare with another model</button>`:''].filter(Boolean);
+ let h=`<div style="--c:var(--${c})">${m}${kicker(i)}<h2 class="hd" id="ph"><a href="${esc(safe(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h2>${badges(i,6)}
+${i.s?`<p class="lede" style="margin-top:14px">${esc(i.s)}</p>`:''}${i.raw?'<p class="rawnote">Just in: this is the source\'s own headline and opening lines. It gets a written summary on the next write-up run.</p>':''}
+${i.how||i.sh?`<dl class="notes">${i.how?`<div><dt>How</dt><dd>${esc(i.how)}</dd></div>`:''}${i.sh?`<div><dt>Why</dt><dd>${esc(i.sh)}</dd></div>`:''}</dl>`:''}
+<div class="acts" style="margin-top:16px">${acts.join('')}</div>`;
+ for(const p of parts(i))h+=`<section class="dsec"><h4>${esc(p.label)}${p.n?` <b>${p.n}</b>`:''}</h4>${p.html}</section>`;
+ const tw=/^https:\/\/(x|twitter)\.com\/\w+\/status\/\d+$/.test(i.tw||'')?i.tw:'';
+ if(more.length||tw)h+=`<section class="dsec"><h4>${more.length?`Also covered by <b>${more.length}</b>`:'Post'}</h4>${more.length?`<ul class="cov">${more.map(x=>{let host='';try{host=new URL(x.u).hostname.replace(/^www\./,'')}catch(e){}return `<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.src)}</b><span>${esc(host)}</span></a></li>`}).join('')}</ul>`:''}${tw?`<div class="acts" style="margin-top:12px"><button type="button" class="act showtw" data-u="${esc(tw)}">Show the post from X</button></div><div class="twbox"></div>`:''}</section>`;
+ return h+why(i)+'</div>';
+}
+function showStory(id){
+ const i=feed.items.find(x=>x.id===id);if(!i){hideStory();return}
+ const was=curStory;curStory=id;
+ if(was!==id){$('#pbody').innerHTML=storyHTML(i);$('#pbody').scrollTop=0}
+ const p=$('#pane');p.classList.add('on');p.inert=false;$('#scrim').classList.add('on');setPos();
+ if(!was)setTimeout(()=>$('#pclose').focus({preventScroll:true}),60);
+ const card=document.querySelector(`#main [data-id="${CSS.escape(id)}"]`);if(card&&!was)lastCard=card;
+}
+let lastCard=null;
+function hideStory(){if(!curStory)return;curStory='';const p=$('#pane');p.classList.remove('on');p.inert=true;$('#scrim').classList.remove('on');setTimeout(()=>{if(!curStory)$('#pbody').innerHTML=''},320);if(lastCard&&document.contains(lastCard))lastCard.querySelector('a[data-go]')?.focus({preventScroll:true});lastCard=null}
+// history: our own entries carry {d: depth}; closing goes back only through entries we made
+const depth=()=>(history.state&&history.state.d)||0;
+function nav(hash){history.pushState({d:depth()+1},'',hash||location.pathname+location.search);route()}
+function closeTo(){if(depth()>0)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}
+function route(){
+ const h=location.hash;
+ if(h.startsWith('#compare=')){const [x,y]=decodeURIComponent(h.slice(9)).split(',');showCompare(x,y)}else hideCompare();
+ if(h.startsWith('#story='))showStory(decodeURIComponent(h.slice(7)));else if(!h.startsWith('#compare='))hideStory();
+ lock();
+}
+function lock(){document.documentElement.classList.toggle('lock',!!curStory||!$('#cmp').hidden||!$('#lb').hidden)}
+function step(d){const ids=listIds(),n=ids.indexOf(curStory);const to=ids[n+d];if(n<0||!to)return;history.replaceState({d:depth()},'','#story='+encodeURIComponent(to));route();
+ const el=document.querySelector(`#main [data-id="${CSS.escape(to)}"]`);if(el){el.scrollIntoView({block:'nearest'});lastCard=el}}
+
+// ---- what a story shows: real output, scores and facts, launch pictures, the post
 function bench(i){
  if(!Array.isArray(i.bench)||!i.bench.length)return'';
- // percentage scores share one 0-100% scale, highest first; other scores are tiles, biggest first
  const bars=i.bench.filter(b=>typeof b.pct==='number').sort((a,b)=>b.pct-a.pct);
  const tiles=i.bench.filter(b=>typeof b.pct!=='number').sort((a,b)=>num(b.value)-num(a.value));
  const rival=b=>{const m=String(b.vs||'').match(/^(.{1,40}?)\s*[:\-–]\s*(\d+(?:\.\d+)?)\s*%/);return m?{n:m[1],p:+m[2]}:null};
- const row=b=>{const r=rival(b);
-  return `<div class="br"><div class="bn">${esc(b.name)}</div><div class="bl"><span class="bar"><i style="width:${pc(b.pct)}%"></i></span><b>${esc(b.value)}</b></div>`+
-   (b.vs?`<small>vs ${esc(r?r.n+' '+r.p+'%':b.vs)}</small>`:'')+`</div>`};
- return `<div class="bench"><p>Benchmarks · highest first</p>${bars.map(row).join('')}`+
-  (tiles.length?`<div class="tiles">${tiles.map(b=>`<div class="tile"><b>${esc(b.value)}</b><span>${esc(b.name)}</span>${b.vs?`<small>${esc(b.vs)}</small>`:''}</div>`).join('')}</div>`:'')+`</div>`;
+ const r=b=>{const x=rival(b);return `<div class="br"><div class="bn">${esc(b.name)}</div><div class="bl"><span class="bar"><i style="width:${pc(b.pct)}%"></i></span><b>${esc(b.value)}</b></div>${b.vs?`<small>vs ${esc(x?x.n+' '+x.p+'%':b.vs)}</small>`:''}</div>`};
+ return `<div class="bench">${bars.map(r).join('')}</div>`+(tiles.length?`<div class="tiles" style="margin-top:10px">${tiles.map(b=>`<div class="tile"><b>${esc(b.value)}</b><span>${esc(b.name)}</span>${b.vs?`<small>${esc(b.vs)}</small>`:''}</div>`).join('')}</div>`:'');
 }
-
-const ytTile=(id,label)=>`<div class="tile16" data-yt="${id}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" onerror="this.style.visibility='hidden'"><button type="button" class="play" aria-label="Play ${esc(label)}"><span></span></button></div>`;
-// a Bluesky post with generated images (open in the viewer) or a video (opens the post)
-// an image or video someone made with the model on Civitai
+const ytTile=(id,label)=>`<div class="t16" data-yt="${id}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" onerror="this.style.visibility='hidden'"><button type="button" class="play" aria-label="Play ${esc(label)}"><span></span></button></div>`;
 function civTile(c){
  const cap=`<div class="vt">${esc(c.t||'No prompt shared')}</div><div class="vc">${esc(c.ch)} · <a href="${esc(c.cv)}" target="_blank" rel="noopener">on Civitai</a></div>`;
- if(c.video)return `<div><div class="tile16"><video src="${esc(c.u)}" controls playsinline muted loop preload="metadata"></video></div>${cap}</div>`;
- return `<div><button type="button" class="tile16 shot1" data-full="${esc(c.u)}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(c.u.replace('/original=true/','/width=450/'))}" onerror="this.closest('.strip>div').remove()"></button>${cap}</div>`;
+ if(c.video)return `<div><div class="t16"><video src="${esc(c.u)}" controls playsinline muted loop preload="metadata"></video></div>${cap}</div>`;
+ return `<div><button type="button" class="t16 shot1" data-full="${esc(c.u)}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(c.u.replace('/original=true/','/width=450/'))}" onerror="this.closest('.hs>div').remove()"></button>${cap}</div>`;
 }
 function bskyTile(v){
  const pics=(Array.isArray(v.img)?v.img:[]).filter(u=>/^https:\/\//.test(u));
  const cap=`<div class="vt">${esc(v.t)}</div><div class="vc">${esc(v.ch)} on Bluesky</div>`;
- if(/^https:\/\//.test(v.vthumb||''))
-  return `<div><a class="tile16" href="${esc(v.bs)}" target="_blank" rel="noopener" aria-label="Play video on Bluesky"><img alt="" loading="lazy" src="${esc(v.vthumb)}" onerror="this.style.visibility='hidden'"><span class="play" aria-hidden="true"><span></span></span></a>${cap}</div>`;
+ if(/^https:\/\//.test(v.vthumb||''))return `<div><a class="t16" href="${esc(v.bs)}" target="_blank" rel="noopener" aria-label="Play video on Bluesky"><img alt="" loading="lazy" src="${esc(v.vthumb)}" onerror="this.style.visibility='hidden'"><span class="play" aria-hidden="true"><span></span></span></a>${cap}</div>`;
  if(!pics.length)return'';
- return `<div><button type="button" class="tile16 shot1" data-full="${esc(pics[0])}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(pics[0])}" onerror="this.closest('.strip>div').remove()"></button>${cap}${pics.length>1?`<div class="vc">${pics.length} images · <a href="${esc(v.bs)}" target="_blank" rel="noopener">see all</a></div>`:''}</div>`;
+ return `<div><button type="button" class="t16 shot1" data-full="${esc(pics[0])}" aria-label="View image full size"><img alt="" loading="lazy" src="${esc(pics[0])}" onerror="this.closest('.hs>div').remove()"></button>${cap}${pics.length>1?`<div class="vc">${pics.length} images · <a href="${esc(v.bs)}" target="_blank" rel="noopener">see all</a></div>`:''}</div>`;
 }
-// what a card can open: each part sits behind a tap so the card itself stays short
 function parts(i){
  const top=topVideo(i);
  const all=(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='yt'?/^[\w-]{11}$/.test(m.u)&&m.u!==top:/^https:\/\//.test(m.u));
- const shots=all.filter(m=>m.t==='img'&&m.u!==i.img&&!/[-_=.](?:w|width)[-_=]?(?:[1-9]\d|[12]\d\d)\b/i.test(m.u)).slice(0,6);
+ const shots=all.filter(m=>m.t==='img'&&m.u!==i.img&&!/[-_=.](?:w|width)[-_=]?(?:[1-9]\d|[12]\d\d)\b/i.test(m.u)&&!/shields\.io|camo\.githubusercontent|badge/i.test(m.u)).slice(0,6);
  const vids=all.filter(m=>m.t==='yt'||m.t==='video').slice(0,6);
  const sounds=all.filter(m=>m.t==='audio').slice(0,6);
  const tests=(Array.isArray(i.demos)?i.demos:[]).filter(v=>v.id?/^[\w-]{11}$/.test(v.id)&&v.id!==top:/^https:\/\/bsky\.app\//.test(v.bs||'')).slice(0,6);
  const civ=(Array.isArray(i.civ)?i.civ:[]).filter(c=>/^https:\/\//.test(c.u||'')&&/^https:\/\/civitai\.com\//.test(c.cv||'')).slice(0,6);
  const apps=(Array.isArray(i.apps)?i.apps:[]).filter(a=>/^https:\/\/huggingface\.co\/spaces\//.test(a.u||'')).slice(0,3);
- const out=[];
- // real output first: that is what shows what the model can do
- const nOut=tests.length+civ.length+vids.length+sounds.length;
+ const out=[],nOut=tests.length+civ.length+vids.length+sounds.length;
  if(nOut||apps.length){let h='';
-  if(tests.length)h+=`<div class="show"><p>Made with ${esc(i.mn||'it')}</p><div class="strip">${tests.map(v=>
-   v.id?`<div>${ytTile(v.id,v.t)}<div class="vt">${esc(v.t)}</div><div class="vc">${esc([v.ch,v.views,v.ago].filter(Boolean).join(' · '))}</div></div>`:bskyTile(v)).join('')}</div></div>`;
-  if(civ.length)h+=`<div class="show"><p>Made by people on Civitai</p><div class="strip">${civ.map(civTile).join('')}</div></div>`;
-  if(vids.length)h+=`<div class="show"><p>Launch videos</p><div class="strip">${vids.map(m=>
-   m.t==='yt'?`<div>${ytTile(m.u,'launch video')}</div>`:`<div><div class="tile16"><video src="${esc(m.u)}" controls playsinline muted preload="none"></video></div></div>`).join('')}</div></div>`;
+  if(tests.length)h+=`<div class="show"><p>Made with ${esc(i.mn||'it')}</p><div class="hs">${tests.map(v=>v.id?`<div>${ytTile(v.id,v.t)}<div class="vt">${esc(v.t)}</div><div class="vc">${esc([v.ch,v.views,v.ago].filter(Boolean).join(' · '))}</div></div>`:bskyTile(v)).join('')}</div></div>`;
+  if(civ.length)h+=`<div class="show"><p>Made by people on Civitai</p><div class="hs">${civ.map(civTile).join('')}</div></div>`;
+  if(vids.length)h+=`<div class="show"><p>Launch videos</p><div class="hs">${vids.map(m=>m.t==='yt'?`<div>${ytTile(m.u,'launch video')}</div>`:`<div><div class="t16"><video src="${esc(m.u)}" controls playsinline muted preload="none"></video></div></div>`).join('')}</div></div>`;
   if(sounds.length)h+=`<div class="show"><p>Samples from the launch</p><div class="sounds">${sounds.map(m=>`<audio controls preload="none" src="${esc(m.u)}"></audio>`).join('')}</div></div>`;
-  if(apps.length)h+=`<div class="show"><p>Try it yourself</p><div class="acts">${apps.map(a=>`<a class="act" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.n)}</a>`).join('')}</div></div>`;
-  out.push({k:'out',label:nOut?'Output':'Try it',n:nOut||apps.length,html:h})}
+  if(apps.length)h+=`<div class="show"><p>Try it yourself</p><div class="acts">${apps.map(a=>`<a class="act" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.n)} ↗</a>`).join('')}</div></div>`;
+  out.push({k:'out',label:nOut?'Real output':'Try it',n:nOut||apps.length,html:h})}
  const facts=Array.isArray(i.facts)?i.facts.filter(Boolean):[];
  if((i.bench&&i.bench.length)||facts.length){
   let host='';try{host=safe(i.bsrc)?new URL(i.bsrc).hostname.replace(/^www\./,''):''}catch(e){}
-  const from=i.bimg&&host?`<p class="src">Read by AI from the maker's chart below. Tap it to check the numbers.</p><button type="button" class="shot" data-full="${esc(i.bsrc)}" aria-label="View the benchmark chart full size"><img alt="Benchmark chart" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.bsrc)}"></button>`:
+  const from=i.bimg&&host?`<p class="src">Read by AI from the maker's chart below. Tap it to check the numbers.</p><button type="button" class="shot" style="margin-top:8px" data-full="${esc(i.bsrc)}" aria-label="View the benchmark chart full size"><img alt="Benchmark chart" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.bsrc)}"></button>`:
    host?`<p class="src">Scores from <a href="${esc(i.bsrc)}" target="_blank" rel="noopener">${esc(host)}</a>${i.bo?'':' (a news report, not the maker)'}</p>`:'';
-  out.push({k:'sc',label:i.bench&&i.bench.length?'Scores':'Facts',n:(i.bench||[]).length||facts.length,
+  out.push({k:'sc',label:i.bench&&i.bench.length?'Benchmarks and facts':'Key facts',n:(i.bench||[]).length||facts.length,
    html:(facts.length?`<ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'')+bench(i)+from})}
- if(shots.length)out.push({k:'pic',label:'Pictures',n:shots.length,html:`<div class="shots${shots.length>1?' many':''}">${shots.map(m=>
-  `<button type="button" class="shot" data-full="${esc(m.u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onload="if(this.naturalWidth<300)this.parentElement.remove()" onerror="this.parentElement.remove()"></button>`).join('')}</div><p class="src">${shots.length>1?'Swipe for more · ':''}Tap to enlarge</p>`});
- if(i.q&&i.c!=='uses')out.push({k:'post',label:'Post',n:0,html:`<blockquote>${esc(i.q)}</blockquote>`});
+ if(shots.length)out.push({k:'pic',label:'Launch pictures',n:shots.length,html:`<div class="shots${shots.length>1?' many':''}">${shots.map(m=>`<button type="button" class="shot" data-full="${esc(m.u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onload="if(this.naturalWidth<300)this.parentElement.remove()" onerror="this.parentElement.remove()"></button>`).join('')}</div>`});
+ if(i.q&&i.c!=='uses')out.push({k:'post',label:'The post',n:0,html:`<blockquote>${esc(i.q)}</blockquote>`});
  return out;
 }
-function notes(i){
- if(!i.how&&!i.sh)return'';
- return `<dl class="notes">${i.how?`<div><dt>How</dt><dd>${esc(i.how)}</dd></div>`:''}${i.sh?`<div><dt>Why</dt><dd>${esc(i.sh)}</dd></div>`:''}</dl>`;
-}
-// the video shown on top of a card: its own, else a launch clip, else a demo of the model's output
-function topVideo(i){
- if(/^[\w-]{11}$/.test(i.yt||''))return i.yt;
- const g=(Array.isArray(i.gal)?i.gal:[]).find(m=>m.t==='yt'&&/^[\w-]{11}$/.test(m.u));
- if(g)return g.u;
- // releases lead with real output, even over an article picture
- const t=(i.c==='models'||!/^https:\/\//i.test(i.img||''))&&Array.isArray(i.demos)&&i.demos.find(v=>/^[\w-]{11}$/.test(v.id));
- return t?t.id:'';
-}
-function media(i,c){
- const pill=`<span class="pill">${esc(c==='uses'&&KIND[i.k]?KIND[i.k]:NAME[c])}</span>`;
- const yt=topVideo(i);
- if(yt)
-  return `<div class="media" data-yt="${yt}">${icon(c)}<img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" onerror="this.remove()">${pill}<button type="button" class="play" aria-label="Play video"><span></span></button></div>`;
- if(/^https:\/\//i.test(i.img||''))
-  return `<div class="media zoom" data-full="${esc(i.img)}" role="button" tabindex="0" aria-label="View picture full size">${icon(c)}<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(i.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/9)>.35)this.style.objectFit='contain'" onerror="this.parentElement.classList.add('ph');this.parentElement.classList.remove('zoom');this.remove()">${pill}</div>`;
- return `<div class="media ph">${icon(c)}${pill}</div>`;
-}
-function card(i,lead){
- const c=NAME[i.c]?i.c:'industry';
- const isNew=lastVisit&&i.a&&i.a>lastVisit;
- const ps=parts(i);
- const more=(Array.isArray(i.more)?i.more:[]).filter(m=>safe(m.u));
- const links=[safe(i.lk)&&i.c==='models'?`<a class="act" href="${esc(i.lk)}" target="_blank" rel="noopener">Official page</a>`:'',
-  safe(i.hn)?`<a class="act" href="${esc(i.hn)}" target="_blank" rel="noopener">Discussion</a>`:'',
-  /^https:\/\/(x|twitter)\.com\/\w+\/status\/\d+$/.test(i.tw||'')?`<button type="button" class="act showtw" data-u="${esc(i.tw)}">Show post from X</button>`:'',
-  ...more.map(m=>`<a class="act" href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.src)}</a>`)].filter(Boolean);
- if(links.length)ps.push({k:'lnk',label:more.length?'Coverage':'Links',n:more.length?links.length:0,html:`<div class="acts">${links.join('')}</div><div class="twbox"></div>`});
- const src=String(i.src||'').replace(/ \(via Google News\)$/,'');
- const who=i.au&&src!==i.au?i.au+' · '+src:src;
- const fr=i.fr&&i.fr.rank?`<a class="fr" href="${esc(safe(i.fr.url))}" target="_blank" rel="noopener" title="Frontier: #${+i.fr.rank} in ${esc(i.fr.board)} on ${esc(i.fr.site)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>#${+i.fr.rank} ${esc(i.fr.board)}</a>`:'';
- const top=(i.bench||[]).filter(b=>typeof b.pct==='number').sort((a,b)=>b.pct-a.pct)[0];
- const canCmp=i.c==='models'&&i.mn&&nReleases>1;
- return `<article class="card${lead?' lead':''}" style="--c:var(--${c})">${media(i,c)}<div class="body">
-<p class="meta"><span class="who">${esc(who)}</span><span class="dot" aria-hidden="true">·</span><span>${esc(ago(i.d))}</span>${isNew?'<span class="new">New</span>':''}</p>
-<h3><a href="${esc(safe(i.u))}" target="_blank" rel="noopener">${esc(i.t)}</a></h3>
-${fr||top?`<p class="hl">${fr}${top?`<span class="topsc">${esc(top.name)} <b>${esc(top.value)}</b></span>`:''}</p>`:''}
-${i.s?`<p class="sum">${esc(i.s)}</p>`:''}${notes(i)}
-${ps.length||canCmp?`<div class="tabs">${ps.map((p,n)=>`<button type="button" class="tab" aria-expanded="false" data-p="${n}">${esc(p.label)}${p.n?`<b>${p.n}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}${canCmp?`<button type="button" class="tab cmpo" data-id="${esc(i.id)}" aria-label="Compare ${esc(i.mn)} with another model">Compare<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M10 20V4M14 20V12M19 20V7"/></svg></button>`:''}</div>${ps.map((p,n)=>`<div class="panel" data-p="${n}" hidden>${p.html}</div>`).join('')}`:''}
-</div></article>`;
-}
 
-function visible(){const q=query.trim().toLowerCase();return feed.items.filter(i=>(cat==='all'||i.c===cat)&&(cat!=='models'||mod==='all'||i.mo===mod)&&(!q||[i.t,i.s,i.src,i.au,i.q].join(' ').toLowerCase().includes(q)))}
-const byImp=(a,b)=>(b.imp||0)-(a.imp||0)||(b.d>a.d?1:b.d<a.d?-1:0);
-function render(){
- nReleases=releases().length;
- const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
- $('#chips').innerHTML=[['all','All'],...CATS,['reddit','From Reddit'],['x','From X']].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cat===k}">${esc(n)} <b>${k==='all'?feed.items.length:k==='reddit'?rdCount():k==='x'?xCount():counts[k]||0}</b></button>`).join('');
- const el=$('#main');
- if(cat==='reddit'){el.innerHTML=redditView();const sel=$('#chips [aria-pressed=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});return}
- if(cat==='x'){el.innerHTML=xView();const sel=$('#chips [aria-pressed=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});return}
- let modRow='';
- if(cat==='models'){const mc={};for(const i of feed.items)if(i.c==='models'&&i.mo)mc[i.mo]=(mc[i.mo]||0)+1;
-  modRow=`<div id="mods" role="group" aria-label="Filter by modality">${nReleases>1?'<button type="button" class="chip cmpgo">Compare two</button>':''}${[['all','All kinds'],...MODS].map(([k,n])=>`<button type="button" class="chip mod" data-m="${k}" aria-pressed="${mod===k}">${esc(n)}${k==='all'?'':` <b>${mc[k]||0}</b>`}</button>`).join('')}</div>`}
- if(!feed.items.length){el.innerHTML=`<div class="empty"><p>No stories yet.</p><p>The news job runs every 3 days. After its first run, stories appear here.</p></div>`;return}
- const list=visible();
- if(!list.length){el.innerHTML=modRow+`<div class="empty"><p>Nothing matches.</p><p>Try another section or clear the search.</p></div>`;return}
- const recent=Date.now()-3*864e5;
- const top=query?[]:list.filter(i=>new Date(i.d)>recent&&i.imp>=4).sort(byImp).slice(0,cat==='all'?8:4);
- const skip=new Set(top.map(i=>i.id));
- let html=top.length?`<h2>Top stories</h2><div class="grid">${top.map((i,n)=>card(i,n===0)).join('')}</div>`:'';
- if(cat==='all'&&!query){
-  const week=Date.now()-7*864e5;
-  const built=list.filter(i=>i.c==='uses'&&!skip.has(i.id)&&new Date(i.d)>week).sort(byImp).slice(0,6);
-  built.forEach(i=>skip.add(i.id));
-  const all=feed.items.filter(i=>i.c==='uses').length;
-  if(built.length)html+=`<h2>Built with AI</h2><p class="intro">Creative and surprising things people made with AI this week.</p><div class="grid">${built.map(i=>card(i,false)).join('')}</div>`+
-   (all>built.length?`<div class="more"><button type="button" class="chip-go" data-k="uses">See all ${all} builds</button></div>`:'');
-  html+=`<div id="rdblock">${redditBlock()}</div>`;
-  html+=`<div id="xblock">${xBlock()}</div>`;
- }
- const rest=list.filter(i=>!skip.has(i.id)).sort((a,b)=>dayKey(b.d)-dayKey(a.d)||byImp(a,b));
- let day=0;
- for(const i of rest){const k=dayKey(i.d);if(k!==day){html+=(day?'</div>':'')+`<h2>${esc(dayLabel(i.d))}</h2><div class="grid">`;day=k}html+=card(i,false)}
- el.innerHTML=modRow+html+(day?'</div>':'');
- const sel=$('#chips [aria-pressed=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});
-}
-function renderSources(){
- const s=feed.sources||{};const keys=Object.keys(s);
- const bad=keys.filter(k=>String(s[k]).startsWith('failed'));
- const h=feed.health&&Array.isArray(feed.health.checks)?feed.health.checks:[];
- const check=h.length?`<h3 class="hc">Site check</h3><p>What is still missing. Each run retries these gaps automatically; "given up" means several tries found nothing.</p><ul class="hc">${h.map(c=>`<li class="${c.n?'bad':'ok'}"><b>${+c.n}</b> ${esc(c.check)}${c.gave_up?` (${+c.gave_up} given up)`:''}${c.n&&Array.isArray(c.ex)&&c.ex.length?`<br><small>${c.ex.map(esc).join('; ')}</small>`:''}</li>`).join('')}</ul>`:'';
- $('#src').innerHTML=check+`<p>Summaries written by ${esc(feed.model||'an AI model')}. ${keys.length-bad.length} of ${keys.length} sources worked on the last run.</p><ul>${keys.map(k=>`<li class="${bad.includes(k)?'bad':''}">${esc(k)}: ${esc(s[k])}</li>`).join('')}</ul>`;
-}
-
-
-// ---- compare two releases: scores lined up, facts and real output side by side
-let nReleases=0,cmpA='',cmpB='';
-const MODNAME=Object.fromEntries(MODS);
-const releases=()=>feed.items.filter(i=>i.c==='models'&&i.mn);
+// ---- compare two releases
+let cmpA='',cmpB='';
 const bkey=n=>String(n||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]/g,'');
 const lowerBetter=n=>/\b(wer|cer|fid|fvd|latency|error rate|loss|perplexity|ppl)\b/i.test(n);
 function pairBench(a,b){
  const A=Array.isArray(a.bench)?a.bench:[],B=Array.isArray(b.bench)?b.bench:[],pairs=[],used=new Set(),hit=new Set();
  for(const x of A){const kx=bkey(x.name);if(!kx)continue;
   let j=B.findIndex((y,n)=>!used.has(n)&&bkey(y.name)===kx);
-  // 'GPQA' and 'GPQA Diamond' are one test; 'DeepSWE' and 'DeepSWE v1.1' may be different versions of it
   if(j<0)j=B.findIndex((y,n)=>{const ky=bkey(y.name),[s,l]=kx.length<ky.length?[kx,ky]:[ky,kx];return !used.has(n)&&s.length>=4&&l.startsWith(s)&&!/\d/.test(l.slice(s.length))});
   if(j>=0){used.add(j);hit.add(x);pairs.push([x,B[j]])}}
  return {pairs,onlyA:A.filter(x=>!hit.has(x)),onlyB:B.filter((y,n)=>!used.has(n))};
 }
 const hasOut=i=>(i.demos||[]).length||(i.civ||[]).length||(i.gal||[]).some(m=>m.t!=='img');
-// the best partner for a model: same kind of model, then shared benchmarks, then scores and output
-function suggest(a){
- let best=null,bs=-1;
- for(const i of releases()){if(i.id===a.id)continue;
-  const sc=(i.mo&&i.mo===a.mo?100:0)+pairBench(a,i).pairs.length*10+((i.bench||[]).length?4:0)+(hasOut(i)?3:0)+(i.imp||0);
-  if(sc>bs){bs=sc;best=i}}
- return best;
-}
+function suggest(a){let best=null,bs=-1;for(const i of releases()){if(i.id===a.id)continue;const sc=(i.mo&&i.mo===a.mo?100:0)+pairBench(a,i).pairs.length*10+((i.bench||[]).length?4:0)+(hasOut(i)?3:0)+attention(i);if(sc>bs){bs=sc;best=i}}return best}
 function picker(k,sel){
  const groups={};for(const i of releases())(groups[i.mo||'']=groups[i.mo||'']||[]).push(i);
- return `<label class="pick"><span class="lt k${k}" aria-hidden="true">${k.toUpperCase()}</span><select data-k="${k}" aria-label="Model ${k.toUpperCase()}">${[...MODS.map(m=>m[0]),''].filter(m=>groups[m]).map(m=>
-  `<optgroup label="${esc(MODNAME[m]||'Other')}">${groups[m].map(i=>`<option value="${esc(i.id)}"${i.id===sel.id?' selected':''}>${esc(i.mn)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+ return `<label class="pick"><span class="lt k${k}" aria-hidden="true">${k.toUpperCase()}</span><select data-k="${k}" aria-label="Model ${k.toUpperCase()}">${[...MODS.map(m=>m[0]),''].filter(m=>groups[m]).map(m=>`<optgroup label="${esc(MODNAME[m]||'Other')}">${groups[m].map(i=>`<option value="${esc(i.id)}"${i.id===sel.id?' selected':''}>${esc(i.mn)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
 }
 function who2(i,k){
- const yt=topVideo(i);
- const pic=safe(i.img)||((Array.isArray(i.gal)?i.gal:[]).find(m=>m.t==='img'&&safe(m.u))||{}).u||'';
- const th=yt?ytTile(yt,i.mn):pic?`<div class="tile16"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(pic)}" onerror="this.style.visibility='hidden'"></div>`:'';
- const src=String(i.src||'').replace(/ \(via Google News\)$/,'');
+ const yt=topVideo(i),pic=safe(i.img);
+ const th=yt?ytTile(yt,i.mn):pic?`<div class="t16"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(pic)}" onerror="this.style.visibility='hidden'"></div>`:'';
  const from=(i.bench||[]).length?(i.bimg?"Scores read from the maker's chart":i.bo?"Scores from the maker's page":'Scores from a news report'):'No scores yet';
- const fr=i.fr&&i.fr.rank?`<span class="fr">#${+i.fr.rank} ${esc(i.fr.board)}</span>`:'';
- return `<div class="who2 k${k}">${th}<b>${esc(i.mn)}</b><span>${esc([MODNAME[i.mo],ago(i.d)].filter(Boolean).join(' · '))}</span><span>${esc(src)}</span><span>${esc(from)}</span>${fr}</div>`;
+ return `<div class="who2 k${k}">${th}<b>${esc(i.mn)}</b><span>${esc([MODNAME[i.mo],ago(i.d)].filter(Boolean).join(' · '))}</span><span>${esc(srcName(i))}</span><span>${esc(from)}</span>${i.fr&&i.fr.rank?`<span class="bd fr">#${+i.fr.rank} ${esc(i.fr.board)}</span>`:''}</div>`;
 }
 function cmpBench(a,b){
  const {pairs,onlyA,onlyB}=pairBench(a,b);
@@ -517,58 +806,38 @@ function cmpBench(a,b){
   h+=`<div class="crow"><div><span>${esc(x.name)}</span>${low?'<small>lower is better</small>':''}</div>${line(x,'a',both?vx:vx/max*100,aw)}${line(y,'b',both?vy:vy/max*100,bw)}</div>`;
  }
  const only=(xs,k)=>`<div class="who2 k${k}">${xs.length?`<ul class="only">${xs.map(x=>`<li>${esc(x.name)} <b>${esc(x.value)}</b></li>`).join('')}</ul>`:'<p class="cempty">None</p>'}</div>`;
- const rest=onlyA.length||onlyB.length?`<div class="crow"><div><span>${pairs.length?'Scores only one of them reports':"No benchmark in common, so the scores can't be lined up"}</span></div><div class="duo">${only(onlyA,'a')}${only(onlyB,'b')}</div></div>`:'';
- return h+rest+
-  (pairs.length?'<p class="cnote">Each maker runs its own tests and settings, so small gaps may not mean much.</p>':'');
+ return h+(onlyA.length||onlyB.length?`<div class="crow"><div><span>${pairs.length?'Scores only one of them reports':"No benchmark in common, so the scores can't be lined up"}</span></div><div class="duo">${only(onlyA,'a')}${only(onlyB,'b')}</div></div>`:'')+(pairs.length?'<p class="cnote">Each maker runs its own tests and settings, so small gaps may not mean much.</p>':'');
 }
-function factsCol(i,k){const f=(Array.isArray(i.facts)?i.facts:[]).filter(Boolean);
- return `<div class="who2 k${k}">${f.length?`<ul class="facts">${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="cempty">No key facts yet.</p>'}</div>`}
-function cmpOut(i,k){const p=parts(i).find(x=>x.k==='out');
- return `<div class="cout k${k}"><p>${esc(i.mn)}</p>${p?p.html:'<p class="cempty">No real output found yet.</p>'}</div>`}
-function linksCol(i,k){const l=[safe(i.lk)?`<a class="act" href="${esc(i.lk)}" target="_blank" rel="noopener">Official page</a>`:'',
- safe(i.u)?`<a class="act" href="${esc(i.u)}" target="_blank" rel="noopener">The story</a>`:''].filter(Boolean);
- return `<div class="who2 k${k}"><div class="acts">${l.join('')}</div></div>`}
 function drawCompare(){
- const a=feed.items.find(i=>i.id===cmpA),b=feed.items.find(i=>i.id===cmpB);
- if(!a||!b){closeCompare();return}
- const hasFacts=(a.facts||[]).length||(b.facts||[]).length;
+ const a=feed.items.find(i=>i.id===cmpA),b=feed.items.find(i=>i.id===cmpB);if(!a||!b)return;
+ const fc=(i,k)=>{const f=(i.facts||[]).filter(Boolean);return `<div class="who2 k${k}">${f.length?`<ul class="facts">${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="cempty">No key facts yet.</p>'}</div>`};
+ const co=(i,k)=>{const p=parts(i).find(x=>x.k==='out');return `<div class="cout k${k}"><p>${esc(i.mn)}</p>${p?p.html:'<p class="cempty">No real output found yet.</p>'}</div>`};
+ const lk=(i,k)=>`<div class="who2 k${k}"><div class="acts">${safe(i.lk)?`<a class="act" href="${esc(i.lk)}" target="_blank" rel="noopener">Official page</a>`:''}<a class="act" href="${esc(safe(i.u))}" target="_blank" rel="noopener">The story</a></div></div>`;
  $('#cmpb').innerHTML=`<div class="picks">${picker('a',a)}${picker('b',b)}</div>`+(a.id===b.id?'<p class="cnote">Pick two different models.</p>':
-  `<section class="csec"><div class="duo">${who2(a,'a')}${who2(b,'b')}</div></section>`+
-  `<section class="csec"><h3>Benchmarks</h3>${cmpBench(a,b)}</section>`+
-  (hasFacts?`<section class="csec"><h3>Key facts</h3><div class="duo">${factsCol(a,'a')}${factsCol(b,'b')}</div></section>`:'')+
-  `<section class="csec"><h3>What they made</h3>${cmpOut(a,'a')}${cmpOut(b,'b')}</section>`+
-  `<section class="csec"><h3>Links</h3><div class="duo">${linksCol(a,'a')}${linksCol(b,'b')}</div></section>`);
+  `<section class="csec"><div class="duo">${who2(a,'a')}${who2(b,'b')}</div></section><section class="csec"><h3>Benchmarks</h3>${cmpBench(a,b)}</section>`+
+  ((a.facts||[]).length||(b.facts||[]).length?`<section class="csec"><h3>Key facts</h3><div class="duo">${fc(a,'a')}${fc(b,'b')}</div></section>`:'')+
+  `<section class="csec"><h3>What they made</h3>${co(a,'a')}${co(b,'b')}</section><section class="csec"><h3>Links</h3><div class="duo">${lk(a,'a')}${lk(b,'b')}</div></section>`);
 }
-const cmpHash=()=>'#compare='+encodeURIComponent(cmpA)+','+encodeURIComponent(cmpB);
-function openCompare(aId,bId){
- const a=feed.items.find(i=>i.id===aId&&i.c==='models'&&i.mn);if(!a)return;
- const b=feed.items.find(i=>i.id===bId&&i.c==='models'&&i.mn&&i.id!==aId)||suggest(a);if(!b)return;
- cmpA=a.id;cmpB=b.id;
- const cm=$('#cmp'),was=cm.hidden;cm.hidden=false;document.body.style.overflow='hidden';
- if(was)history.pushState({cmp:1},'',cmpHash());else history.replaceState({cmp:1},'',cmpHash());
- drawCompare();cm.scrollTop=0;if(was)$('#cmpx').focus();
+const cmpHash=(a,b)=>'#compare='+encodeURIComponent(a)+','+encodeURIComponent(b);
+function showCompare(aId,bId){
+ const a=feed.items.find(i=>i.id===aId&&i.c==='models'&&i.mn);if(!a){hideCompare();return}
+ const b=feed.items.find(i=>i.id===bId&&i.c==='models'&&i.mn&&i.id!==aId)||suggest(a);if(!b){hideCompare();return}
+ const fresh=cmpA!==a.id||cmpB!==b.id;cmpA=a.id;cmpB=b.id;
+ if(location.hash!==cmpHash(cmpA,cmpB))history.replaceState({d:depth()},'',cmpHash(cmpA,cmpB));
+ const cm=$('#cmp'),was=cm.hidden;cm.hidden=false;if(fresh||was)drawCompare();if(was){cm.scrollTop=0;$('#cmpx').focus()}
 }
-function closeCompare(fromHistory){
- const cm=$('#cmp');if(cm.hidden)return;cm.hidden=true;$('#cmpb').innerHTML='';document.body.style.overflow='';
- if(!fromHistory&&history.state&&history.state.cmp)history.back();
- else if(location.hash.startsWith('#compare='))history.replaceState(null,'',location.pathname+location.search);
-}
+function hideCompare(){const cm=$('#cmp');if(cm.hidden)return;cm.hidden=true;$('#cmpb').innerHTML='';cmpA=cmpB=''}
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#cmp select');if(!s)return;
- if(s.dataset.k==='a'){cmpA=s.value;const a=feed.items.find(i=>i.id===cmpA),b0=feed.items.find(i=>i.id===cmpB);
-  // a new first model gets a fitting partner unless the second one is already the same kind of model
-  if(a&&(!b0||b0.id===a.id||b0.mo!==a.mo)){const b=suggest(a);if(b)cmpB=b.id}}else cmpB=s.value;
- history.replaceState({cmp:1},'',cmpHash());drawCompare()});
-$('#cmpx').addEventListener('click',()=>closeCompare());
+ let a=cmpA,b=cmpB;
+ if(s.dataset.k==='a'){a=s.value;const A=feed.items.find(i=>i.id===a),B=feed.items.find(i=>i.id===b);if(A&&(!B||B.id===A.id||B.mo!==A.mo)){const x=suggest(A);if(x)b=x.id}}else b=s.value;
+ history.replaceState({d:depth()},'',cmpHash(a,b));cmpA=a;cmpB=b;drawCompare()});
 
-// ---- From Reddit. The news job gets the configured subreddits' live top posts through mirrors of Reddit
-// (rss2json, with Reddit's own top feed and the Arctic Shift archive as fallbacks), plus what the AINews
-// newsletter's Reddit recap, Bluesky and Hacker News say about them, and saves them in reddit_found.json.
-// The reader's browser also loads the live top posts straight from Reddit when it opens (kept for an hour);
-// live posts bring the real upvotes, videos and pictures and win where both have a post.
-// Posts can also be pinned on this device: paste a link, or share a post from the Reddit app to the installed site.
+// ---- From Reddit. The news job saves the configured subreddits' live top posts (through mirrors of Reddit) and what
+// the AINews newsletter, Bluesky and Hacker News say about them in reddit_found.json. The browser also loads the live
+// top posts straight from Reddit (kept for an hour); live posts win where both have one. Posts can be pinned on this
+// device: paste a link, or share a post from the Reddit app to the installed site (share_target in the manifest).
 const RD_DEFAULT={time:'week',subs:[{name:'accelerate',min:30},{name:'singularity',min:300}],pinned:[]};
-let rd={cfg:RD_DEFAULT,live:[],found:[],posts:[],state:'idle',at:0,sub:'all',failed:[],msg:'',msgAt:0};
-const kfmt=n=>n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(n||0);
+let rd={cfg:RD_DEFAULT,live:[],found:[],posts:[],state:'idle',at:0,sub:'all',failed:[],msg:'',msgAt:0,srcs:{}};
 const YT_ID=/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/;
 const RD_ID=/^[a-z0-9]{4,12}$/;
 const rdCount=()=>rd.state==='loading'&&!rd.posts.length?'…':rd.posts.length;
@@ -590,19 +859,15 @@ function rdPost(d,pinned){
   vid:v&&(v.hls_url||v.fallback_url)?{hls:safe(v.hls_url),mp4:safe(v.fallback_url)}:null,yt,pinned:!!pinned};
 }
 const rdList=j=>j&&j.data&&Array.isArray(j.data.children)?j.data.children.map(c=>c.data):null;
-// Reddit's script form of the same answer (?jsonp=), for when the browser refuses the first two ways
 function rdJsonp(url){return new Promise((ok,no)=>{const cb='rdcb'+Math.random().toString(36).slice(2),s=document.createElement('script');
  const done=()=>{clearTimeout(t);delete window[cb];s.remove()},t=setTimeout(()=>{done();no(new Error('timeout'))},9000);
  window[cb]=j=>{done();ok(j)};s.onerror=()=>{done();no(new Error('blocked'))};s.src=url+'&jsonp='+cb;document.head.appendChild(s)})}
 async function rdGet(path){
  const q=path+(path.includes('?')?'&':'?')+'raw_json=1';
- for(const host of ['https://www.reddit.com','https://api.reddit.com']){
-  try{const r=await fetch(host+q,{credentials:'omit',cache:'no-store'});if(r.ok){const l=rdList(await r.json());if(l)return l}}catch(e){}
- }
+ for(const host of ['https://www.reddit.com','https://api.reddit.com']){try{const r=await fetch(host+q,{credentials:'omit',cache:'no-store'});if(r.ok){const l=rdList(await r.json());if(l)return l}}catch(e){}}
  try{const l=rdList(await rdJsonp('https://www.reddit.com'+q));if(l)return l}catch(e){}
  throw new Error('Reddit did not answer');
 }
-// one list from the found posts, the live ones (which win where both have a post) and this device's pins
 function rdMerge(){
  const pins=new Set(rdPins()),mine=rdMine(),mineK=new Set(mine.map(m=>m.id||m.u)),by=new Map();
  for(const f of rd.found)if(f&&RD_ID.test(f.id||''))by.set(f.id,{id:f.id,sub:String(f.sub||''),t:String(f.t||''),au:String(f.au||''),score:+f.score||0,sc:f.sc==='activity'?'activity':'',nc:+f.nc||0,
@@ -619,31 +884,21 @@ async function loadReddit(force){
  rd.state='loading';rdMerge();redditDone();
  const [c,f]=await Promise.allSettled(['reddit.json','reddit_found.json'].map(n=>fetch(n+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)));
  if(c.value&&Array.isArray(c.value.subs))rd.cfg=c.value;
- if(f.value&&Array.isArray(f.value.posts))rd.found=f.value.posts;
+ if(f.value&&Array.isArray(f.value.posts)){rd.found=f.value.posts;rd.srcs=f.value.sources||{}}
  if(!force&&rd.live.length&&Date.now()-rd.at<36e5){rd.state='ok';rdMerge();return redditDone()}
  rdMerge();redditDone();
  const cfg=rd.cfg,pins=rdPins(),local=new Set(rdMine().map(m=>m.id)),extra=rd.found.map(x=>String(x&&x.id||'')).filter(x=>RD_ID.test(x)&&!pins.includes(x)).slice(0,60);
- const jobs=cfg.subs.map(s=>rdGet(`/r/${encodeURIComponent(s.name)}/top.json?t=${encodeURIComponent(cfg.time||'week')}&limit=25`)
-  .then(list=>list.map(d=>rdPost(d,false)).filter(p=>p&&p.score>=(+s.min||0)).slice(0,12)));
- // pinned posts and the found ones, by id in one go: their real upvotes, pictures and videos
- if(pins.length||extra.length)jobs.push(rdGet('/by_id/'+[...pins,...extra].slice(0,100).map(x=>'t3_'+x).join(',')+'.json')
-  .then(list=>list.map(d=>{const p=rdPost(d,pins.includes(String(d&&d.id)));if(p&&local.has(p.id))p.lp=true;return p}).filter(Boolean)));
+ const jobs=cfg.subs.map(s=>rdGet(`/r/${encodeURIComponent(s.name)}/top.json?t=${encodeURIComponent(cfg.time||'week')}&limit=25`).then(list=>list.map(d=>rdPost(d,false)).filter(p=>p&&p.score>=(+s.min||0)).slice(0,12)));
+ if(pins.length||extra.length)jobs.push(rdGet('/by_id/'+[...pins,...extra].slice(0,100).map(x=>'t3_'+x).join(',')+'.json').then(list=>list.map(d=>{const p=rdPost(d,pins.includes(String(d&&d.id)));if(p&&local.has(p.id))p.lp=true;return p}).filter(Boolean)));
  const res=await Promise.allSettled(jobs);
  rd.failed=cfg.subs.filter((s,n)=>res[n].status!=='fulfilled').map(s=>s.name);
  const got=res.filter(x=>x.status==='fulfilled').flatMap(x=>x.value);
- if(res.some(x=>x.status==='fulfilled')){
-  const seen=new Set(),live=[];
-  for(const p of [...got.filter(p=>p.pinned),...got])if(!seen.has(p.id)){seen.add(p.id);live.push(p)}
-  rd.live=live;rd.at=Date.now();rd.state='ok';
-  store.set('rd2',JSON.stringify({at:rd.at,live}));
- }else rd.state=rd.live.length?'stale':'failed';
+ if(res.some(x=>x.status==='fulfilled')){const seen=new Set(),live=[];for(const p of [...got.filter(p=>p.pinned),...got])if(!seen.has(p.id)){seen.add(p.id);live.push(p)}
+  rd.live=live;rd.at=Date.now();rd.state='ok';store.set('rd2',JSON.stringify({at:rd.at,live}))}
+ else rd.state=rd.live.length?'stale':'failed';
  rdMerge();redditDone();
 }
-function redditDone(){
- const chip=$('#chips [data-k=reddit] b');if(chip)chip.textContent=rdCount();
- if(cat==='reddit')render();else{const b=$('#rdblock');if(b)b.innerHTML=redditBlock()}
-}
-// a Reddit link in any of its shapes: a post's address, a redd.it short link, or the app's share link (/s/…)
+function redditDone(){renderNav();if(cat==='reddit')render();else{const b=$('#rdblock');if(b)b.innerHTML=redditBlock()}}
 function rdParse(s){
  s=String(s||'');let m=s.match(/reddit\.com\/r\/(\w+)\/comments\/([a-z0-9]{4,12})(?:\/([^\s\/?#]*))?/i);
  if(m){let w=m[3]||'';try{w=decodeURIComponent(w)}catch(e){}return{id:m[2].toLowerCase(),sub:m[1],t:slugT(w)}}
@@ -653,11 +908,9 @@ function rdParse(s){
 }
 async function rdPin(raw,title){
  const x=rdParse(raw);
- cat='reddit';store.set('cat',cat);rd.sub='all';
- rd.msgAt=Date.now();
+ cat='reddit';store.set('cat',cat);rd.sub='all';rd.msgAt=Date.now();
  if(!x){rd.msg='That isn’t a link to a Reddit post.';return render()}
- const t=String(title||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();
- if(t.length>3)x.t=t.slice(0,300);
+ const t=String(title||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();if(t.length>3)x.t=t.slice(0,300);
  x.at=new Date().toISOString();
  store.set('rdpins',JSON.stringify([x,...rdMine().filter(m=>(m.id||m.u)!==(x.id||x.u))].slice(0,50)));
  rd.msg='Pinned on this device.';rdMerge();render();window.scrollTo({top:0});
@@ -665,12 +918,7 @@ async function rdPin(raw,title){
  try{const got=(await rdGet(`/by_id/t3_${x.id}.json`)).map(d=>rdPost(d,true)).filter(Boolean).map(p=>({...p,lp:true}));
   if(got.length){rd.live=[...got,...rd.live.filter(p=>p.id!==x.id)];store.set('rd2',JSON.stringify({at:rd.at,live:rd.live}));rdMerge();render()}}catch(e){}
 }
-function rdUnpin(k){
- store.set('rdpins',JSON.stringify(rdMine().filter(m=>(m.id||m.u)!==k)));
- rd.live=rd.live.filter(p=>!(p.id===k&&p.lp));store.set('rd2',JSON.stringify({at:rd.at,live:rd.live}));
- rd.msg='';rdMerge();render();
-}
-// the site was picked in Android's share menu (see share_target in manifest.webmanifest)
+function rdUnpin(k){store.set('rdpins',JSON.stringify(rdMine().filter(m=>(m.id||m.u)!==k)));rd.live=rd.live.filter(p=>!(p.id===k&&p.lp));store.set('rd2',JSON.stringify({at:rd.at,live:rd.live}));rd.msg='';rdMerge();render()}
 function rdShared(){
  const q=new URLSearchParams(location.search),st=q.get('st')||'',sx=q.get('sx')||'',su=q.get('su')||'';
  if(!st&&!sx&&!su)return;
@@ -685,230 +933,212 @@ function rdMixed(list){
 }
 const mdPlain=t=>String(t).replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\((?:[^)]+)\)/g,'$1').replace(/(\*\*|__|~~|`)/g,'').replace(/^#+\s*/gm,'').replace(/^>\s?/gm,'').replace(/&#x200B;/g,'').replace(/\n{3,}/g,'\n\n').trim();
 function rdVia(p){
- const via=(p.via||[]).filter(v=>v.n!=='Pinned'&&safe(v.u));
- if(!via.length)return'';
+ const via=(p.via||[]).filter(v=>v.n!=='Pinned'&&safe(v.u));if(!via.length)return'';
  const name=v=>v.n==='Bluesky'&&v.who?`${v.who} on Bluesky`:v.n==='Hacker News'&&v.points?`Hacker News (${kfmt(v.points)} points)`:v.n==='AINews'?'the AINews newsletter':v.n;
- return `<p class="rnote">Found via ${via.slice(0,3).map(v=>`<a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(name(v))}</a>`).join(', ')}</p>`;
+ return `<p class="via">Found via ${via.slice(0,3).map(v=>`<a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(name(v))}</a>`).join(', ')}</p>`;
 }
+const rdUndated=p=>p.found&&!(p.via||[]).some(v=>v.n!=='Pinned');
 function rdCard(p){
- const pill=p.sub?`<span class="pill">r/${esc(p.sub)}</span>`:'';
  let media='';
  if(p.vid){const hls=p.vid.hls&&document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
-  media=`<div class="media">${pill}<video controls playsinline preload="none" ${/^https:\/\//.test(p.img)?`poster="${esc(p.img)}"`:''} src="${esc(hls?p.vid.hls:p.vid.mp4||p.vid.hls)}"></video></div>`+(hls?'':'<p class="rnote" style="margin:8px 18px 0">No sound in this player: open the post on Reddit to hear it.</p>')}
- else if(p.yt)media=`<div class="media" data-yt="${esc(p.yt)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(p.yt)}/hqdefault.jpg" onerror="this.remove()">${pill}<button type="button" class="play" aria-label="Play video"><span></span></button></div>`;
- else if(p.img)media=`<div class="media zoom" data-full="${esc(p.img)}" role="button" tabindex="0" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/9)>.35)this.style.objectFit='contain'" onerror="this.parentElement.remove()">${pill}</div>`;
+  media=`<div class="pm"><video controls playsinline preload="none" ${/^https:\/\//.test(p.img)?`poster="${esc(p.img)}"`:''} src="${esc(hls?p.vid.hls:p.vid.mp4||p.vid.hls)}"></video></div>`+(hls?'':'<p class="via" style="margin:8px 16px 0">No sound in this player: open the post on Reddit to hear it.</p>')}
+ else if(p.yt)media=`<div class="pm" data-yt="${esc(p.yt)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(p.yt)}/hqdefault.jpg" onerror="this.remove()"><button type="button" class="play" aria-label="Play video"><span></span></button></div>`;
+ else if(p.img)media=`<div class="pm zoom" data-full="${esc(p.img)}" role="button" tabindex="0" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/10)>.35)this.style.objectFit='contain'" onerror="this.parentElement.remove()"></div>`;
  const text=mdPlain(p.text),short=text.length>320?text.slice(0,300).replace(/\s+\S*$/,'')+'…':text;
- const ps=[];
- if(text.length>320)ps.push({label:'Read all',html:`<p class="rtext">${esc(text)}</p>`});
- if(p.notes&&p.notes.length)ps.push({label:'Comments',n:p.notes.length,html:`<ul class="rnotes">${p.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="src">What commenters said, summed up by the AINews newsletter</p>`});
- if(p.gal.length>1)ps.push({label:'Pictures',n:p.gal.length,html:`<div class="shots many">${p.gal.map(u=>`<button type="button" class="shot" data-full="${esc(u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.parentElement.remove()"></button>`).join('')}</div><p class="src">Swipe for more · Tap to enlarge</p>`});
- const acts=[`<a class="act" href="${esc(p.u)}" target="_blank" rel="noopener">${p.v&&!p.vid?'Watch on Reddit':'Open on Reddit'}</a>`,p.link?`<a class="act" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.dom||'Link')}</a>`:'',
-  p.mine?`<button type="button" class="act rdunpin" data-id="${esc(p.id)}">Unpin</button>`:''].filter(Boolean);
+ const dx=[];
+ if(text.length>320)dx.push(`<details class="dx"><summary>Read all</summary><p class="ptext">${esc(text)}</p></details>`);
+ if(p.notes&&p.notes.length)dx.push(`<details class="dx"><summary>What commenters said (${p.notes.length})</summary><ul class="cmts">${p.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="via">Summed up by the AINews newsletter</p></details>`);
+ if(p.gal.length>1)dx.push(`<details class="dx"><summary>All ${p.gal.length} pictures</summary><div class="shots many">${p.gal.map(u=>`<button type="button" class="shot" data-full="${esc(u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.parentElement.remove()"></button>`).join('')}</div></details>`);
+ const acts=[`<a class="act" href="${esc(p.u)}" target="_blank" rel="noopener">${p.v&&!p.vid?'Watch on Reddit':'Open on Reddit'} ↗</a>`,p.link?`<a class="act" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.dom||'Link')} ↗</a>`:'',p.mine?`<button type="button" class="act rdunpin" data-id="${esc(p.id)}">Unpin</button>`:''].filter(Boolean);
  const stat=[p.pinned?`<span class="pin">${p.mine?'Pinned on this device':'Pinned'}</span>`:'',
-  p.stub?'':p.sc==='activity'?`<span title="How busy the post was, as the AINews newsletter counted it"><b>${kfmt(p.score)}</b> activity</span>`:(p.live||!p.found)?`<span><b>${kfmt(p.score)}</b> upvotes</span><span><b>${kfmt(p.nc)}</b> comments</span>`:'',
+  p.stub?'':p.sc==='activity'?`<span title="How busy the post was, as the AINews newsletter counted it"><b>${kfmt(p.score)}</b> activity</span>`:(p.live||!p.found)?`<span>▲ <b>${kfmt(p.score)}</b></span><span><b>${kfmt(p.nc)}</b> comments</span>`:'',
   p.v&&!p.vid?'<span>Video</span>':'',p.flair?`<span>${esc(p.flair.slice(0,40))}</span>`:''].join('');
- const who=[media||!p.sub?'':'r/'+esc(p.sub),p.au?'u/'+esc(p.au):''].filter(Boolean).join(' · ');
- const undated=p.found&&!(p.via||[]).some(v=>v.n!=='Pinned');  // pinned in reddit.json and Reddit hasn't told us when it was posted
- return `<article class="card" style="--c:var(--reddit)">${media}<div class="body">
-<p class="meta">${[who?`<span class="who">${who}</span>`:'',undated?'':`<span>${esc(p.stub?'Pinned '+ago(p.at):ago(p.at))}</span>`].filter(Boolean).join('<span class="dot" aria-hidden="true">·</span>')}</p>
-<h3><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a></h3>
-${stat?`<p class="rstat">${stat}</p>`:''}
-${short?`<p class="rtext">${esc(short)}</p>`:''}${rdVia(p)}
-<div class="tabs wrap">${ps.map((x,n)=>`<button type="button" class="tab" aria-expanded="false" data-p="${n}">${esc(x.label)}${x.n?`<b>${x.n}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}${acts.join('')}</div>${ps.map((x,n)=>`<div class="panel" data-p="${n}" hidden>${x.html}</div>`).join('')}
-</div></article>`;
+ const when=rdUndated(p)?'':(p.stub?'pinned '+ago(p.at):ago(p.at));
+ return `<article class="post">${media}<div class="pb"><div class="pwho">r/${esc(p.sub||'?')}${p.au?`<span>u/${esc(p.au)}</span>`:''}<span class="t">${esc(when)}</span></div>
+<h3><a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.t)}</a></h3>${stat?`<div class="stats">${stat}</div>`:''}${short?`<p class="ptext">${esc(short)}</p>`:''}${rdVia(p)}${dx.join('')}<div class="acts">${acts.join('')}</div></div></article>`;
+}
+function rdMini(p){
+ const pic=p.img||(p.yt?`https://i.ytimg.com/vi/${p.yt}/mqdefault.jpg`:'');
+ return `<a class="mini${pic?'':' nothumb'}" href="${esc(p.u)}" target="_blank" rel="noopener" style="--c:var(--reddit)"><div><div class="mt">${esc(p.t)}</div><div class="mk"><span>r/${esc(p.sub)}</span>${p.stub||p.sc==='activity'||!(p.live||!p.found)?'':`<span>▲ <b>${kfmt(p.score)}</b></span><span><b>${kfmt(p.nc)}</b> comments</span>`}${rdUndated(p)?'':`<span>${esc(ago(p.at))}</span>`}</div></div>${pic?`<div class="th">${icon('reddit')}<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(pic)}" onerror="this.remove()">${p.vid||p.yt?'<span class="pg" aria-hidden="true" style="width:22px;height:22px;left:6px;bottom:6px"></span>':''}</div>`:''}</a>`;
+}
+function redditBlock(){
+ const head=sh(`Top on Reddit`,'',rd.posts.length>5?'reddit':'',`All ${rd.posts.length}`);
+ if(!rd.posts.length)return rd.state==='loading'?head+'<p class="note">Loading posts from Reddit…</p>':'';
+ return head+rdMixed(rd.posts).slice(0,5).map(rdMini).join('')+`<p class="note">Most upvoted this ${esc(rd.cfg.time||'week')} in ${rd.cfg.subs.map(s=>'r/'+esc(s.name)).join(', ')}.</p>`;
 }
 function rdProblem(){
  const subs=rd.cfg.subs.map(s=>`<a class="act" href="https://www.reddit.com/r/${esc(s.name)}/top/?t=${esc(rd.cfg.time||'week')}" target="_blank" rel="noopener">r/${esc(s.name)}</a>`).join('');
- return `<div class="rmsg"><p>Reddit didn't let this browser load its posts. It sometimes blocks VPNs and private browsing; try again later or open them on Reddit.</p><div class="acts">${subs}<button type="button" class="act rdretry">Try again</button></div></div>`;
+ return `<div class="msg"><p>Reddit didn't let this browser load its posts. It sometimes blocks VPNs and private browsing; try again later or open them on Reddit.</p><div class="acts">${subs}<button type="button" class="act rdretry">Try again</button></div></div>`;
 }
-const rdPinForm=()=>`<form class="rdpin" autocomplete="off"><label for="rdlink">Pin a post on this device</label><div class="rdrow"><input id="rdlink" type="text" inputmode="url" placeholder="Paste a Reddit link" enterkeyhint="go" spellcheck="false"><button type="submit" class="act">Pin</button></div><p class="rnote">On Android you can also share a post from the Reddit app to AI news, once the site is on your home screen.</p></form>`;
-function redditBlock(){
- if(!rd.posts.length)return rd.state==='loading'?'<h2>Top on Reddit this week</h2><p class="intro">Loading posts from Reddit…</p>':'';
- const top=rdMixed(rd.posts).slice(0,4),where=rd.cfg.subs.map(s=>'r/'+esc(s.name)).join(', '),liveSaved=rd.live.length||rd.posts.some(p=>p.live);
- return `<h2>Top on Reddit this ${esc(rd.cfg.time||'week')}</h2><p class="intro">${liveSaved?`The most upvoted in ${where}, fetched live for the site and refreshed in your browser when it can.`:`Big posts found by the news job through the AINews newsletter, Bluesky and Hacker News.`}</p><div class="grid">${top.map(rdCard).join('')}</div>`+
-  (rd.posts.length>top.length?`<div class="more"><button type="button" class="chip-go" data-k="reddit">See all ${rd.posts.length} posts</button></div>`:'');
-}
+const rdPinForm=()=>`<form class="pinbox" autocomplete="off"><label for="rdlink">Pin a post on this device</label><div class="r"><input id="rdlink" type="text" inputmode="url" placeholder="Paste a Reddit link" enterkeyhint="go" spellcheck="false"><button type="submit" class="act pri">Pin</button></div><p class="via">On Android you can also share a post from the Reddit app to AI news, once the site is on your home screen.</p></form>`;
 function redditView(){
  const names=rd.cfg.subs.map(s=>s.name),low=Object.fromEntries(names.map(s=>[s.toLowerCase(),s]));
  const key=p=>low[String(p.sub).toLowerCase()]||'other';
  const counts={};for(const p of rd.posts){const k=key(p);counts[k]=(counts[k]||0)+1}
  const subs=[...names.map(x=>[x,'r/'+x]),...(counts.other?[['other','Other subreddits']]:[])];
  if(rd.sub!=='all'&&!subs.some(([k])=>k===rd.sub))rd.sub='all';
- const row=`<div id="mods" role="group" aria-label="Filter by subreddit">${[['all','All subreddits'],...subs].map(([k,n])=>`<button type="button" class="chip rsub" data-r="${esc(k)}" aria-pressed="${rd.sub===k}">${esc(n)}${k==='all'?'':` <b>${counts[k]||0}</b>`}</button>`).join('')}</div>`;
- const msg=rd.msg&&Date.now()-rd.msgAt<1e4?`<p class="intro rmsgline" role="status">${esc(rd.msg)}</p>`:'';
- if(!rd.posts.length)return row+msg+(rd.state==='loading'?'<div class="empty"><p>Loading…</p><p>Your browser is getting the top posts from Reddit.</p></div>':`<h2>From Reddit</h2>${rdProblem()}`)+rdPinForm();
+ const head=`<header class="vh" style="--c:var(--reddit)"><div class="kick"><span class="sec">${rd.posts.length} posts</span></div><h1>From Reddit</h1><p>The most upvoted posts this ${esc(rd.cfg.time||'week')} in ${names.map(n=>'r/'+esc(n)).join(' and ')}, fetched live where Reddit allows it.</p></header>`;
+ const tools=`<div class="tools"><div class="chips" role="group" aria-label="Subreddit">${[['all','All subreddits'],...subs].map(([k,n])=>`<button type="button" class="chip rsub" data-r="${esc(k)}" aria-pressed="${rd.sub===k}">${esc(n)}${k==='all'?'':` <b>${counts[k]||0}</b>`}</button>`).join('')}</div></div>`;
+ const msg=rd.msg&&Date.now()-rd.msgAt<1e4?`<p class="flash" role="status">${esc(rd.msg)}</p>`:'';
+ if(!rd.posts.length)return head+msg+(rd.state==='loading'?'<div class="empty"><p>Loading…</p><p>Your browser is getting the top posts from Reddit.</p></div>':rdProblem())+rdPinForm();
  const q=query.trim().toLowerCase();
  const list=rdMixed(rd.posts).filter(p=>(rd.sub==='all'||key(p)===rd.sub)&&(!q||(p.t+' '+p.text).toLowerCase().includes(q)));
- const retry='<button type="button" class="act rdretry">Try again</button>';
- const note=rd.state==='stale'?`<p class="intro">Reddit didn't answer just now, so the live posts are from ${esc(ago(new Date(rd.at).toISOString()))}. ${retry}</p>`:
-  rd.state==='failed'?`<p class="intro">Reddit didn't let this browser load live posts, so these are the ones fetched by the news job (live top posts when available, plus the AINews newsletter, Bluesky and Hacker News). ${retry}</p>`:
-  rd.failed.length?`<p class="intro">Reddit didn't send ${rd.failed.map(x=>'r/'+esc(x)).join(', ')} this time.</p>`:'';
- return row+msg+`<h2>Top this ${esc(rd.cfg.time||'week')}</h2>${note}`+(list.length?`<div class="grid">${list.map(rdCard).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try another subreddit or clear the search.</p></div>')+rdPinForm();
+ const retry='<button type="button" class="act rdretry" style="margin-left:6px">Try again</button>';
+ const note=rd.state==='stale'?`<p class="note" style="margin:0 0 16px">Reddit didn't answer just now, so the live posts are from ${esc(ago(new Date(rd.at).toISOString()))}. ${retry}</p>`:
+  rd.state==='failed'?`<p class="note" style="margin:0 0 16px">Reddit didn't let this browser load live posts, so these are the ones the news job saved. ${retry}</p>`:
+  rd.failed.length?`<p class="note" style="margin:0 0 16px">Reddit didn't send ${rd.failed.map(x=>'r/'+esc(x)).join(', ')} this time.</p>`:'';
+ return head+tools+msg+note+(list.length?`<div class="posts">${list.map(rdCard).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try another subreddit or clear the search.</p></div>')+rdPinForm();
 }
 
-// ---- From X. The news job reads each configured account's newest original posts from X's public web
-// client (no paid API or login needed) and saves them in x_found.json, with full text, links, pictures,
-// videos, quoted posts, cards and like/reply/repost/view counts. The daily run refreshes them.
+// ---- From X: each configured account's newest original posts, saved by the news job in x_found.json
 const X_DEFAULT={days:14,min:20,accounts:[]};
-let xt={cfg:X_DEFAULT,posts:[],state:'idle',acct:'all',at:''};
+let xt={cfg:X_DEFAULT,posts:[],state:'idle',acct:'all',at:'',srcs:{}};
 const X_ID=/^\d{5,25}$/;
 const xCount=()=>xt.state==='loading'&&!xt.posts.length?'…':xt.posts.length;
 const xtHandle=a=>String(a&&typeof a==='object'?a.handle:a||'').replace(/^@/,'').trim();
-const xtCfgHandles=()=>(xt.cfg.accounts||[]).map(xtHandle).filter(Boolean);
 const xLinkText=t=>String(t||'').split(/(https?:\/\/[^\s<]+)/g).map((s,n)=>n%2?`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:esc(s)).join('');
 const xMedia=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
 function xtNormalize(p){
- const q=p.q&&typeof p.q==='object'?p.q:null;
- const card=p.card&&typeof p.card==='object'?p.card:null;
- const art=p.art&&typeof p.art==='object'?p.art:null;
- const vid=p.vid&&typeof p.vid==='object'&&(safe(p.vid.mp4)||safe(p.vid.hls))
-  ?{mp4:safe(p.vid.mp4),hls:safe(p.vid.hls),thumb:xMedia(p.vid.thumb),gif:!!p.vid.gif,ms:+p.vid.ms||0}:null;
+ const q=p.q&&typeof p.q==='object'?p.q:null,card=p.card&&typeof p.card==='object'?p.card:null,art=p.art&&typeof p.art==='object'?p.art:null;
+ const vid=p.vid&&typeof p.vid==='object'&&(safe(p.vid.mp4)||safe(p.vid.hls))?{mp4:safe(p.vid.mp4),hls:safe(p.vid.hls),thumb:xMedia(p.vid.thumb),gif:!!p.vid.gif,ms:+p.vid.ms||0}:null;
  const id=String(p.id||''),h=String(p.h||'');
- return {id,h,an:String(p.an||h),av:xMedia(p.av),at:String(p.at||''),
-  u:safe(p.u)||(X_ID.test(id)?`https://x.com/${h||'i'}/status/${id}`:''),
+ return {id,h,an:String(p.an||h),av:xMedia(p.av),at:String(p.at||''),u:safe(p.u)||(X_ID.test(id)?`https://x.com/${h||'i'}/status/${id}`:''),
   t:String(p.t||''),text:String(p.text||''),likes:+p.likes||0,replies:+p.replies||0,reposts:+p.reposts||0,quotes:+p.quotes||0,views:+p.views||0,
-  img:xMedia(p.img),gal:Array.isArray(p.gal)?p.gal.map(xMedia).filter(Boolean).slice(0,10):[],vid,
-  link:safe(p.link),dom:String(p.dom||''),yt:/^[\w-]{11}$/.test(p.yt||'')?p.yt:'',
+  img:xMedia(p.img),gal:Array.isArray(p.gal)?p.gal.map(xMedia).filter(Boolean).slice(0,10):[],vid,link:safe(p.link),dom:String(p.dom||''),yt:/^[\w-]{11}$/.test(p.yt||'')?p.yt:'',
   card:card?{title:String(card.title||''),desc:String(card.desc||''),img:xMedia(card.img),u:safe(card.u),dom:String(card.dom||'')}:null,
   art:art?{title:String(art.title||''),desc:String(art.desc||''),img:xMedia(art.img),u:safe(art.u)}:null,
   q:q?{h:String(q.h||''),an:String(q.an||q.h||''),t:String(q.t||''),u:safe(q.u),img:xMedia(q.img)}:null};
 }
 async function loadX(){
  xt.state='loading';xDone();
- try{
-  const [c,f]=await Promise.allSettled(['x.json','x_found.json'].map(n=>fetch(n+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)));
+ try{const [c,f]=await Promise.allSettled(['x.json','x_found.json'].map(n=>fetch(n+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)));
   if(c.status==='fulfilled'&&c.value&&Array.isArray(c.value.accounts))xt.cfg=c.value;
-  const fv=f.status==='fulfilled'?f.value:null;
-  const raw=fv&&Array.isArray(fv.posts)?fv.posts:[];
-  xt.posts=raw.filter(p=>p&&X_ID.test(String(p.id||''))).map(xtNormalize);
-  xt.at=(fv&&fv.generated)||'';
+  const fv=f.status==='fulfilled'?f.value:null,raw=fv&&Array.isArray(fv.posts)?fv.posts:[];
+  xt.posts=raw.filter(p=>p&&X_ID.test(String(p.id||''))).map(xtNormalize);xt.at=(fv&&fv.generated)||'';xt.srcs=(fv&&fv.sources)||{};
   xt.state=xt.posts.length?'ok':fv?'empty':'failed';
  }catch(e){xt.state='failed'}
  xDone();
 }
-function xDone(){
- const chip=$('#chips [data-k=x] b');if(chip)chip.textContent=xCount();
- if(cat==='x')render();else{const b=$('#xblock');if(b)b.innerHTML=xBlock()}
-}
-// posts from all accounts mixed fairly: each one's best first, then each one's second best, and so on
-function xMixed(list){
- const rank={},n={};
- for(const p of [...list].sort((a,b)=>b.likes-a.likes)){const k=p.h.toLowerCase();n[k]=(n[k]||0)+1;rank[p.id]=n[k]}
- return [...list].sort((a,b)=>rank[a.id]-rank[b.id]||b.likes-a.likes);
-}
+function xDone(){renderNav();if(cat==='x')render();else{const b=$('#xblock');if(b)b.innerHTML=xBlock()}}
+// X ranks by engagement per hour of age, so a fresh post with real traction beats an old giant
+const xHot=p=>(p.likes+2*p.reposts+p.replies)/Math.pow(Math.max(1,(Date.now()-new Date(p.at))/36e5)+2,1.1);
+function xMixed(list){const rank={},n={};for(const p of [...list].sort((a,b)=>b.likes-a.likes)){const k=p.h.toLowerCase();n[k]=(n[k]||0)+1;rank[p.id]=n[k]}return [...list].sort((a,b)=>rank[a.id]-rank[b.id]||b.likes-a.likes)}
 function xCard(p){
- const pill=p.h?`<span class="pill">@${esc(p.h)}</span>`:'';
  let media='';
- if(p.vid){
-  const src=p.vid.mp4||p.vid.hls,poster=p.vid.thumb||p.img;
-  media=`<div class="media">${pill}<video controls playsinline referrerpolicy="no-referrer" ${p.vid.gif?'loop autoplay muted':''} preload="none" ${poster?`poster="${esc(poster)}"`:''} src="${esc(src)}"></video></div>`;
- }else if(p.img){
-  media=`<div class="media zoom" data-full="${esc(p.img)}" role="button" tabindex="0" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/9)>.35)this.style.objectFit='contain'" onerror="this.parentElement.remove()">${pill}</div>`;
- }
+ if(p.vid){const src=p.vid.mp4||p.vid.hls,poster=p.vid.thumb||p.img;media=`<div class="pm"><video controls playsinline ${p.vid.gif?'loop autoplay muted':''} preload="none" ${poster?`poster="${esc(poster)}"`:''} src="${esc(src)}"></video></div>`}
+ else if(p.img)media=`<div class="pm zoom" data-full="${esc(p.img)}" role="button" tabindex="0" aria-label="View picture full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" onload="if(Math.abs(this.naturalWidth/this.naturalHeight-16/10)>.35)this.style.objectFit='contain'" onerror="this.parentElement.remove()"></div>`;
  const text=p.text||'',short=text.length>380?text.slice(0,340).replace(/\s+\S*$/,'')+'…':text;
- const ps=[];
- if(text.length>380)ps.push({label:'Read all',html:`<p class="xtext">${xLinkText(text)}</p>`});
- if(p.gal.length>1)ps.push({label:'Pictures',n:p.gal.length,html:`<div class="shots many">${p.gal.map(u=>`<button type="button" class="shot" data-full="${esc(u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.parentElement.remove()"></button>`).join('')}</div><p class="src">Swipe for more · Tap to enlarge</p>`});
- const acts=[`<a class="act" href="${esc(p.u)}" target="_blank" rel="noopener">Open on X</a>`,
-  p.link?`<a class="act" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.dom||'Link')}</a>`:'',
-  p.art&&p.art.u?`<a class="act" href="${esc(p.art.u)}" target="_blank" rel="noopener">Read article</a>`:''].filter(Boolean);
+ const dx=[];
+ if(text.length>380)dx.push(`<details class="dx"><summary>Read all</summary><p class="ptext">${xLinkText(text)}</p></details>`);
+ if(p.gal.length>1)dx.push(`<details class="dx"><summary>All ${p.gal.length} pictures</summary><div class="shots many">${p.gal.map(u=>`<button type="button" class="shot" data-full="${esc(u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.parentElement.remove()"></button>`).join('')}</div></details>`);
+ const acts=[`<a class="act" href="${esc(p.u)}" target="_blank" rel="noopener">Open on X ↗</a>`,p.link?`<a class="act" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.dom||'Link')} ↗</a>`:'',p.art&&p.art.u?`<a class="act" href="${esc(p.art.u)}" target="_blank" rel="noopener">Read article ↗</a>`:''].filter(Boolean);
  const qt=p.q?(p.q.t.length>300?p.q.t.slice(0,280).replace(/\s+\S*$/,'')+'…':p.q.t):'';
- const q=p.q?`<div class="xq"><p><span class="who">${esc(p.q.an||p.q.h)}</span> <span class="xh">@${esc(p.q.h)}</span></p>${qt?`<p>${xLinkText(qt)}</p>`:''}${p.q.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.q.img)}" onerror="this.remove()">`:''}</div>`:'';
- const cblock=p.card&&(p.card.title||p.card.desc)?`<a class="xc" href="${esc(p.card.u||p.u)}" target="_blank" rel="noopener"><b>${esc(p.card.title||p.card.dom||'Link')}</b>${p.card.desc?`<span>${esc(p.card.desc)}</span>`:''}${p.card.dom?`<small>${esc(p.card.dom)}</small>`:''}</a>`:'';
- const who=`${p.av?`<img class="xav" alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.av)}">`:''}<span class="who">${esc(p.an||p.h)}</span><span class="xh">@${esc(p.h)}</span>`;
- const stats=[p.likes?`<span><b>${kfmt(p.likes)}</b> likes</span>`:'',p.reposts?`<span><b>${kfmt(p.reposts)}</b> reposts</span>`:'',p.replies?`<span><b>${kfmt(p.replies)}</b> replies</span>`:'',p.views?`<span><b>${kfmt(p.views)}</b> views</span>`:''].join('');
- return `<article class="card" style="--c:var(--x)">${media}<div class="body">
-<p class="meta"><span class="xwho">${who}</span><span class="dot" aria-hidden="true">·</span><span>${esc(ago(p.at))}</span></p>
-${short?`<p class="xtext">${xLinkText(short)}</p>`:''}${q}${cblock}
-${stats?`<p class="rstat">${stats}</p>`:''}
-<div class="tabs wrap">${ps.map((x,n)=>`<button type="button" class="tab" aria-expanded="false" data-p="${n}">${esc(x.label)}${x.n?`<b>${x.n}</b>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`).join('')}${acts.join('')}</div>${ps.map((x,n)=>`<div class="panel" data-p="${n}" hidden>${x.html}</div>`).join('')}
-</div></article>`;
+ const q=p.q?`<div class="qt"><p><b>${esc(p.q.an||p.q.h)}</b> <span style="color:var(--soft)">@${esc(p.q.h)}</span></p>${qt?`<p>${xLinkText(qt)}</p>`:''}${p.q.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.q.img)}" onerror="this.remove()">`:''}</div>`:'';
+ const cb=p.card&&(p.card.title||p.card.desc)?`<a class="lc" href="${esc(p.card.u||p.u)}" target="_blank" rel="noopener"><b>${esc(p.card.title||p.card.dom||'Link')}</b>${p.card.desc?`<span>${esc(p.card.desc)}</span>`:''}${p.card.dom?`<small>${esc(p.card.dom)}</small>`:''}</a>`:'';
+ const stats=[p.likes?`<span>♥ <b>${kfmt(p.likes)}</b></span>`:'',p.reposts?`<span><b>${kfmt(p.reposts)}</b> reposts</span>`:'',p.replies?`<span><b>${kfmt(p.replies)}</b> replies</span>`:'',p.views?`<span><b>${kfmt(p.views)}</b> views</span>`:''].join('');
+ return `<article class="post xp">${media}<div class="pb"><div class="pwho">${p.av?`<img class="av" alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.av)}">`:''}${esc(p.an||p.h)}<span>@${esc(p.h)}</span><span class="t">${esc(ago(p.at))}</span></div>
+${short?`<p class="ptext">${xLinkText(short)}</p>`:''}${q}${cb}${stats?`<div class="stats">${stats}</div>`:''}${dx.join('')}<div class="acts">${acts.join('')}</div></div></article>`;
+}
+function xMini(p){
+ const pic=(p.vid&&p.vid.thumb)||p.img;
+ return `<a class="mini${pic?'':' nothumb'}" href="${esc(p.u)}" target="_blank" rel="noopener" style="--c:var(--x)"><div><div class="who">${p.av?`<img class="av" alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.av)}">`:''}${esc(p.an||p.h)}<span>@${esc(p.h)}</span></div><div class="mt x">${esc((p.text||p.t).slice(0,220))}</div><div class="mk"><span>♥ <b>${kfmt(p.likes)}</b></span>${p.views?`<span><b>${kfmt(p.views)}</b> views</span>`:''}<span>${esc(ago(p.at))}</span></div></div>${pic?`<div class="th">${icon('x')}<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(pic)}" onerror="this.remove()">${p.vid?'<span class="pg" aria-hidden="true" style="width:22px;height:22px;left:6px;bottom:6px"></span>':''}</div>`:''}</a>`;
 }
 function xBlock(){
- if(!xt.posts.length)return xt.state==='loading'?'<h2>Top on X</h2><p class="intro">Loading posts from X…</p>':'';
- const top=xMixed(xt.posts).slice(0,4);
- return `<h2>Top on X</h2><p class="intro">The most-liked recent posts from the AI labs, builders and researchers the news job follows on X.</p><div class="grid">${top.map(xCard).join('')}</div>`+
-  (xt.posts.length>top.length?`<div class="more"><button type="button" class="chip-go" data-k="x">See all ${xt.posts.length} posts</button></div>`:'');
+ const head=sh('Rising on X','',xt.posts.length>5?'x':'',`All ${xt.posts.length}`);
+ if(!xt.posts.length)return xt.state==='loading'?head+'<p class="note">Loading posts from X…</p>':'';
+ return head+[...xt.posts].sort((a,b)=>xHot(b)-xHot(a)).slice(0,5).map(xMini).join('')+'<p class="note">The fastest-growing posts from the labs, builders and researchers the news job follows.</p>';
 }
 function xView(){
- const posts=xt.posts;
- const counts={};for(const p of posts){const k=p.h.toLowerCase();counts[k]=(counts[k]||0)+1}
+ const posts=xt.posts,counts={};for(const p of posts){const k=p.h.toLowerCase();counts[k]=(counts[k]||0)+1}
  const handles=[],seen=new Set();
- for(const h of xtCfgHandles()){const k=h.toLowerCase();if(counts[k]&&!seen.has(k)){seen.add(k);handles.push([k,h])}}
+ for(const h of (xt.cfg.accounts||[]).map(xtHandle).filter(Boolean)){const k=h.toLowerCase();if(counts[k]&&!seen.has(k)){seen.add(k);handles.push([k,h])}}
  for(const p of posts){const k=p.h.toLowerCase();if(!seen.has(k)){seen.add(k);handles.push([k,p.h])}}
  if(xt.acct!=='all'&&!handles.some(([k])=>k===xt.acct))xt.acct='all';
- const row=handles.length?`<div id="mods" role="group" aria-label="Filter by account">${[['all','All accounts'],...handles.map(([k,h])=>[k,'@'+h,counts[k]])].map(([k,n,c])=>`<button type="button" class="chip xacct" data-r="${esc(k)}" aria-pressed="${xt.acct===k}">${esc(n)}${k==='all'?'':` <b>${c||0}</b>`}</button>`).join('')}</div>`:'';
- if(!posts.length)return row+(xt.state==='loading'?'<div class="empty"><p>Loading…</p><p>The posts saved by the news job are on their way.</p></div>':`<h2>From X</h2><div class="rmsg"><p>No X posts saved yet. The news job checks the accounts in <code>docs/x.json</code> every day; they appear here after its next run.</p></div>`);
+ const head=`<header class="vh" style="--c:var(--x)"><div class="kick"><span class="sec">${posts.length} posts</span>${xt.at?`<i>/</i><span>refreshed ${esc(ago(xt.at))}</span>`:''}</div><h1>From X</h1><p>Original posts from the AI labs, builders and researchers the news job follows. They're ranked by engagement per hour, so a new post that's taking off comes first.</p></header>`;
+ const tools=handles.length?`<div class="tools"><div class="chips" role="group" aria-label="Account">${[['all','All accounts'],...handles.map(([k,h])=>[k,'@'+h,counts[k]])].map(([k,n,c])=>`<button type="button" class="chip xacct" data-r="${esc(k)}" aria-pressed="${xt.acct===k}">${esc(n)}${k==='all'?'':` <b>${c||0}</b>`}</button>`).join('')}</div></div>`:'';
+ if(!posts.length)return head+(xt.state==='loading'?'<div class="empty"><p>Loading…</p></div>':'<div class="msg"><p>No X posts saved yet. The news job checks the accounts in docs/x.json; they appear here after its next run.</p></div>');
  const q=query.trim().toLowerCase();
- const list=xMixed(posts).filter(p=>(xt.acct==='all'||p.h.toLowerCase()===xt.acct)&&(!q||[p.t,p.text,p.an,p.h].join(' ').toLowerCase().includes(q)));
- return row+`<h2>From X</h2><p class="intro">The newest original posts from the AI labs, builders and researchers the news job follows${xt.at?` · refreshed ${esc(ago(xt.at))}`:''}.</p>`+
-  (list.length?`<div class="grid">${list.map(xCard).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try another account or clear the search.</p></div>');
+ const list=[...posts].sort((a,b)=>xHot(b)-xHot(a)).filter(p=>(xt.acct==='all'||p.h.toLowerCase()===xt.acct)&&(!q||[p.t,p.text,p.an,p.h].join(' ').toLowerCase().includes(q)));
+ return head+tools+(list.length?`<div class="posts">${list.map(xCard).join('')}</div>`:'<div class="empty"><p>Nothing matches.</p><p>Try another account or clear the search.</p></div>');
 }
 
+// ---- Hacker News right now (live in the browser)
+function hnBlock(){
+ if(!hnFront.length)return'';
+ return sh('On Hacker News now','')+hnFront.slice(0,5).map(h=>`<a class="mini nothumb" href="${esc(h.u)}" target="_blank" rel="noopener" style="--c:var(--hn)"><div><div class="mt">${esc(h.t)}</div><div class="mk"><span style="color:var(--hn)">▲ <b style="color:var(--hn)">${kfmt(h.p)}</b></span><span><a href="https://news.ycombinator.com/item?id=${esc(h.id)}" target="_blank" rel="noopener" style="color:inherit"><b>${kfmt(h.c)}</b> comments</a></span><span>${esc(h.dom)}</span><span>${esc(ago(h.at))}</span></div></div></a>`).join('')+`<p class="note">AI stories on the Hacker News front page, live as of ${new Date(hnAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}.</p>`;
+}
+
+// ---- viewer
 let twLoading=null;
 function loadTwitter(){return twLoading||(twLoading=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
+function openViewer(src){if(!/^https:\/\//.test(src))return;const im=$('#lbi');im.classList.remove('big');im.src=src;$('#lbo').href=src;$('#lb').hidden=false;history.pushState({d:depth()+1,viewer:1},'');lock();$('#lbx').focus()}
+function closeViewer(fromHistory){const lb=$('#lb');if(lb.hidden)return;lb.hidden=true;$('#lbi').removeAttribute('src');lock();if(!fromHistory&&history.state&&history.state.viewer)history.back()}
+window.addEventListener('popstate',()=>{if(!(history.state&&history.state.viewer))closeViewer(true);route()});
 
-function openViewer(src){
- if(!/^https:\/\//.test(src))return;
- const lb=$('#lb'),im=$('#lbi');im.classList.remove('big');im.src=src;$('#lbo').href=src;lb.hidden=false;
- document.body.style.overflow='hidden';history.pushState({viewer:1},'');$('#lbx').focus();
-}
-function closeViewer(fromHistory){
- const lb=$('#lb');if(lb.hidden)return;lb.hidden=true;$('#lbi').removeAttribute('src');document.body.style.overflow=$('#cmp').hidden?'':'hidden';
- if(!fromHistory&&history.state&&history.state.viewer)history.back();
-}
-window.addEventListener('popstate',()=>{const st=history.state||{};if(!st.viewer)closeViewer(true);if(!st.viewer&&!st.cmp)closeCompare(true)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#lb').hidden)closeViewer();else closeCompare()}
- if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.media.zoom')){e.preventDefault();openViewer(e.target.dataset.full)}});
-document.addEventListener('click',e=>{
- const tab=e.target.closest('.tab:not(.cmpo)');
- if(tab){const art=tab.closest('article'),open=tab.getAttribute('aria-expanded')!=='true';
-  art.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-expanded','false'));
-  art.querySelectorAll('.panel').forEach(p=>p.hidden=true);
-  if(open){tab.setAttribute('aria-expanded','true');const p=art.querySelector(`.panel[data-p="${tab.dataset.p}"]`);p.hidden=false;
-   if(p.getBoundingClientRect().bottom>innerHeight)p.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  return}
- if(e.target.closest('#lb')){
-  if(e.target.id==='lbi'){e.target.classList.toggle('big');return}
-  if(e.target.closest('#lbo'))return;
-  closeViewer();return}
- const z=e.target.closest('.shot,.shot1,.media.zoom');
- if(z&&!e.target.closest('.play')){openViewer(z.dataset.full);return}
- const co=e.target.closest('.cmpo');
- if(co){openCompare(co.dataset.id);return}
- if(e.target.closest('.cmpgo')){const l=visible().filter(i=>i.c==='models'&&i.mn),a=l.find(i=>(i.bench||[]).length)||l[0]||releases()[0];if(a)openCompare(a.id);return}
- const rs=e.target.closest('.chip.rsub');
- if(rs){rd.sub=rs.dataset.r;render();return}
- const xa=e.target.closest('.chip.xacct');
- if(xa){xt.acct=xa.dataset.r;render();return}
- if(e.target.closest('.rdretry')){loadReddit(true);return}
- const up=e.target.closest('.rdunpin');
- if(up){rdUnpin(up.dataset.id);return}
- const mb=e.target.closest('.chip.mod');
- if(mb){mod=mb.dataset.m;store.set('mod',mod);render();return}
- const chip=e.target.closest('.chip,.chip-go');
- if(chip){cat=chip.dataset.k;store.set('cat',cat);render();window.scrollTo({top:0});return}
- const play=e.target.closest('.play');
- if(play){const box=play.parentElement,id=box.dataset.yt;if(!/^[\w-]{11}$/.test(id))return;
-  box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
- const tw=e.target.closest('.showtw');
- if(tw){const box=tw.closest('.panel').querySelector('.twbox'),u=tw.dataset.u;tw.remove();
-  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
-  box.innerHTML=`<div class="tw"><blockquote class="twitter-tweet" data-dnt="true" data-theme="${dark?'dark':'light'}"><a href="${esc(u)}">Loading post…</a></blockquote></div>`;
-  loadTwitter().then(()=>window.twttr&&window.twttr.widgets.load(box)).catch(()=>{box.innerHTML=`<p class="links"><a href="${esc(u)}" target="_blank" rel="noopener">Open the post on X</a></p>`})}
+// ---- events
+document.addEventListener('keydown',e=>{
+ const typing=e.target.matches&&e.target.matches('input,textarea,select');
+ if(e.key==='Escape'){if(!$('#lb').hidden)closeViewer();else if(!$('#cmp').hidden||curStory)closeTo();else if(typing&&query){query='';e.target.value='';render()}return}
+ if(typing)return;
+ if(e.key==='/'&&!curStory){e.preventDefault();$('#top').classList.add('sopen');$('#q').focus();return}
+ if(curStory&&$('#cmp').hidden&&$('#lb').hidden){if(e.key==='ArrowRight'||e.key==='j'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'||e.key==='k'){e.preventDefault();step(-1)}}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.zoom')){e.preventDefault();openViewer(e.target.dataset.full)}
 });
-$('#sbtn').addEventListener('click',()=>{const b=$('#sbox'),open=b.hidden;b.hidden=!open;$('#sbtn').setAttribute('aria-expanded',String(open));if(open)$('#q').focus();else if(query){query='';$('#q').value='';render()}});
-$('#q').addEventListener('input',e=>{query=e.target.value;render()});
-document.addEventListener('submit',e=>{const f=e.target.closest('form.rdpin');if(!f)return;e.preventDefault();const i=f.querySelector('input');rdPin(i.value);i.value=''});
-rdShared();
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.closest('#lb')){if(t.id==='lbi'){t.classList.toggle('big');return}if(t.closest('#lbo'))return;closeViewer();return}
+ const play=t.closest('.play');
+ if(play&&play.tagName==='BUTTON'){const box=play.parentElement,id=box.dataset.yt;if(!/^[\w-]{11}$/.test(id||''))return;box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
+ const z=t.closest('.shot,.shot1,.zoom');if(z&&z.dataset.full){openViewer(z.dataset.full);return}
+ const k=t.closest('[data-k]');
+ if(k&&!t.closest('#cmp')){e.preventDefault();if(curStory||!$('#cmp').hidden){history.replaceState(null,'',location.pathname+location.search);route()}if(k.dataset.k==='all'&&cat==='all'&&!query){window.scrollTo({top:0,behavior:'smooth'});return}go(k.dataset.k);$('#top').classList.remove('sopen');return}
+ const a=t.closest('a');
+ if(a&&a.hasAttribute('data-go')){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openFrom(a.closest('[data-id]'));return}
+ if(a)return;
+ const co=t.closest('.cmpo');if(co){nav(cmpHash(co.dataset.id,''));return}
+ if(t.closest('.cmpgo')){const l=feed.items.filter(i=>i.c==='models'&&i.mn&&(mod==='all'||i.mo===mod)).sort(byRank),x=l.find(i=>(i.bench||[]).length)||l[0];if(x)nav(cmpHash(x.id,''));return}
+ if(t.closest('#cmpx')){closeTo();return}
+ if(t.closest('#pclose')||t.id==='scrim'){closeTo();return}
+ if(t.closest('#pprev')){step(-1);return}
+ if(t.closest('#pnext')){step(1);return}
+ const srt=t.closest('.srt');if(srt){sort=srt.dataset.s;store.set('sort',sort);shown=40;render();return}
+ const mb=t.closest('.chip.mod');if(mb){mod=mb.dataset.m;store.set('mod',mod);shown=40;render();return}
+ const rs=t.closest('.chip.rsub');if(rs){rd.sub=rs.dataset.r;render();return}
+ const xa=t.closest('.chip.xacct');if(xa){xt.acct=xa.dataset.r;render();return}
+ if(t.closest('.rdretry')){loadReddit(true);return}
+ const up=t.closest('.rdunpin');if(up){rdUnpin(up.dataset.id);return}
+ if(t.closest('#more')){shown+=40;render();return}
+ const tw=t.closest('.showtw');
+ if(tw){const box=tw.closest('.dsec').querySelector('.twbox'),u=tw.dataset.u;tw.remove();const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  box.innerHTML=`<div class="tw"><blockquote class="twitter-tweet" data-dnt="true" data-theme="${dark?'dark':'light'}"><a href="${esc(u)}">Loading post…</a></blockquote></div>`;
+  loadTwitter().then(()=>window.twttr&&window.twttr.widgets.load(box)).catch(()=>{box.innerHTML=`<p class="src"><a href="${esc(u)}" target="_blank" rel="noopener">Open the post on X</a></p>`});return}
+ if(t.closest('details,summary,button,input,select,label,video,audio'))return;
+ const c=t.closest('#main [data-id]');if(c&&!getSelection().toString()){openFrom(c)}
+});
+function openFrom(el){if(!el)return;lastCard=el;const id=el.dataset.id;if(curStory){history.replaceState({d:depth()},'','#story='+encodeURIComponent(id));route()}else nav('#story='+encodeURIComponent(id))}
+$('#sbtn').addEventListener('click',()=>{const h=$('#top'),open=!h.classList.contains('sopen');h.classList.toggle('sopen',open);$('#sbtn').setAttribute('aria-expanded',String(open));if(open)$('#q').focus()});
+$('#q').addEventListener('input',e=>{query=e.target.value;shown=40;render()});
+$('#q').addEventListener('blur',()=>{if(!query)$('#top').classList.remove('sopen')});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.pinbox');if(!f)return;e.preventDefault();const i=f.querySelector('input');rdPin(i.value);i.value=''});
 
+// ---- start
+let feedFailed=false;
+function header(){
+ const n=lastVisit?feed.items.filter(i=>i.a&&i.a>lastVisit).length:0;
+ const d=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ $('#upd').innerHTML=feed.generated?`${esc(d)} · <span class="live">Updated ${esc(ago(feed.generated))}</span>${n?` · ${n} new since your last visit`:''}`:'Waiting for the first update';
+ $('#sidefoot').innerHTML=feed.generated?`<b>${feed.items.length} stories</b> from ${Object.keys(feed.sources||{}).length} sources, ranked by measured attention: Hacker News, coverage, Reddit, X and the maker's own page. No AI model sets the order. <a href="#" data-k="status" style="color:var(--accent)">How it works</a>`:'';
+}
+rdShared();
 fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(f=>{
  feed=f&&Array.isArray(f.items)?f:{items:[]};
- $('#upd').textContent=feed.generated?`Updated ${ago(feed.generated)} · ${feed.items.length} stories`:'Waiting for the first update';
- render();renderSources();loadReddit();loadX();
- if(location.hash.startsWith('#compare=')){const [x,y]=decodeURIComponent(location.hash.slice(9)).split(',');history.replaceState(null,'',location.pathname+location.search);openCompare(x,y)}
+ if(feed.rank&&+feed.rank.half_life_h>0)HALF=+feed.rank.half_life_h;
+ header();render();route();loadReddit();loadX();loadHN();
  store.set('lastVisit',new Date().toISOString().slice(0,16));
-}).catch(()=>{$('#upd').textContent='Could not load the stories. Reload to try again.';render();loadReddit();loadX()});
+}).catch(()=>{feedFailed=true;$('#upd').textContent='Could not load the stories';render();loadReddit();loadX();loadHN()});
+// keep it current while the page stays open: re-rank every few minutes, new data every 15
+setInterval(()=>{if(document.hidden)return;header();if(!curStory&&$('#cmp').hidden&&!query)render()},5*6e4);
+setInterval(()=>{if(document.hidden)return;loadHN();fetch('feed.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(f=>{if(f&&Array.isArray(f.items)&&f.generated!==feed.generated){feed=f;header();if(!curStory&&$('#cmp').hidden)render()}}).catch(()=>{})},15*6e4);
 }
 </script>
 </body>
