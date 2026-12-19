@@ -1182,10 +1182,24 @@ def chat(system, user, max_tokens=6000, images=None):
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
-    backups = FALLBACK["vision" if images else "text"]
-    if len(backups) > 1 and "openrouter.ai" in API_BASE:
-        body["models"] = backups
-    for attempt in range(5):
+    kind = "vision" if images else "text"
+    order = [m for m in FALLBACK[kind] if m not in DOWN] or [body["model"]]
+
+    def next_model(why):  # this one is busy or down: move to the next free model for the rest of the run
+        with CALL_LOCK:
+            if len(order) > 1:
+                DOWN.add(order[0])
+                log(f"  {order[0]} {why}; switching to {order[1]}")
+                order.pop(0)
+                FALLBACK[kind] = order[:]
+                body["model"] = order[0]
+                return True
+        return False
+
+    if order:
+        body["model"] = order[0]
+    busy = 0
+    for attempt in range(6):
         try:
             r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=150,
                           headers={"Authorization": f"Bearer {API_KEY}"})
@@ -1203,7 +1217,13 @@ def chat(system, user, max_tokens=6000, images=None):
                 CALLS["out"] = "the model's daily free requests are used up; the rest waits for the next run"
                 log(f"  {CALLS['out']}")
                 raise RuntimeError(f"Model API error: {CALLS['out']}")
+        if r.status_code == 400 and "Provider returned error" in r.text and next_model("is down at its provider"):
+            continue
         if r.status_code in (429, 500, 502, 503, 504):
+            busy += 1
+            if busy >= 2 and next_model(f"is busy (HTTP {r.status_code})"):
+                busy = 0
+                continue
             wait = min(90, float(r.headers.get("Retry-After") or 0) or 10 * 2 ** attempt)
             log(f"  model busy (HTTP {r.status_code}); waiting {wait}s")
             time.sleep(wait)
@@ -1226,7 +1246,8 @@ def parse_json(text):
 FREE_PREFERENCE = ("deepseek", "qwen", "kimi", "moonshot", "glm", "z-ai", "nemotron-3-ultra", "gemini", "gemma",
                    "llama", "meta", "mistral", "intellect", "nvidia", "openai")
 SMALL_MODEL_RE = re.compile(r"\b\d(?:\.\d)?b\b|nano|mini|tiny|lite|lightning|fast|toolcall|guard|-\d{1,2}b-a\d", re.I)
-FALLBACK = {"text": [], "vision": []}  # backups OpenRouter switches to when the first model is busy (its 'models' list)
+FALLBACK = {"text": [], "vision": []}  # free models to try in turn when one is busy or down
+DOWN = set()  # models that failed this run
 
 
 def free_models(rows, vision=False):
@@ -1272,12 +1293,12 @@ def check_model():
         if not text:
             sys.exit("Could not find a free model on OpenRouter. Set the AI_MODEL repository variable to one.")
         MODEL = text[0]
-        FALLBACK["text"] = text[:3]  # OpenRouter takes up to three models and moves on when one is busy
+        FALLBACK["text"] = text[:4]
         if not os.environ.get("AI_VISION_MODEL"):
             vis = free_models(rows, vision=True)
             if vis:
                 os.environ["AI_VISION_MODEL"] = vis[0]
-                FALLBACK["vision"] = vis[:3]
+                FALLBACK["vision"] = vis[:4]
         log(f"Picked OpenRouter's free models {', '.join(FALLBACK['text'])} "
             f"(pictures: {', '.join(FALLBACK['vision']) or os.environ.get('AI_VISION_MODEL') or 'none'})")
     free = MODEL.endswith(":free") or ("openrouter.ai" in API_BASE and MODEL in {m.get("id") for m in rows
