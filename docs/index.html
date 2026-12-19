@@ -140,7 +140,7 @@ main{padding:26px 0 80px;min-height:70vh}
 .tl .bds{margin-top:8px}
 
 /* ---------- story card + row ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:28px 26px}
 .card{display:flex;flex-direction:column;gap:10px;cursor:pointer;min-width:0}
 .card .th{aspect-ratio:16/10}
 .card.nothumb{padding-top:14px;border-top:3px solid var(--c)}
@@ -175,7 +175,7 @@ main{padding:26px 0 80px;min-height:70vh}
 .mod{position:absolute;right:8px;top:8px;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(10,10,12,.72);color:#fff;padding:5px 7px;border-radius:5px}
 
 /* ---------- two-column social / live ---------- */
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 34px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 34px}
 .cols>div>.sh{margin-top:44px}
 .mini{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .mini.nothumb{grid-template-columns:minmax(0,1fr)}
@@ -191,7 +191,7 @@ main{padding:26px 0 80px;min-height:70vh}
 .note{margin:10px 0 0;color:var(--soft);font-size:13px}
 
 /* ---------- full posts (Reddit, X) ---------- */
-.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px;align-items:start}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:22px;align-items:start}
 .post{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);--c:var(--reddit)}
 .post.xp{--c:var(--x)}
 .pm{position:relative;aspect-ratio:16/10;background:#000;display:grid;place-items:center}
@@ -423,6 +423,8 @@ a.t16 .play{pointer-events:none}
  .card p.s{display:none}
 }
 @media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}.card p.s{display:-webkit-box}}
+/* very small phones (or a large display size): nothing may push the page wider than the screen */
+@media(max-width:340px){#pane{overflow-x:hidden}#pbody{padding:14px 12px 60px;overflow-wrap:anywhere}#pbody h2.hd{font-size:23px}.pbar{padding:0 8px;gap:6px}.sq{width:34px;height:34px}main{overflow-wrap:anywhere}.row{grid-template-columns:minmax(0,1fr) 64px;gap:10px}}
 @media(prefers-reduced-motion:reduce){#pane,#scrim{transition:none!important}.dl .live::before{animation:none}}
 </style>
 </head>
@@ -639,7 +641,7 @@ ${extra.length?`<div class="sh"><h2>Reddit and X</h2></div><ul class="srcs">${ex
 // ---- navigation
 function navItems(){
  const counts={};for(const i of feed.items)counts[i.c]=(counts[i.c]||0)+1;
- return [{g:'News'},{k:'all',n:'Front page',c:'ink',b:feed.items.length},...CATS.map(([k,n])=>({k,n,c:k,b:counts[k]||0})),{g:'Social'},{k:'reddit',n:'From Reddit',c:'reddit',b:rdCount()},{k:'x',n:'From X',c:'x',b:xCount()},{g:'About'},{k:'status',n:'Sources & ranking',c:'soft',b:''}];
+ return [{g:'News'},{k:'all',n:'Front page',c:'ink',b:feed.items.length},...CATS.map(([k,n])=>({k,n,c:k,b:counts[k]||0})),{g:'Social'},{k:'reddit',n:'From Reddit',c:'reddit',b:rdCount()},{k:'x',n:'From X',c:'x',b:xCount()},{g:'About'},{k:'status',n:'Sources & ranking',c:'soft',b:''},...(window.AINewsApp?[{k:'alerts',n:'Notifications',c:'accent',b:''}]:[])];
 }
 function renderNav(){
  const it=navItems();
@@ -1091,6 +1093,7 @@ document.addEventListener('click',e=>{
  if(play&&play.tagName==='BUTTON'){const box=play.parentElement,id=box.dataset.yt;if(!/^[\w-]{11}$/.test(id||''))return;box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
  const z=t.closest('.shot,.shot1,.zoom');if(z&&z.dataset.full){openViewer(z.dataset.full);return}
  const k=t.closest('[data-k]');
+ if(k&&k.dataset.k==='alerts'){e.preventDefault();try{window.AINewsApp.openSettings()}catch(_){}return}
  if(k&&!t.closest('#cmp')){e.preventDefault();if(curStory||!$('#cmp').hidden){history.replaceState(null,'',location.pathname+location.search);route()}if(k.dataset.k==='all'&&cat==='all'&&!query){window.scrollTo({top:0,behavior:'smooth'});return}go(k.dataset.k);$('#top').classList.remove('sopen');return}
  const a=t.closest('a');
  if(a&&a.hasAttribute('data-go')){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();openFrom(a.closest('[data-id]'));return}

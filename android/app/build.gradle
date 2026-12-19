@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.acosmiccake.ainews'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.acosmiccake.ainews'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Signed with this computer's Android debug key (~/.android/debug.keystore), so every build made here installs
+    // over the last one. A build made on another machine has a different key: uninstall the app first.
+    buildFeatures { buildConfig true }
+
+    buildTypes {
+        // a test build that installs beside the real one and reads the site and feed.json from this computer (adb reverse)
+        debug {
+            applicationIdSuffix '.debug'
+            buildConfigField 'String', 'FEED', '"http://127.0.0.1:8767/feed.json"'
+            buildConfigField 'String', 'SITE', '"http://127.0.0.1:8765/"'
+        }
+        release {
+            buildConfigField 'String', 'FEED', '""'
+            buildConfigField 'String', 'SITE', '""'
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

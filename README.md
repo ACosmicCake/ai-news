@@ -119,6 +119,32 @@ release output and leaderboards for stories already on the site; `images` adds p
 `daily` refreshes the Reddit and X posts; `reddit` or `x` refreshes only one of them;
 `probe` is a free check of the YouTube and Bluesky searches; `collect` / `apply` are for testing.
 
+## Android app
+
+`android/` is a small app (about 30 KB, Android 8 or newer) that shows the site and sends a
+notification when a story's attention score reaches the level you pick: only the biggest stories
+(about 1–3 a day), important ones (5–10) or most new ones (15–25). It checks `feed.json` every 30
+minutes, hour or 3 hours. No server or account is needed, and a story that grows later (more
+Hacker News points, more outlets) is sent when it gets there. Tapping a notification opens the
+story. Sharing a link from the Reddit app to "Pin in AI news" pins it under From Reddit.
+
+Settings: the **Notifications** entry in the site's menu inside the app, or long-press the app icon.
+Phones that save battery hard (Unihertz, Xiaomi and others) can pause the background check; the
+settings have a button to let it run.
+
+To build it (Android SDK and JDK 17–21; Android Studio's own JDK 25 is too new for this Gradle):
+
+```
+cd android
+./gradlew assembleRelease
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`. It is signed with this
+computer's Android debug key, so later builds from the same computer install over it; a build from
+another computer needs the old app uninstalled first. `assembleDebug` makes a test copy
+(`…ainews.debug`) that reads the site from `http://127.0.0.1:8765/` and the feed from port 8767
+(use `adb reverse`).
+
 ## Changing things
 
 - **Model:** with an OpenRouter key the job picks a free model itself. To choose one, set it under
