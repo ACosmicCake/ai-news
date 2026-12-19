@@ -896,7 +896,105 @@
 "edeb8f8cd914": 1797684396,
 "63627b670f1f": 1797684396,
 "8a0040ba0101": 1797684396,
-"006edd358086": 1797684396
+"006edd358086": 1797684396,
+"d608a5b0482f": 1797700775,
+"c8674f293dc3": 1797700775,
+"92c3c7709d0a": 1797700775,
+"2dd145746863": 1797700775,
+"4b60ae4dfcc3": 1797700775,
+"d3bac7972fc3": 1797700775,
+"92d789617396": 1797700775,
+"034013e7bb1d": 1797700775,
+"947910fc3df9": 1797700775,
+"2c7645ad3852": 1797700775,
+"4e17b60c387f": 1797700775,
+"e0308b7202db": 1797700775,
+"7b0b00907489": 1797700775,
+"f42bfa7457a7": 1797700775,
+"037eb6fe043c": 1797700775,
+"33d01f54c5a1": 1797700775,
+"a8d5616c9b50": 1797700775,
+"e046dd68f4ce": 1797700775,
+"8f428999c0bc": 1797700775,
+"13b89d37a649": 1797700775,
+"385e237bdda0": 1797700775,
+"b3b0229dc675": 1797700775,
+"5c03defceafc": 1797700775,
+"04064ab4bdc4": 1797700775,
+"e57b2e21bb84": 1797700775,
+"8316d9261f53": 1797700775,
+"17893255f3f0": 1797700775,
+"c53b2514ef39": 1797700775,
+"52fb0e10685b": 1797700775,
+"a2071a5127fc": 1797700775,
+"67a715d172e9": 1797700775,
+"476321be9ea5": 1797700775,
+"f6455ccbcd25": 1797700775,
+"63bd30ec7a23": 1797700775,
+"d8d994b87d49": 1797700775,
+"22750b44df71": 1797700775,
+"dce34fed7426": 1797700775,
+"ca1738a19350": 1797700775,
+"af67df1e21dd": 1797700775,
+"dce7c54c27b4": 1797700775,
+"7cccef856643": 1797700775,
+"6d89b331d1fa": 1797700775,
+"448b16ccb451": 1797700775,
+"9dc9680f7474": 1797700775,
+"bc2b2d095903": 1797700775,
+"705e2b03c2d9": 1797700775,
+"6161f4529489": 1797700775,
+"1cfadf97afad": 1797700775,
+"6be80834d51f": 1797700775,
+"af3e83c6c7f0": 1797700775,
+"4783337e26bd": 1797700775,
+"c66962c281b0": 1797700775,
+"28543cd5a5ed": 1797700775,
+"198a3058f4fc": 1797700775,
+"ab61c8679126": 1797700775,
+"f52eb4fcf0d9": 1797700775,
+"93fc62bbfbfd": 1797700775,
+"00d850cd9239": 1797700775,
+"606349267fad": 1797700775,
+"1230635fa655": 1797700775,
+"4eb8d87c8ee7": 1797700775,
+"e5a779891157": 1797700775,
+"5669e3791353": 1797700775,
+"3de9ef4d3af8": 1797700775,
+"3f0b998b4594": 1797700775,
+"af06dd03badf": 1797700775,
+"8ed7e7a2751e": 1797700775,
+"5244891eca9c": 1797700775,
+"98bd43e7c654": 1797700775,
+"20a6bcfd2717": 1797700775,
+"761a3e0dc210": 1797700775,
+"c366245b36e5": 1797700775,
+"cd5a5f2fa8dc": 1797700775,
+"f9442c8d228c": 1797700775,
+"4a9d5c74c074": 1797700775,
+"753d01d15059": 1797700775,
+"f937674903c4": 1797700775,
+"1c64d4636fcb": 1797700775,
+"dc5b507735c8": 1797700775,
+"0be4dbf233a9": 1797700775,
+"2226d5d008f2": 1797700775,
+"4da83c7cb81f": 1797700775,
+"21db70e96a89": 1797700775,
+"5ccc2d1eb929": 1797700775,
+"eb17e396c005": 1797700775,
+"52da528d9d75": 1797700775,
+"b018791d01bb": 1797700775,
+"ac968c903ccd": 1797700775,
+"8d2aa3a768ed": 1797700775,
+"67b002383a05": 1797700775,
+"8178d474f275": 1797700775,
+"064f52eb29e1": 1797700775,
+"90fcdedd21ec": 1797700775,
+"a93ee35f027d": 1797700775,
+"de95c3f6ddc6": 1797700775,
+"0ede3506f5f4": 1797700775,
+"a239e1ef8071": 1797700775,
+"07dfa7cd61a5": 1797700775
 },
 "yt": {
 "unitreerobotics": "UCsMbp4V8oxzHCMdOUP-3oWw",
@@ -933,7 +1031,7 @@
 "ElevenLabs": "UC-ew9TfeD887qUSiWWAAj1w",
 "1xtech": "UCSCB0UN0Xh4UD9YxtzcjLvg"
 },
-"last_run": "2026-12-19T12:46+00:00",
+"last_run": "2026-12-19T17:19+00:00",
 "boards": {
 "lmarena:image_edit": {
 "mod": "image",
@@ -1075,7 +1173,7 @@
 },
 "lmarena:text_factuality": {
 "mod": "text",
-"label": "Text factuality",
+"label": "Factuality",
 "site": "LMArena",
 "date": "2026-12-18",
 "url": "https://lmarena.ai/leaderboard/text-factuality",
@@ -1419,7 +1517,7 @@
 ]
 },
 "lmarena:webdev": {
-"mod": "text",
+"mod": "code",
 "label": "WebDev (coding)",
 "site": "LMArena",
 "date": "2026-12-18",
@@ -1486,6 +1584,351 @@
 "score": 1755
 }
 ]
+},
+"lmarena:agent": {
+"mod": "code",
+"label": "Agents",
+"site": "LMArena",
+"date": "2026-12-18",
+"url": "https://lmarena.ai/leaderboard/agent",
+"top": [
+{
+"n": "Claude Fable 5.2 (Max)",
+"org": "anthropic",
+"rank": 1,
+"score": 0.346
+},
+{
+"n": "GPT-6.3 Astra (Max)",
+"org": "openai",
+"rank": 2,
+"score": 0.294
+},
+{
+"n": "Claude Opus 5.5 (Max)",
+"org": "anthropic",
+"rank": 3,
+"score": 0.275
+},
+{
+"n": "Gemini 4 Neon (xHigh)",
+"org": "google",
+"rank": 4,
+"score": 0.24
+},
+{
+"n": "Gemini 4 Carbon (High)",
+"org": "google",
+"rank": 5,
+"score": 0.212
+},
+{
+"n": "GPT-6.3 Astra (Medium)",
+"org": "openai",
+"rank": 6,
+"score": 0.211
+},
+{
+"n": "Claude Sonnet 5.5 (Max)",
+"org": "anthropic",
+"rank": 7,
+"score": 0.186
+},
+{
+"n": "Claude Opus 5.5 (High)",
+"org": "anthropic",
+"rank": 8,
+"score": 0.184
+},
+{
+"n": "Gemini Helium (xHigh)",
+"org": "google",
+"rank": 9,
+"score": 0.183
+},
+{
+"n": "Gemini 4 Hydrogen (xHigh)",
+"org": "google",
+"rank": 10,
+"score": 0.163
+}
+]
+},
+"lmarena:document_style_control": {
+"mod": "text",
+"label": "Documents",
+"site": "LMArena",
+"date": "2026-11-30",
+"url": "https://lmarena.ai/leaderboard/document",
+"top": [
+{
+"n": "Claude Fable 5 (High)",
+"org": "anthropic",
+"rank": 1,
+"score": 1500
+},
+{
+"n": "Claude Fable 5.1 (Max)",
+"org": "anthropic",
+"rank": 2,
+"score": 1498
+},
+{
+"n": "Claude Opus 4.6 (High)",
+"org": "anthropic",
+"rank": 3,
+"score": 1497
+},
+{
+"n": "Claude Opus 4.6",
+"org": "anthropic",
+"rank": 4,
+"score": 1496
+},
+{
+"n": "Claude Opus 4.7",
+"org": "anthropic",
+"rank": 5,
+"score": 1495
+},
+{
+"n": "Claude Opus 4.7 (High)",
+"org": "anthropic",
+"rank": 6,
+"score": 1494
+},
+{
+"n": "GPT-5.6 Sol (xHigh)",
+"org": "openai",
+"rank": 7,
+"score": 1487
+},
+{
+"n": "Claude Opus 5 (High)",
+"org": "anthropic",
+"rank": 8,
+"score": 1487
+},
+{
+"n": "Claude Opus 4.8 (High)",
+"org": "anthropic",
+"rank": 9,
+"score": 1485
+},
+{
+"n": "GPT-5.5 (High)",
+"org": "openai",
+"rank": 10,
+"score": 1482
+}
+]
+},
+"lmarena:search_factuality": {
+"mod": "text",
+"label": "Search factuality",
+"site": "LMArena",
+"date": "2026-11-19",
+"url": "https://lmarena.ai/leaderboard/search-factuality",
+"top": [
+{
+"n": "GPT-5.6 Sol (xHigh)",
+"org": "openai",
+"rank": 1,
+"score": 1248
+},
+{
+"n": "Amazon-Web-Search-Agent",
+"org": "amazon",
+"rank": 2,
+"score": 1247
+},
+{
+"n": "GPT-5.5 (Search)",
+"org": "openai",
+"rank": 3,
+"score": 1247
+},
+{
+"n": "Qwen3.8-Max",
+"org": "alibaba",
+"rank": 4,
+"score": 1241
+},
+{
+"n": "GPT-6 Astra (Max)",
+"org": "openai",
+"rank": 5,
+"score": 1238
+},
+{
+"n": "GPT-6.1 Sol (Max)",
+"org": "openai",
+"rank": 6,
+"score": 1236
+},
+{
+"n": "Claude Opus 4.6 (Search)",
+"org": "anthropic",
+"rank": 7,
+"score": 1227
+},
+{
+"n": "GPT-5.2 (Search)",
+"org": "openai",
+"rank": 8,
+"score": 1224
+},
+{
+"n": "Grok 4.5",
+"org": "xai",
+"rank": 9,
+"score": 1220
+},
+{
+"n": "ERNIE 5.1",
+"org": "baidu",
+"rank": 10,
+"score": 1214
+}
+]
+},
+"lmarena:search_style_control": {
+"mod": "text",
+"label": "Search",
+"site": "LMArena",
+"date": "2026-11-19",
+"url": "https://lmarena.ai/leaderboard/search",
+"top": [
+{
+"n": "GPT-5.6 Sol (xHigh)",
+"org": "openai",
+"rank": 1,
+"score": 1254
+},
+{
+"n": "GPT-6.1 Sol (Max)",
+"org": "openai",
+"rank": 2,
+"score": 1249
+},
+{
+"n": "GPT-6.2 Astra (Max)",
+"org": "openai",
+"rank": 3,
+"score": 1249
+},
+{
+"n": "GPT-6 Astra (Max)",
+"org": "openai",
+"rank": 4,
+"score": 1245
+},
+{
+"n": "GPT-6 Sol (Max)",
+"org": "openai",
+"rank": 5,
+"score": 1229
+},
+{
+"n": "Claude Fable 5 (High)",
+"org": "anthropic",
+"rank": 6,
+"score": 1228
+},
+{
+"n": "GPT-6.2 Sol (Max)",
+"org": "openai",
+"rank": 7,
+"score": 1228
+},
+{
+"n": "Claude Fable 5.1 (High)",
+"org": "anthropic",
+"rank": 8,
+"score": 1227
+},
+{
+"n": "GPT-5.5 (Search)",
+"org": "openai",
+"rank": 9,
+"score": 1227
+},
+{
+"n": "Qwen3.8-Max",
+"org": "alibaba",
+"rank": 10,
+"score": 1226
+}
+]
+},
+"lmarena:vision_style_control": {
+"mod": "vision",
+"label": "Vision",
+"site": "LMArena",
+"date": "2026-11-25",
+"url": "https://lmarena.ai/leaderboard/vision",
+"top": [
+{
+"n": "Claude Fable 5 (High)",
+"org": "anthropic",
+"rank": 1,
+"score": 1309
+},
+{
+"n": "Claude Fable 5.2 (Max)",
+"org": "anthropic",
+"rank": 2,
+"score": 1302
+},
+{
+"n": "Claude Opus 4.7",
+"org": "anthropic",
+"rank": 3,
+"score": 1299
+},
+{
+"n": "Claude Opus 4.6 (High)",
+"org": "anthropic",
+"rank": 4,
+"score": 1298
+},
+{
+"n": "Claude Opus 4.7 (High)",
+"org": "anthropic",
+"rank": 5,
+"score": 1298
+},
+{
+"n": "Qwen3.8-Max",
+"org": "alibaba",
+"rank": 6,
+"score": 1295
+},
+{
+"n": "Gemini 3.7 Flash (High)",
+"org": "google",
+"rank": 7,
+"score": 1294
+},
+{
+"n": "Muse Spark",
+"org": "meta",
+"rank": 8,
+"score": 1294
+},
+{
+"n": "Claude Opus 4.6",
+"org": "anthropic",
+"rank": 9,
+"score": 1293
+},
+{
+"n": "Muse Spark 1.2 (xHigh)",
+"org": "meta",
+"rank": 10,
+"score": 1293
+}
+]
 }
 },
 "hn": {
@@ -1499,157 +1942,157 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "803bf0d603e9": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "3b26c488ccb2": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "a17242381b5e": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "e14830309725": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "bb7b4cf5454a": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "4db7152c7381": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "015112c446b9": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "0aac0c93d4c4": [
-527,
-138,
+539,
+141,
 "50958822",
-1797695878
+1797700775
 ],
 "1a371ef8f128": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "9b06f1bdb366": [
 1,
 0,
 "50960200",
-1797695878
+1797700775
 ],
 "43016ae7a090": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "64dacc568130": [
-625,
-662,
+640,
+678,
 "50960304",
-1797695878
+1797700775
 ],
 "5d21ce2fab08": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "0b9ff3c41c68": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "1d8802d12735": [
-8,
-1,
+9,
+2,
 "50965413",
-1797695878
+1797700775
 ],
 "3b7112032653": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "9304db4d63a8": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "4dd9438ca941": [
-371,
-108,
+388,
+111,
 "50956530",
-1797695878
+1797700775
 ],
 "31f53144efef": [
 6,
 0,
 "50958613",
-1797695878
+1797700775
 ],
 "b060433a3bc0": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "a112d738e686": [
-154,
+155,
 239,
 "50956920",
-1797695878
+1797700775
 ],
 "f716350c581d": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "ad40322375a5": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "7df8069ab82b": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "5a77f8cdd42c": [
-742,
-412,
+757,
+423,
 "50953345",
-1797695878
+1797700775
 ],
 "8f6c1dc47e7f": [
 0,
@@ -1658,10 +2101,10 @@
 1797672529
 ],
 "056f282c45ab": [
-117,
+119,
 63,
 "50955160",
-1797695878
+1797700775
 ],
 "06d6426bd3ad": [
 0,
@@ -1670,40 +2113,40 @@
 1797672529
 ],
 "fb9ba942e81c": [
-769,
-621,
+783,
+634,
 "50953587",
-1797695878
+1797700775
 ],
 "d714817ae2f9": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "2e360d138e17": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "7e95224e1d95": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "8fff96b7d482": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "1ac17e5a29e6": [
-536,
+537,
 189,
 "50948647",
-1797695878
+1797700775
 ],
 "6bce76f2428a": [
 0,
@@ -1715,25 +2158,25 @@
 3,
 6,
 "50950388",
-1797695878
+1797700775
 ],
 "7937d54a3be5": [
 3,
 0,
 "50956597",
-1797695878
+1797700775
 ],
 "3aeade938fba": [
 462,
 204,
 "50953208",
-1797695878
+1797700775
 ],
 "d7e1ba763c15": [
 21,
 1,
 "50954154",
-1797695878
+1797700775
 ],
 "0c6972bbafa1": [
 0,
@@ -1745,25 +2188,25 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "aeb92f43ccf2": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "b53449a4ae8a": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "ab4733f3a67c": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "e73420fba4ba": [
 0,
@@ -1775,13 +2218,13 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "e86c773126ef": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "64dc89bf0b54": [
 0,
@@ -1793,31 +2236,31 @@
 2,
 1,
 "50950139",
-1797695878
+1797700775
 ],
 "49eb1c33aab8": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "63b088e30baf": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "55a3400960e7": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "2da4bde09f2c": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "2bce7c1a0227": [
 0,
@@ -1841,7 +2284,7 @@
 3,
 0,
 "50958342",
-1797695878
+1797700775
 ],
 "73dd2a7b8870": [
 1,
@@ -1853,19 +2296,19 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "e36f0f7013ab": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "3df2963f802c": [
 3,
 1,
 "50949923",
-1797695878
+1797700775
 ],
 "c2ba6bfb72c2": [
 81,
@@ -1895,7 +2338,7 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "296cbff213e9": [
 62,
@@ -1919,25 +2362,25 @@
 7,
 3,
 "50949241",
-1797695878
+1797700775
 ],
 "c8e41075ba2c": [
 1,
 0,
 "50942530",
-1797695878
+1797700775
 ],
 "460b149b75d2": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f3f147162c6a": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "50a40c75ee0d": [
 671,
@@ -1949,13 +2392,13 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "04a8bba1a978": [
 2,
 0,
 "50944732",
-1797695878
+1797700775
 ],
 "1112027d5901": [
 0,
@@ -1982,10 +2425,10 @@
 1797695878
 ],
 "329aa057841b": [
-1665,
+1668,
 392,
 "50940325",
-1797695878
+1797700775
 ],
 "ed2ff309407a": [
 135,
@@ -3287,7 +3730,7 @@
 292,
 123,
 "50947359",
-1797695878
+1797700775
 ],
 "28aaf88e7a3c": [
 105,
@@ -3323,7 +3766,7 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "7a08bef75eff": [
 0,
@@ -3341,7 +3784,7 @@
 2,
 0,
 "50955537",
-1797695878
+1797700775
 ],
 "824bc9422260": [
 5,
@@ -3353,115 +3796,115 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "309c84e12d38": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "c235c5e15c41": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "0bb4e554b3be": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "a75c33663dd8": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "6a784b94a26c": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f285a652bf4d": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "5edc372e9c38": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "a013d88e96ce": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "0643d539becc": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "01bacdf31765": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "7849cce8d360": [
 37,
 4,
 "50957468",
-1797695878
+1797700775
 ],
 "38e25a44d1e1": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f0d5102e5d5d": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "6eea495c5f61": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "394fa7cb902f": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "4bd47703c42f": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "c947ef0e30df": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "ca0309f56413": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "06e5238d2bbc": [
 0,
@@ -3473,25 +3916,25 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "c3e1656cde1e": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f3358ec86b5a": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f6d284ec76f0": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "49b23901f100": [
 0,
@@ -3503,73 +3946,73 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "393a6323f883": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "5e1dec615536": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "d280a5366da6": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "16797b3ff033": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "836feb053819": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "6cf994460111": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "65d52350b3c9": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f0358b2ac5cb": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "64c8743e7d3b": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "1222a7e2b195": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "5e1c2569aed7": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "659e6e336bb9": [
 0,
@@ -3845,19 +4288,19 @@
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "034013e7bb1d": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "e046dd68f4ce": [
 0,
 0,
 "",
-1797695878
+1797700775
 ],
 "f42bfa7457a7": [
 0,
@@ -3882,6 +4325,266 @@
 0,
 "",
 1797695878
+],
+"4783337e26bd": [
+0,
+0,
+"",
+1797700775
+],
+"1230635fa655": [
+0,
+0,
+"",
+1797700775
+],
+"5c03defceafc": [
+0,
+0,
+"",
+1797700775
+],
+"5244891eca9c": [
+0,
+0,
+"",
+1797700775
+],
+"4b60ae4dfcc3": [
+0,
+0,
+"",
+1797700775
+],
+"753d01d15059": [
+0,
+0,
+"",
+1797700775
+],
+"bc2b2d095903": [
+0,
+0,
+"",
+1797700775
+],
+"20a6bcfd2717": [
+0,
+0,
+"",
+1797700775
+],
+"a239e1ef8071": [
+131,
+132,
+"50908817",
+1797700775
+],
+"761a3e0dc210": [
+0,
+0,
+"",
+1797700775
+],
+"f6455ccbcd25": [
+0,
+0,
+"",
+1797700775
+],
+"28543cd5a5ed": [
+0,
+0,
+"",
+1797700775
+],
+"198a3058f4fc": [
+0,
+0,
+"",
+1797700775
+],
+"f9442c8d228c": [
+0,
+0,
+"",
+1797700775
+],
+"eb17e396c005": [
+0,
+0,
+"",
+1797700775
+],
+"67a715d172e9": [
+0,
+0,
+"",
+1797700775
+],
+"0be4dbf233a9": [
+0,
+0,
+"",
+1797700775
 ]
+},
+"board_seen": {
+"lmarena:agent": {
+"Claude Fable 5.2 (Max)": "",
+"GPT-6.3 Astra (Max)": "",
+"Claude Opus 5.5 (Max)": "",
+"Gemini 4 Neon (xHigh)": "",
+"Gemini 4 Carbon (High)": "",
+"GPT-6.3 Astra (Medium)": "",
+"Claude Sonnet 5.5 (Max)": "",
+"Claude Opus 5.5 (High)": "",
+"Gemini Helium (xHigh)": "",
+"Gemini 4 Hydrogen (xHigh)": ""
+},
+"lmarena:document_style_control": {
+"Claude Fable 5 (High)": "",
+"Claude Fable 5.1 (Max)": "",
+"Claude Opus 4.6 (High)": "",
+"Claude Opus 4.6": "",
+"Claude Opus 4.7": "",
+"Claude Opus 4.7 (High)": "",
+"GPT-5.6 Sol (xHigh)": "",
+"Claude Opus 5 (High)": "",
+"Claude Opus 4.8 (High)": "",
+"GPT-5.5 (High)": ""
+},
+"lmarena:image_edit": {
+"GPT-Image-2.5 Sunburst": "",
+"GPT-Image-2.5 Flare": "",
+"GPT-Image-2.6 Sunburst (Medium)": "",
+"MAI-Image-2.7": "",
+"Gemini Nano Banana 3": "",
+"GPT-Image-2 (Medium)": "",
+"Muse Image 2": "",
+"GPT-Image-2.6 Flare (Medium)": "",
+"Grok Imagine Image 2.0": "",
+"MAI-Image-2.6": ""
+},
+"lmarena:image_to_video": {
+"Muse Video 2": "",
+"Gemini Omni 1.2 Flash": "",
+"kling-4.0-20261103": "",
+"MiniMax H3": "",
+"Dreamina Seedance 2.5 (720p)": "",
+"Gemini Omni 1.1 Flash": "",
+"Wan 3.0": "",
+"Dreamina Seedance 2.0 (720p)": "",
+"SkyReels V4": "",
+"Gemini Omni Flash": ""
+},
+"lmarena:search_factuality": {
+"GPT-5.6 Sol (xHigh)": "",
+"Amazon-Web-Search-Agent": "",
+"GPT-5.5 (Search)": "",
+"Qwen3.8-Max": "",
+"GPT-6 Astra (Max)": "",
+"GPT-6.1 Sol (Max)": "",
+"Claude Opus 4.6 (Search)": "",
+"GPT-5.2 (Search)": "",
+"Grok 4.5": "",
+"ERNIE 5.1": ""
+},
+"lmarena:search_style_control": {
+"GPT-5.6 Sol (xHigh)": "",
+"GPT-6.1 Sol (Max)": "",
+"GPT-6.2 Astra (Max)": "",
+"GPT-6 Astra (Max)": "",
+"GPT-6 Sol (Max)": "",
+"Claude Fable 5 (High)": "",
+"GPT-6.2 Sol (Max)": "",
+"Claude Fable 5.1 (High)": "",
+"GPT-5.5 (Search)": "",
+"Qwen3.8-Max": ""
+},
+"lmarena:text_factuality": {
+"GPT-6.3 Astra (Max)": "",
+"Gemini 4 Carbon (High)": "",
+"Gemini 4 Neon (xHigh)": "",
+"Claude Opus 5.5 (High)": "",
+"Gemini Helium (xHigh)": "",
+"Claude Fable 5.1 (Max)": "",
+"Claude Opus 4.6 (High)": "",
+"Muse Wonder (Max)": "",
+"Gemini 4 Hydrogen (xHigh)": "",
+"Gemini 4 Argon (High)": ""
+},
+"lmarena:text_style_control": {
+"GPT-6.3 Astra (Max)": "",
+"Gemini 4 Carbon (High)": "",
+"Gemini 4 Argon (High)": "",
+"Gemini 4 Neon (xHigh)": "",
+"Muse Wonder (Max)": "",
+"Claude Fable 5.2 (Max)": "",
+"Claude Fable 5 (High)": "",
+"Claude Opus 5.5 (High)": "",
+"Claude Opus 4.6 (High)": "",
+"Claude Opus 4.7 (High)": ""
+},
+"lmarena:text_to_image": {
+"GPT-Image-2.5 Sunburst": "",
+"GPT-Image-2.6 Sunburst (Medium)": "",
+"GPT-Image-2.5 Flare": "",
+"GPT-Image-2 (Medium)": "",
+"MAI-Image-2.7": "",
+"GPT-Image-2.6 Flare (Medium)": "",
+"Muse Image 2": "",
+"Gemini Nano Banana 3": "",
+"MAI-Image-2.6": "",
+"Grok Imagine Image 2.0": ""
+},
+"lmarena:text_to_video": {
+"Muse Video 2": "",
+"Gemini Omni 1.2 Flash": "",
+"Gemini Omni 1.1 Flash": "",
+"Gemini Omni Flash": "",
+"kling-4.0-20261103": "",
+"Grok Imagine Video 1.5": "",
+"Dreamina Seedance 2.5 (720p)": "",
+"Dreamina Seedance 2.0 (720p)": "",
+"Wan 3.0": "",
+"SkyReels V4": ""
+},
+"lmarena:video_edit": {
+"Muse Video 2": "",
+"Wan 3.0": "",
+"Dreamina Seedance 2.5 (720p)": "",
+"Gemini Omni 1.2 Flash": "",
+"MiniMax H3": "",
+"Gemini Omni Flash": "",
+"SkyReels V4": "",
+"Dreamina Seedance 2.0 (720p)": "",
+"HappyHorse 1.0": "",
+"Kling O3 Pro": ""
+},
+"lmarena:vision_style_control": {
+"Claude Fable 5 (High)": "",
+"Claude Fable 5.2 (Max)": "",
+"Claude Opus 4.7": "",
+"Claude Opus 4.6 (High)": "",
+"Claude Opus 4.7 (High)": "",
+"Qwen3.8-Max": "",
+"Gemini 3.7 Flash (High)": "",
+"Muse Spark": "",
+"Claude Opus 4.6": "",
+"Muse Spark 1.2 (xHigh)": ""
+},
+"lmarena:webdev": {
+"GPT-6.3 Astra (Max)": "",
+"Claude Opus 5.5 (Max)": "",
+"Claude Fable 5.2 (xHigh)": "",
+"GPT-6.2 Astra (Max)": "",
+"Claude Sonnet 5.5 (xHigh)": "",
+"GPT-6 Astra (Max)": "",
+"Gemini 4 Neon (xHigh)": "",
+"Gemini 4 Carbon (High)": "",
+"Gemini Helium (xHigh)": "",
+"GPT-6.2 Sol (Max)": ""
+}
 }
 }
