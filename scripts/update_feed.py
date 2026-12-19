@@ -1185,12 +1185,15 @@ def chat(system, user, max_tokens=6000, images=None):
     kind = "vision" if images else "text"
     order = [m for m in FALLBACK[kind] if m not in DOWN] or [body["model"]]
 
-    def next_model(why):  # this one is busy or down: move to the next free model for the rest of the run
+    def next_model(why, down=False):  # busy: try the next one, it may come back; down: drop it for this run
         with CALL_LOCK:
             if len(order) > 1:
-                DOWN.add(order[0])
                 log(f"  {order[0]} {why}; switching to {order[1]}")
-                order.pop(0)
+                bad = order.pop(0)
+                if down:
+                    DOWN.add(bad)
+                else:
+                    order.append(bad)
                 FALLBACK[kind] = order[:]
                 body["model"] = order[0]
                 return True
@@ -1199,7 +1202,7 @@ def chat(system, user, max_tokens=6000, images=None):
     if order:
         body["model"] = order[0]
     busy = 0
-    for attempt in range(6):
+    for attempt in range(8):
         try:
             r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=150,
                           headers={"Authorization": f"Bearer {API_KEY}"})
@@ -1217,10 +1220,14 @@ def chat(system, user, max_tokens=6000, images=None):
                 CALLS["out"] = "the model's daily free requests are used up; the rest waits for the next run"
                 log(f"  {CALLS['out']}")
                 raise RuntimeError(f"Model API error: {CALLS['out']}")
-        if r.status_code == 400 and "Provider returned error" in r.text and next_model("is down at its provider"):
+        if r.status_code == 400 and "Provider returned error" in r.text and next_model("is down at its provider", True):
             continue
         if r.status_code in (429, 500, 502, 503, 504):
             busy += 1
+            if r.status_code == 429 and not CALLS.get("said429"):
+                CALLS["said429"] = 1
+                log(f"  OpenRouter says: {re.sub(r'\\s+', ' ', r.text)[:300]} "
+                    f"(requests left today: {r.headers.get('X-RateLimit-Remaining', '?')})")
             if busy >= 2 and next_model(f"is busy (HTTP {r.status_code})"):
                 busy = 0
                 continue
