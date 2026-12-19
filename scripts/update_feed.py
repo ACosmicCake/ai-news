@@ -1182,6 +1182,9 @@ def chat(system, user, max_tokens=6000, images=None):
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
+    backups = FALLBACK["vision" if images else "text"]
+    if len(backups) > 1 and "openrouter.ai" in API_BASE:
+        body["models"] = backups
     for attempt in range(5):
         try:
             r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=150,
@@ -1220,24 +1223,36 @@ def parse_json(text):
     return json.loads(text[a: b + 1])
 
 
-FREE_PREFERENCE = ("deepseek", "qwen", "kimi", "moonshot", "glm", "z-ai", "gemini", "google", "llama", "meta", "mistral",
-                   "nvidia", "openai")
+FREE_PREFERENCE = ("deepseek", "qwen", "kimi", "moonshot", "glm", "z-ai", "nemotron-3-ultra", "gemini", "gemma",
+                   "llama", "meta", "mistral", "intellect", "nvidia", "openai")
+SMALL_MODEL_RE = re.compile(r"\b\d(?:\.\d)?b\b|nano|mini|tiny|lite|lightning|fast|toolcall|guard|-\d{1,2}b-a\d", re.I)
+FALLBACK = {"text": [], "vision": []}  # backups OpenRouter switches to when the first model is busy (its 'models' list)
 
 
-def pick_free_model(rows, vision=False):
-    """OpenRouter's best free model: a known lab first, then the longest context."""
+def free_models(rows, vision=False):
+    """OpenRouter's free models that write text, best first: a known lab first, then the longest context.
+    Aliases ('~...-latest'), routers, music models and small models are left out."""
     def free(m):
         p = m.get("pricing") or {}
         return str(m.get("id", "")).endswith(":free") or (str(p.get("prompt")) in ("0", "0.0") and str(p.get("completion")) in ("0", "0.0"))
-    rows = [m for m in rows if free(m) and m.get("id") and "router" not in m["id"]]
-    if vision:
-        rows = [m for m in rows if "image" in ((m.get("architecture") or {}).get("input_modalities") or [])]
+
+    def fits(m):
+        a = m.get("architecture") or {}
+        mid = str(m.get("id") or "")
+        return (free(m) and mid and not mid.startswith("~") and "router" not in mid and mid != "openrouter/free"
+                and (a.get("output_modalities") or ["text"]) == ["text"] and not SMALL_MODEL_RE.search(mid)
+                and (not vision or "image" in (a.get("input_modalities") or [])))
 
     def score(m):
         mid = m["id"].lower()
         pref = next((n for n, w in enumerate(FREE_PREFERENCE) if w in mid), len(FREE_PREFERENCE))
         return (pref, -(m.get("context_length") or 0))
-    return min(rows, key=score)["id"] if rows else ""
+    return [m["id"] for m in sorted((m for m in rows if fits(m)), key=score)]
+
+
+def pick_free_model(rows, vision=False):
+    got = free_models(rows, vision)
+    return got[0] if got else ""
 
 
 def check_model():
@@ -1253,14 +1268,18 @@ def check_model():
     except (requests.RequestException, ValueError):
         rows, ids = [], []
     if not MODEL:
-        MODEL = pick_free_model(rows)
-        if not MODEL:
+        text = free_models(rows)
+        if not text:
             sys.exit("Could not find a free model on OpenRouter. Set the AI_MODEL repository variable to one.")
+        MODEL = text[0]
+        FALLBACK["text"] = text[:3]  # OpenRouter takes up to three models and moves on when one is busy
         if not os.environ.get("AI_VISION_MODEL"):
-            vis = pick_free_model(rows, vision=True)
+            vis = free_models(rows, vision=True)
             if vis:
-                os.environ["AI_VISION_MODEL"] = vis
-        log(f"Picked OpenRouter's free model {MODEL} (pictures: {os.environ.get('AI_VISION_MODEL') or 'none'})")
+                os.environ["AI_VISION_MODEL"] = vis[0]
+                FALLBACK["vision"] = vis[:3]
+        log(f"Picked OpenRouter's free models {', '.join(FALLBACK['text'])} "
+            f"(pictures: {', '.join(FALLBACK['vision']) or os.environ.get('AI_VISION_MODEL') or 'none'})")
     free = MODEL.endswith(":free") or ("openrouter.ai" in API_BASE and MODEL in {m.get("id") for m in rows
                                                                                  if pick_free_model([m]) == m.get("id")})
     CALLS["max"] = int(os.environ.get("AI_MAX_CALLS") or (200 if free else 0))
