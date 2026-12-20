@@ -67,10 +67,12 @@ HTTP.headers["User-Agent"] = "Mozilla/5.0 (compatible; ai-news-feed/1.0)"
 HTTP.headers["Accept-Language"] = "en-US,en;q=0.8"
 
 AI_WORDS = re.compile(
-    r"\b(AI|A\.I\.|AGI|LLMs?|GPT[\w.-]*|ChatGPT|Claude|Gemini|Llama|DeepSeek|Qwen|Mistral|Grok|"
+    r"\b(AI|A\.I(?=\.)|AGI|LLMs?|GPT[\w.-]*|ChatGPT|Claude|Gemini|Llama|DeepSeek|Qwen|Mistral|Grok|"
     r"OpenAI|Anthropic|DeepMind|Hugging ?Face|agents?|agentic|robots?|robotics|humanoids?|neural|"
     r"transformers?|diffusion|machine learning|ML|inference|fine-?tun\w*|prompt\w*|embeddings?|"
-    r"Copilot|Cursor|vibe.cod\w*|MCP|Ollama|Stable Diffusion|Sora|Veo|Midjourney|chatbots?|"
+    r"Copilot|Cursor|vibe.?cod\w*|Codex|Antigravity|Gemma|Alpha(?:Fold|Proof|Evolve|Geometry|Genome)\w*|"
+    r"(?:Opus|Sonnet|Haiku|Fable) ?\d[\w.]*|(?:Opus|Sonnet|Haiku)(?: and|,| or| vs\.?) (?:Opus|Sonnet|Haiku)|Nemotron|Doubao|PixVerse|Seedream|open[- ]weights?|open[- ]models?|"
+    r"open[- ]source models?|frontier models?|MCP|Ollama|Stable Diffusion|Sora|Veo|Midjourney|chatbots?|"
     r"Kling|Hailuo|MiniMax|Seedance|Seedream|Higgsfield|Black Forest Labs|Ideogram|Recraft|Suno|Udio|ElevenLabs|"
     r"Imagen|Lyria|Nano Banana|Kimi|Moonshot AI|GLM-?\d[\w.]*|Zhipu|Hunyuan|"
     # names that are also ordinary words only count in their AI form
@@ -84,11 +86,48 @@ AI_WORDS = re.compile(
 CJK_EDGE = re.compile(r"(?<=[\u3000-\u9fff\uff00-\uffef])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u3000-\u9fff\uff00-\uffef])")
 
 
+def _model_names():
+    """The names of the models the site follows (config/frontier.json and what the job found), so a headline that
+    names one ('Muse Glimmer 1.5', 'Opus5.5 safeguards…') counts as AI news without saying 'AI'."""
+    names = set()
+    try:
+        cfg = json.loads((ROOT / "config" / "frontier.json").read_text(encoding="utf-8"))
+        for w in cfg.get("watch") or []:
+            names |= {w.get("n") or ""} | set(w.get("also") or [])
+    except Exception:
+        pass
+    try:
+        for m in (json.loads(STATE.read_text(encoding="utf-8")).get("models") or {}).values():
+            names.add(m.get("n") or "")
+    except Exception:
+        pass
+    pats = sorted({re.sub(r"\\ ", r"[\\s-]?", re.escape(n.strip())) for n in names
+                   if len(n.strip()) >= 5 and re.search(r"\d|\s", n.strip())}, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(pats) + r")(?!\w)", re.I) if pats else None
+
+
 class _AIText:
     """AI_RE.search(text): is the text about AI? In Chinese text, English names touch the characters around them
     ('谷歌Nano Banana 3'), so a space is put between the two scripts first."""
+    names = None
+
     def search(self, text):
-        return AI_WORDS.search(CJK_EDGE.sub(" ", text or ""))
+        text = CJK_EDGE.sub(" ", text or "")
+        if self.names is None:
+            self.names = _model_names() or False
+        return AI_WORDS.search(text) or (self.names and self.names.search(text))
+
+
+# links that are AI whatever the headline says: AI labs' sites and code, and .ai domains
+AI_LINK_RE = re.compile(r"^https?://(?:[\w-]+\.)*(?:[\w-]+\.ai|openai\.com|anthropic\.com|deepmind\.(?:google|com)|"
+                        r"huggingface\.co|mistral\.ai|x\.ai|ollama\.com|"
+                        r"github\.com/(?:openai|anthropics|google-deepmind|deepseek-ai|qwenlm|meta-llama|"
+                        r"huggingface|mistralai|moonshotai|zai-org))(?:[/?#]|$)", re.I)
+
+
+def about_ai(text, url=""):
+    """Is a story about AI: its words, or a link to an AI lab or product?"""
+    return bool(AI_RE.search(text) or (url and AI_LINK_RE.match(url)))
 
 
 AI_RE = _AIText()
@@ -183,7 +222,7 @@ def from_feed(cfg, since):
         link = e.get("link")
         if not t or not link or not e.get("title"):
             continue
-        if cfg.get("ai_only") and not AI_RE.search(e.title + " " + (e.get("summary") or "")[:500]):
+        if cfg.get("ai_only") and not about_ai(e.title + " " + (e.get("summary") or "")[:500], link):
             continue
         d = datetime(*t[:6], tzinfo=UTC)
         if d < since:
@@ -345,10 +384,10 @@ def hacker_news(cfg, since):
     out = []
     for h in r.json().get("hits", []):
         title = h.get("title") or ""
-        if not AI_RE.search(title):
-            continue
         hn = f"https://news.ycombinator.com/item?id={h['objectID']}"
         url = h.get("url") or hn
+        if not about_ai(title + " " + text_of(h.get("story_text"), 400), url):
+            continue
         hint = "uses" if title.lower().startswith("show hn") else ""
         m = YT_RE.search(url)
         text = f"{h.get('points', 0)} points, {h.get('num_comments', 0)} comments on Hacker News. " + text_of(h.get("story_text"), 400)
@@ -369,7 +408,7 @@ def show_hn(cfg, since):
     out = []
     for h in r.json().get("hits", []):
         title = h.get("title") or ""
-        if not AI_RE.search(title + " " + (h.get("story_text") or "")[:400]):
+        if not about_ai(title + " " + (h.get("story_text") or "")[:400], h.get("url") or ""):
             continue
         hn = f"https://news.ycombinator.com/item?id={h['objectID']}"
         text = (f"{h.get('points', 0)} points, {h.get('num_comments', 0)} comments on Hacker News (Show HN). "
@@ -4010,7 +4049,7 @@ def add_raw_stories(found, items, seen, cfg):
         title = c["title"]
         if c["id"] in seen or norm_url(c["url"]) in by_url or c["source"].startswith(RAW_SKIP_SOURCES):
             continue
-        if CJK_RE.search(title) or JUNK_RE.search(title) or not AI_RE.search(title + " " + c["text"][:400]):
+        if CJK_RE.search(title) or JUNK_RE.search(title) or not about_ai(title + " " + c["text"][:400], c["url"]):
             continue  # stories in Chinese wait for the model, which writes them up in English
         if c["source"].startswith("GitHub ·"):
             continue  # a project's release notes: the model run picks the notable ones

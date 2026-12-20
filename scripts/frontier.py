@@ -71,11 +71,12 @@ ACHIEVE_RE = re.compile(
     r"materials?|algorithm|record|proteins?|enzyme|treatment)|designs?|designed|outperform\w*|beats?|record|"
     r"autonomous\w*|cures?|approved|approval|phase (?:1|2|3|i|ii|iii)\b|clinical trials?|state of the art|milestone|"
     r"achiev\w*|predicts?|predicted|found|finds|identif\w*|invent\w*|demonstrat\w*|completes?|completed|deploy\w*|"
-    r"walks?|folds?|surpass\w*|matches|human[- ]level|superhuman|open problems?|conjectures?)\b",
+    r"walks?|folds?|surpass\w*|matches|human[- ]level|superhuman|open problems?|conjectures?|cracks?|cracked|"
+    r"broke|breaks|verif(?:y|ied|ies|ication)|formali[sz]\w*|advances? in|findings?|candidates?|mysteries|mystery)\b",
     re.I)
 NOT_RESULT_RE = re.compile(r"\b(raises?|raised|funding|valuation|ipo|stock|shares|lawsuit|sues|sued|hiring|layoffs?|"
                            r"policy|regulat\w*|ban|bans|tariff\w*|acquires?|acquisition|earnings|revenue|price|pricing|"
-                           r"opinion|podcast|interview|webinar|course|tutorial|job|jobs)\b", re.I)
+                           r"opinion|podcast|interview|webinar|course|tutorial|job|jobs|bitcoin|plunges?|sell-?offs?)\b", re.I)
 
 
 def lg(x):
@@ -848,8 +849,22 @@ def clip_line(text, n=160):
     return line if len(line) <= n else line[:n].rsplit(" ", 1)[0] + "…"
 
 
-def result_ok(text):
-    return bool(ACHIEVE_RE.search(text)) and not NOT_RESULT_RE.search(text)
+# a paper or preprint is a result in itself, whatever its title says ('The matrix multiplication exponent is 9/4')
+PAPER_RE = re.compile(r"\[pdf\]|^https?://(?:[\w-]+\.)*(?:arxiv\.org|alphaxiv\.org|openreview\.net|biorxiv\.org|"
+                      r"medrxiv\.org|chemrxiv\.org|nature\.com/articles|science\.org/doi|doi\.org|pnas\.org)/|"
+                      r"\.pdf(?:$|[?#])|/preprints?/", re.I)
+
+
+def result_ok(text, url=""):
+    if NOT_RESULT_RE.search(text) or len(re.findall(r"[a-z][A-Z]", text)) >= 4:  # 'woN't iT bE GReAt' mocks, not reports
+        return False
+    return bool(ACHIEVE_RE.search(text) or PAPER_RE.search(text) or (url and PAPER_RE.search(url)))
+
+
+def url_words(url):
+    """The words in a link's path ('github.com/openai/math/…' -> 'openai math …'), which often name the field."""
+    path = re.sub(r"^https?://[^/]+", "", str(url or ""))
+    return " ".join(re.findall(r"[a-z]{3,}", path.lower()))
 
 
 def field_of(text, fields):
@@ -892,8 +907,8 @@ def solving(feed, state, cfg, since, offs, xposts=(), names=(), people=None):
     found = {}
 
     def add(it):
-        k = it.get("f") or field_of(it.get("t") or "", fields)
-        if not k or not result_ok(it.get("t") or ""):
+        k = it.get("f") or field_of(it.get("t") or "", fields) or field_of(url_words(it.get("u")), fields)
+        if not k or not result_ok(it.get("t") or "", it.get("u") or it.get("link") or ""):
             return
         it["f"] = k
         it["ai"] = bool(it.get("ai")) or ai_evident(it, offs, names)
@@ -936,7 +951,8 @@ def solving(feed, state, cfg, since, offs, xposts=(), names=(), people=None):
     per = len(qs) if U.MODE == "frontier" else max(5, len(qs) // 6 + 1)
     pick = [qs[(turn + n) % len(qs)] for n in range(min(per, len(qs)))]
     fresh = {}
-    hot = hn_search("", U.NOW - timedelta(days=3), n=100, points=60)  # big stories of the last days, every run
+    # every run: the big stories of the last days, and the biggest of the whole window, whatever words they use
+    hot = hn_search("", U.NOW - timedelta(days=3), n=100, points=60) + hn_search("", since, n=200, points=250)
     for k, q in [("", None)] + pick:
         for h in (hot if q is None else hn_search(q, since, n=20)):
             title = h.get("title") or ""

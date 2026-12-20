@@ -926,11 +926,11 @@ ${said.map(c=>`<blockquote class="said"><p>${esc(clip(c.x,opt.short?180:360))}</
 }
 function solvingStrip(){
  const fs=fr.fields.filter(f=>f.items.length);if(!fs.length)return '';
- return sh('What AI is solving','Results AI is getting in maths, biology, medicine, robotics and the sciences, ranked by attention.','solving','All results')+`<div class="fcards">${fs.map(f=>`<section class="fcard"><h3><a href="#" data-k="solving" data-f="${esc(f.k)}">${esc(f.n)}</a></h3>${[...f.items].sort((a,b)=>resRank(b)-resRank(a)).slice(0,3).map(o=>resultCard(o,{short:true})).join('')}</section>`).join('')}</div>`;
+ return sh('What AI is solving','Results AI is getting in maths, biology, medicine, robotics, computing and the sciences, ranked by attention.','solving','All results')+`<div class="fcards">${fs.map(f=>`<section class="fcard"><h3><a href="#" data-k="solving" data-f="${esc(f.k)}">${esc(f.n)}</a></h3>${[...f.items].sort((a,b)=>resRank(b)-resRank(a)).slice(0,3).map(o=>resultCard(o,{short:true})).join('')}</section>`).join('')}</div>`;
 }
 function solvingView(){
  const fs=fr.fields;
- let h=`<header class="vh"><div class="kick"><span class="sec">${fs.reduce((n,f)=>n+f.items.length,0)} results</span></div><h1>What AI is solving</h1><p>Open problems solved, discoveries, designs and robots doing real work, from the stories on this site and from Hacker News, Reddit and Bluesky. Ranked by attention, halving every ten days, with what people said under the biggest ones.</p></header>`;
+ let h=`<header class="vh"><div class="kick"><span class="sec">${fs.reduce((n,f)=>n+f.items.length,0)} results</span></div><h1>What AI is solving</h1><p>Open problems solved, discoveries, designs and robots doing real work, from the stories on this site and from Hacker News, Reddit and X. Ranked by attention, halving every week, with what people said under the biggest ones.</p></header>`;
  h+=`<div class="tools"><div class="chips">${[['all','Every field'],...fs.map(f=>[f.k,f.n])].map(([k,n])=>`<button type="button" class="chip fk" data-v="${esc(k)}" aria-pressed="${ff.f===k}">${esc(n)}</button>`).join('')}</div></div>`;
  for(const f of fs){
   if(ff.f!=='all'&&ff.f!==f.k)continue;

@@ -312,7 +312,7 @@
         "Erdős problem",
         "open problem"
       ],
-      "re": "\\b(math\\w*|theorems?|proofs?|proves?|proved|conjectures?|erd[őo]s|lean ?4?|olympiad|imo|putnam|combinatori\\w*|number theory|lemmas?|open problems?|frontiermath|mathematicians?)\\b"
+      "re": "\\b(math\\w*|theorems?|proofs?|proves?|proved|conjectures?|erd[őo]s|lean ?4?|olympiad|imo|putnam|combinatori\\w*|number theory|lemmas?|open problems?|frontiermath|mathematicians?|millennium (?:prize|problems?)|riemann|hypothes[ie]s|elliptic curves?|navier|hodge|poincar\\w*|primes?|topolog\\w*|geometr\\w*|algebra\\w*)\\b"
     },
     {
       "k": "bio",
@@ -356,6 +356,19 @@
       "re": "\\b(robots?|robotics?|humanoids?|embodied|manipulation|unitree|optimus|quadrupeds?|self-driving|robotaxis?|waymo|dexterous|robot hands?)\\b"
     },
     {
+      "k": "cs",
+      "n": "Computing & cryptography",
+      "d": "Codebreaking, new algorithms, security holes found and computing problems AI cracked.",
+      "q": [
+        "cryptography",
+        "cryptanalysis",
+        "factoring",
+        "encryption",
+        "algorithm"
+      ],
+      "re": "\\b(cryptograph\\w*|cryptanaly\\w*|crypto(?:system)?s?|encryption|encrypted|ciphers?|factori[sz]\\w*|discrete logs?|lattices?|post-quantum|rsa|hdcp|algorithms?|matrix multiplication|complexity theory|p ?(?:=|vs\\.?|versus) ?np|sorting|compilers?|zero-days?|vulnerabilit\\w*|exploits?|cve-\\d+)\\b"
+    },
+    {
       "k": "science",
       "n": "Physics, chemistry & more",
       "d": "AI scientists, materials, physics, chemistry, climate and space.",
@@ -365,9 +378,11 @@
         "fusion AI",
         "AI scientist",
         "weather model",
-        "chemistry AI"
+        "chemistry AI",
+        "astronomy",
+        "historians"
       ],
-      "re": "\\b(physics|physicists?|chemistr\\w*|chemists?|materials?|fusion|quantum|climate|weather|astronom\\w*|catalysts?|batter(?:y|ies)|superconduct\\w*|scientific discover\\w*|ai scientists?|autonomous lab\\w*|lab automation|experiments?|particles?|galax\\w*)\\b"
+      "re": "\\b(physics|physicists?|chemistr\\w*|chemists?|materials?|fusion|quantum|climate|weather|astronom\\w*|astrophysic\\w*|planets?|exoplanets?|telescopes?|galax\\w*|supernova\\w*|archaeolog\\w*|historians?|historical mysteries|historical mystery|decipher\\w*|ancient texts?|scrolls?|catalysts?|batter(?:y|ies)|superconduct\\w*|scientific discover\\w*|ai scientists?|autonomous lab\\w*|lab automation|experiments?|particles?|galax\\w*)\\b"
     }
   ],
   "brands": {
