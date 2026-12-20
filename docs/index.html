@@ -911,7 +911,7 @@ function modelView(k){
  return h;
 }
 // ---- what AI is solving: results in maths, biology, medicine, robotics and the sciences
-const resRank=o=>((+o.w||0)+.3)*Math.pow(.5,Math.max(0,(Date.now()-new Date(o.at||0))/864e5)/10);
+const resRank=o=>((+o.w||0)+.3)*Math.pow(.5,Math.max(0,(Date.now()-new Date(o.at||0))/864e5)/7);
 function resEng(o){const parts=[];const add=x=>{const t=engTxt(x);if(t&&x.src!=='story')parts.push(`${t} on ${SRCN[x.src]}`)};add(o);for(const a of o.also||[])add(a);
  if(o.src==='story'){const i=feed.items.find(x=>x.id===o.sid);if(i){const s=sigOf(i);if(s.hp)parts.push(`${kfmt(s.hp)} Hacker News points`);if(s.rd)parts.push(`▲ ${kfmt(s.rd)} on Reddit`);if(s.xl)parts.push(`♥ ${kfmt(s.xl)} on X`)}}
  return [...new Set(parts)].slice(0,3).join(' · ')}

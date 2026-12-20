@@ -431,10 +431,11 @@ def reddit_model(m, since, offs, cfg, days):
     return out
 
 
-def hn_search(q, since, tags="story", n=30):
+def hn_search(q, since, tags="story", n=30, points=0):
     try:
+        nf = f"created_at_i>{int(since.timestamp())}" + (f",points>{points}" if points else "")
         r = U.HTTP.get("https://hn.algolia.com/api/v1/search", timeout=20, params={
-            "query": q, "tags": tags, "hitsPerPage": n, "numericFilters": f"created_at_i>{int(since.timestamp())}"})
+            "query": q, "tags": tags, "hitsPerPage": n, "numericFilters": nf})
         hits = r.json().get("hits") if r.ok else None
     except Exception:
         hits = None
@@ -820,6 +821,33 @@ AI_SCI_RE = re.compile(r"\b(alpha(?:fold|proof|evolve|geometry|genome)|gpt|claud
                        r"machine learning|models?|agents?|autonomous|foundation model)\b", re.I)
 
 
+# a result is AI's when the post, its link or its source names an AI lab or model; titles often don't
+AI_LAB_RE = re.compile(r"\b(open ?ai|anthropic|deep ?mind|google ai|google research|meta ai|xai|grok|mistral|"
+                       r"deepseek|qwen|alibaba|moonshot|kimi|harmonic|aristotle|axiom math|math inc|"
+                       r"futurehouse|isomorphic|periodic labs|lila sciences|sakana|nvidia research|"
+                       r"alpha(?:fold|proof|evolve|geometry|genome)|copilot|codex|opus|sonnet|fable|astra|o\d|"
+                       r"ai[- ](?:generated|assisted|discovered|proof|system|model|lab)|artificial intelligence)\b",
+                       re.I)
+
+
+def ai_evident(it, offs, names):
+    """Does anything about the post say AI got this result: its words, its link, a lab's account, a model's name?"""
+    text = " ".join(str(it.get(f) or "") for f in ("t", "x", "u", "link"))
+    if U.AI_RE.search(text) or AI_SCI_RE.search(text) or AI_LAB_RE.search(U.plain(text) + " " + text):
+        return True
+    low = U.plain(text)
+    if any(n in low for n in names):
+        return True
+    who = norm(it.get("au") or it.get("h") or "")
+    return bool(who) and any(who in hs for hs in offs.makers.values())
+
+
+def clip_line(text, n=160):
+    """An X post's first line, as a headline."""
+    line = re.sub(r"https?://\S+", "", text).strip().split("\n")[0].strip(" :")
+    return line if len(line) <= n else line[:n].rsplit(" ", 1)[0] + "…"
+
+
 def result_ok(text):
     return bool(ACHIEVE_RE.search(text)) and not NOT_RESULT_RE.search(text)
 
@@ -831,12 +859,26 @@ def field_of(text, fields):
     return ""
 
 
+# words that say nothing about which result it is: two posts sharing only these are different results
+GENERIC = {"the", "and", "for", "with", "new", "how", "from", "that", "this", "its", "are", "has", "have", "been", "was",
+           "openai", "anthropic", "google", "deepmind", "meta", "claude", "gpt", "gemini", "model", "models", "llm",
+           "llms", "proof", "proofs", "proves", "proved", "prove", "solved", "solves", "solve", "conjecture",
+           "conjectures", "theorem", "claims", "claim", "paper", "pdf", "using", "via", "first", "breakthrough",
+           "discovers", "discovered", "discovery", "finds", "found", "shows", "result", "results", "problem", "problems",
+           "open", "math", "maths", "mathematics", "research", "researchers", "says", "new", "about", "over", "into"}
+
+
 def title_set(t):
-    return {w for w in re.findall(r"[a-z0-9]{3,}", U.plain(t)) if w not in {"the", "and", "for", "with", "new", "how",
-                                                                            "from", "that", "this", "its", "are"}}
+    return {w for w in re.findall(r"[a-z0-9]{3,}", U.plain(t)) if w not in GENERIC}
 
 
-def solving(feed, state, cfg, since, offs):
+def same_thing(it):
+    """What identifies a post across sites: its Hacker News thread and its link."""
+    u = re.sub(r"^https?://(www\.)?|[?#].*$|/+$", "", str(it.get("u") or "").lower())
+    return {x for x in (it.get("_hn") and "hn" + str(it["_hn"]), u and "u" + u, it.get("id")) if x}
+
+
+def solving(feed, state, cfg, since, offs, xposts=(), names=(), people=None):
     """Results AI got in each field, newest attention first, with what people said under them."""
     fields = []
     for f in cfg.get("fields") or []:
@@ -850,22 +892,32 @@ def solving(feed, state, cfg, since, offs):
     found = {}
 
     def add(it):
-        text = f"{it.get('t', '')} {it.get('x', '')[:300]}"
         k = it.get("f") or field_of(it.get("t") or "", fields)
-        if not k or not result_ok(it.get("t") or "") or not (U.AI_RE.search(text) or AI_SCI_RE.search(text)):
+        if not k or not result_ok(it.get("t") or ""):
             return
         it["f"] = k
-        words = title_set(it.get("t") or "")
+        it["ai"] = bool(it.get("ai")) or ai_evident(it, offs, names)
+        words, ids = title_set(it.get("t") or ""), same_thing(it)
+        for o in found.values():
+            if ids & o["_ids"]:  # the very same post or thread, found twice
+                o["ai"] = o.get("ai") or it["ai"]
+                o["_ids"] |= ids
+                return
         for o in found.values():  # the same result from another site joins it
             if o["f"] == k and words and (words == o["_w"] or len(words & o["_w"]) >= max(
-                    3, 0.5 * min(len(words), len(o["_w"])))):
+                    2, 0.5 * min(len(words), len(o["_w"])))):
+                o["_ids"] |= ids
                 o["also"] = o.get("also", []) + [{"by": it.get("by"), "u": it.get("u"), "e": it.get("e"),
                                                   "src": it.get("src")}][:6]
                 o["w"] = round(o["w"] + 0.6 * it["w"], 3)
+                o["ai"] = o.get("ai") or it["ai"]  # one site saying it was AI's is enough for all
+                if it["w"] > o.get("_top", o["w"]) and it["src"] != "x":  # the most-engaged copy leads
+                    o.update({f: it.get(f) for f in ("t", "u", "by", "au", "at", "src", "hn", "_hn") if it.get(f)})
+                o["_top"] = max(o.get("_top", 0), it["w"])
                 for f in ("img", "yt", "vid", "sid"):
                     o[f] = o.get(f) or it.get(f)
                 return
-        it["_w"] = words
+        it["_w"], it["_ids"] = words, ids
         found[it["id"]] = it
 
     for i in feed.get("items") or []:
@@ -884,8 +936,9 @@ def solving(feed, state, cfg, since, offs):
     per = len(qs) if U.MODE == "frontier" else max(5, len(qs) // 6 + 1)
     pick = [qs[(turn + n) % len(qs)] for n in range(min(per, len(qs)))]
     fresh = {}
-    for k, q in pick:
-        for h in hn_search(q, since, n=20):
+    hot = hn_search("", U.NOW - timedelta(days=3), n=100, points=60)  # big stories of the last days, every run
+    for k, q in [("", None)] + pick:
+        for h in (hot if q is None else hn_search(q, since, n=20)):
             title = h.get("title") or ""
             pts = int(h.get("points") or 0)
             if pts < 8:
@@ -894,24 +947,37 @@ def solving(feed, state, cfg, since, offs):
             it = {"src": "hn", "id": "h" + sid, "t": title, "au": h.get("author"), "by": "Hacker News",
                   "u": h.get("url") or f"https://news.ycombinator.com/item?id={sid}",
                   "hn": f"https://news.ycombinator.com/item?id={sid}", "at": iso(U.parse_time(h.get("created_at"))),
-                  "e": pts, "nc": int(h.get("num_comments") or 0), "_hn": sid}
+                  "e": pts, "nc": int(h.get("num_comments") or 0), "_hn": sid,
+                  "x": html.unescape(re.sub(r"<[^>]+>", " ", h.get("story_text") or ""))[:400]}
             it["w"] = weight(it)
             fresh[it["id"]] = it
-        for r in reddit_for(reddit_search(q, "month"), since, lambda t: True, offs):
+        for r in (reddit_for(reddit_search(q, "month"), since, lambda t: True, offs) if q else []):
             if r["e"] < 20:
                 continue
             r["src"] = "reddit"
             r.pop("media", None)
             r["w"] = weight(r)
             fresh[r["id"]] = r
+    for p in xposts:  # X: a lab announcing a result, or people with a big following sharing one
+        likes = int(p.get("likes") or 0)
+        text = p.get("text") or p.get("t") or ""
+        if likes < 300 or not text:
+            continue
+        h = str(p.get("h") or "")
+        it = {"src": "x", "id": "x" + str(p.get("id")), "t": clip_line(text), "x": text[:400], "au": h,
+              "by": p.get("an") or h, "u": p.get("u"), "link": p.get("link") or "", "at": p.get("at"), "e": likes,
+              "img": p.get("img"), "pid": (people or {}).get(h.lower(), {}).get("id")}
+        it["w"] = weight(it)
+        fresh[it["id"]] = it
     for it in list(old.values()) + list(fresh.values()):
         if it.get("src") == "story" or (U.parse_time(it.get("at")) or U.NOW) < since:
             continue
-        it = {k: v for k, v in it.items() if k not in ("_w", "also")}
+        it = {k: v for k, v in it.items() if k not in ("_w", "_ids", "_top", "also", "ai")}
         add(it)
+    found = {k: o for k, o in found.items() if o.get("ai")}
     # what people said: the top Hacker News comments under the biggest results
     saved = {k: v.get("said") for k, v in old.items() if v.get("said")}
-    tops = sorted(found.values(), key=lambda o: -decayed(o, 10))
+    tops = sorted(found.values(), key=lambda o: -decayed(o, 7))
     asked = 0
     for o in tops[:40]:
         if o["id"] in saved:
@@ -924,10 +990,10 @@ def solving(feed, state, cfg, since, offs):
             o["said"] = [{"au": c["au"], "x": c["x"][:500], "u": f"https://news.ycombinator.com/item?id={c['id']}"}
                          for c in hn_comments(hid, 2)]
     state["solving"] = {"turn": (turn + per) % max(1, len(qs)),
-                        "items": {k: {f: v for f, v in o.items() if f != "_w"} for k, o in found.items()}}
+                        "items": {k: {f: v for f, v in o.items() if f not in ("_w", "_ids", "_top")} for k, o in found.items()}}
     out = []
     for f in fields:
-        rows = sorted((o for o in found.values() if o["f"] == f["k"]), key=lambda o: -decayed(o, 10))[:24]
+        rows = sorted((o for o in found.values() if o["f"] == f["k"]), key=lambda o: -decayed(o, 7))[:24]
         out.append({"k": f["k"], "n": f["n"], "d": f.get("d", ""),
                     "items": [{k: v for k, v in o.items() if not k.startswith("_")} for o in rows]})
     return out
@@ -1055,7 +1121,8 @@ def build(u, feed, state):
         if k not in shown and mstate[k].get("seen", "") < (U.NOW - timedelta(days=21)).isoformat():
             del mstate[k]
     try:
-        fields = solving(feed, state, cfg, since, offs)
+        names = {U.plain(m["n"]) for m in out_models if len(m["n"]) >= 5}
+        fields = solving(feed, state, cfg, since, offs, xposts, names, people)
     except Exception as e:
         U.log(f"What AI is solving failed: {type(e).__name__}: {e}")
         old = U.load(out_path, {})
