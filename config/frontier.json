@@ -1,5 +1,5 @@
 {
-  "_help": "The front page's 'Frontier models' and 'What AI is solving'. The news job (scripts/frontier.py) finds the models people are talking about by itself: new releases on the site, the top of the public leaderboards, and product names that keep coming up in the news. For each one it searches Reddit, Hacker News, YouTube, Bluesky, X and GitHub for what people made with it, where it breaks and what they say, and leaves out the makers' own posts and ads. 'watch' are models always followed (add a name to follow it, with its maker and kind: text, code, vision, image, video, audio, 3d or robotics; 'also' are other names people use for it). 'ignore' are names never followed. 'brands' say which company makes a model from the first word of its name. 'makers' are the names of each company's accounts and channels, and 'resellers' are sites that sell access to models: posts from them count as advertising. 'subreddits' are searched for each kind of model. 'fields' are the areas of 'What AI is solving', each with its searches and the words that place a story in it. 'days' is how far back posts count.",
+  "_help": "The front page's 'Frontier models' and 'What AI is solving'. The news job (scripts/frontier.py) finds the models people are talking about by itself: new releases on the site, the top of the public leaderboards, and product names that keep coming up in the news. For each one it searches Reddit, Hacker News, YouTube, Bluesky, X and GitHub for what people made with it, where it breaks and what they say, and leaves out the makers' own posts and ads. 'watch' are models always followed (add a name to follow it, with its maker and kind: text, code, vision, image, video, audio, 3d or robotics; 'also' are other names people use for it). 'ignore' are names never followed. 'brands' say which company makes a model from the first word of its name. 'makers' are the names of each company's accounts and channels, and 'resellers' are sites that sell access to models: posts from them count as advertising. 'subreddits' are searched for each kind of model. 'fields' are the areas of 'What AI is solving', each with its searches and the words that place a story in it. 'days' is how far back posts count. reddit_new_searches_per_day: rss2json lets a free caller add only a few new Reddit searches a day (ones it has seen before are free); raise it only if the site's Reddit feeds keep working.",
   "days": 30,
   "max_models": 24,
   "refresh_per_run": 8,
@@ -435,5 +435,6 @@
     "inkling": "thinkingmachines",
     "phi": "microsoft",
     "mai": "microsoft"
-  }
+  },
+  "reddit_new_searches_per_day": 12
 }

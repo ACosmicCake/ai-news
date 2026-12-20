@@ -30,6 +30,9 @@ U = None  # the update_feed module, set by build()
 LOCK = threading.Lock()
 ARCTIC_LOCK = threading.Lock()
 COUNTS = {}
+# rss2json lets a free caller add only a few new feeds from reddit.com a day; a feed it has seen before is free.
+# BUDGET keeps the searches to feeds it knows plus a few new ones a day, so the site's own Reddit feeds keep working.
+BUDGET = {"day": "", "new": 0, "known": [], "blocked": "", "cap": 12, "skipped": 0}
 
 LIMIT_RE = re.compile(
     r"\b(fail\w*|can'?t|cannot|couldn'?t|won'?t|struggl\w*|hallucinat\w*|wrong|broke|broken|breaks|worse|worst|nerf\w*|"
@@ -107,8 +110,8 @@ def clean_name(n):
     """'Claude Fable 5.2 (Max)' -> 'Claude Fable 5.2'; 'kling-4.0-20261103' -> 'Kling 4.0'."""
     n = re.split(r"\s*(?:/|,|&|\band\b|\bvs\.?)\s*", str(n or ""))[0]
     n = TIER_RE.sub("", n).strip(" -_")
-    if re.search(r"\d.*\s\d{4}$", n):  # a date code after the version: 'DeepSeek V4.1 Flash 1214'
-        n = n[:-5].strip()
+    if re.search(r"\d.*[\s-]\d{4}$", n):  # a date code after the version: 'DeepSeek V4.1 Flash 1214'
+        n = n[:-5].strip(" -")
     if n == n.lower():
         n = re.sub(r"(?<=[a-z])-(?=\d)|_", " ", n)
         n = " ".join(w[:1].upper() + w[1:] for w in n.split())
@@ -120,7 +123,7 @@ def key_of(n):
     words = U.plain(clean_name(n)).split()
     if len(words) > 2 and re.search(r"\d", " ".join(words[:-1])) and words[-1] in ("flash", "lite", "turbo"):
         words = words[:-1]  # 'DeepSeek V4.1 Flash' is followed as 'DeepSeek V4.1'
-    while len(words) > 1 and words[0] in BRANDS:
+    while len(words) > 1 and words[0] in BRANDS and not re.match(r"v?\d", words[1]):
         words = words[1:]
     return "".join(words).strip(".")
 
@@ -132,6 +135,17 @@ def version_of(k):
 
 def family_of(k):
     return re.sub(r"\d+(?:\.\d+)*", "#", k)
+
+
+# a model name that is an ordinary word plus a number ('Model 7') is only that model next to its maker's name
+GENERIC_NAME_RE = re.compile(r"^(?:model|agent|version|project|system|series|mode|the)\b", re.I)
+ORGS = {o.lower(): o for o in re.findall(r"[A-Za-z]{3,}", ORG_PRODUCT_RE.pattern.split(")")[0])}
+
+
+def org_in(text):
+    """The first AI maker a headline names, or ''."""
+    mt = re.search(r"\b(" + "|".join(ORGS.values()) + r")\b", str(text or ""))
+    return mt.group(1).lower() if mt else ""
 
 
 def variants(m):
@@ -146,7 +160,7 @@ def variants(m):
         out.append((words, len(words) == 1 and not re.search(r"\d", words[0])))
         if len(words) > 1 and words[0] in BRANDS:
             rest = words[1:]
-            out.append((rest, len(rest) == 1 and not re.search(r"\d", rest[0])))
+            out.append((rest, len(rest) == 1 and not re.search(r"\d", rest[0]) or bool(GENERIC_NAME_RE.match(rest[0]))))
     seen, uniq = set(), []
     for w, ctx in out:
         if tuple(w) not in seen:
@@ -306,13 +320,29 @@ def iso(t):
 
 
 def rss2json(rss):
+    day = U.NOW.date().isoformat()
+    with LOCK:
+        if BUDGET["day"] != day:
+            BUDGET.update(day=day, new=0, blocked="")
+        known = rss in BUDGET["known"]
+        if BUDGET["blocked"] == day or (not known and BUDGET["new"] >= BUDGET["cap"]):
+            BUDGET["skipped"] += 1
+            return "skip"
+        if not known:
+            BUDGET["new"] += 1
     try:
         r = U.HTTP.get(U.REDDIT_RSS2JSON, params={"rss_url": rss, "count": 50}, timeout=25)
-        j = r.json() if r.ok else {}
+        j = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
     except Exception:
         return None
     if j.get("status") != "ok":
+        if r.status_code == 429 or "limit" in str(j.get("message") or "").lower():
+            with LOCK:
+                BUDGET["blocked"] = day  # used up for today: stop asking, and leave the rest for the site's feeds
         return None
+    with LOCK:
+        if not known:
+            BUDGET["known"] = (BUDGET["known"] + [rss])[-600:]
     return [i for i in j.get("items") or [] if isinstance(i, dict)]
 
 
@@ -370,19 +400,29 @@ def reddit_for(rows, since, want, offs, m=None):
 def reddit_search(q, period, extra=""):
     rss = f"https://www.reddit.com/search.rss?q={quote(q)}&sort=top&t={period}&limit=50{extra}"
     items = rss2json(rss)
+    if items == "skip":
+        return []
     tick("Reddit search (rss2json)", items is not None, len(items or []))
     return reddit_rows(items or [])
 
 
 def arctic_title(sub, word, days):
     with ARCTIC_LOCK:
-        time.sleep(0.6)  # Arctic Shift asks callers to slow down
-        try:
-            r = U.HTTP.get(f"{U.REDDIT_ARCTIC}/search", timeout=30,
-                           params={"subreddit": sub, "title": word, "after": f"{days}d", "limit": 100})
-            data = r.json().get("data") if r.ok else None
-        except Exception:
-            data = None
+        data = None
+        for attempt in range(2):
+            time.sleep(0.6)  # Arctic Shift asks callers to slow down
+            try:
+                r = U.HTTP.get(f"{U.REDDIT_ARCTIC}/search", timeout=30,
+                               params={"subreddit": sub, "title": word, "after": f"{days}d", "limit": 100})
+            except Exception:
+                break
+            if r.ok:
+                data = r.json().get("data")
+                break
+            wait = int(r.headers.get("x-ratelimit-reset") or 0)
+            if r.status_code not in (422, 429) or not 0 < wait <= 65 or attempt:
+                break
+            time.sleep(wait + 1)  # it says when the next minute's allowance starts
     tick("Reddit archive (Arctic Shift)", data is not None, len(data or []))
     out = []
     for d in data or []:
@@ -395,10 +435,7 @@ def arctic_title(sub, word, days):
 
 
 def reddit_model(m, since, offs, cfg, days):
-    rows = []
-    for q in queries(m):
-        for period in ("week", "month"):
-            rows += reddit_search(f'"{q}"', period)
+    rows = reddit_search(" OR ".join(f'"{q}"' for q in queries(m)), "month")
     by = {}
     for r in rows:
         if r["id"] not in by or r["score"] > by[r["id"]]["score"]:
@@ -603,7 +640,8 @@ def github_model(m, since):
         for x in items or []:
             stars = int(x.get("stargazers_count") or 0)
             name, desc = x.get("full_name") or "", (x.get("description") or "")[:300]
-            if stars < 25 or JUNK_REPO_RE.search(f"{name} {desc}") or not about(f"{name} {desc}", m) and not about(
+            spam = len(re.split(r"[-_]", name.split("/")[-1])) >= 7  # 'ai-trends-december-3-2026-gemini-live-…'
+            if stars < 25 or spam or JUNK_REPO_RE.search(f"{name} {desc}") or not about(f"{name} {desc}", m) and not about(
                     desc, m):
                 continue
             out.append(post("gh", m, desc, True, id="g" + str(x.get("id")), t=name, x=desc,
@@ -693,6 +731,34 @@ def decayed(p, half_days):
 
 # ---------------------------------------------------------------- which models
 
+LAUNCH_SKIP_RE = re.compile(r"^(?:show|ask|tell|launch) hn\b|\b(?:vs\.?|versus|review|benchmark|refuses|breaks?|"
+                            r"is|are|was|were|why|how|what|when|should|could|would|will|has|have|my|i|we)\b", re.I)
+MEDIUM_WORDS = [("video", r"video|veo|kling|seedance|sora"), ("image", r"image|imagen|banana|diffusion|seedream"),
+                ("audio", r"music|voice|speech|audio|transcri\w*|tts|lyria|suno"), ("robotics", r"robot\w*"),
+                ("3d", r"\b3d\b|world model"), ("code", r"cod(?:e|ing|er)|codex|agentic coding")]
+
+
+def launch_name(title, url):
+    """A model's name from a launch headline ('GLM-5.4: Toward generalized coding…' -> 'GLM-5.4',
+    'Mistral 5 Nano and Flash' -> 'Mistral 5 Nano'), with its medium, or ('', '')."""
+    head = re.split(r"\s*(?::|–|—| - |\(|,)\s*", title, maxsplit=1)[0].strip()
+    ai = U.about_ai(title, url) or re.search(r"\b(?:models?|weights|\d+(?:\.\d+)?[BMT])\b", title)  # '27B': a size
+    if not ai or LAUNCH_SKIP_RE.search(head):
+        return "", ""
+    words = []
+    for w in head.split():
+        if not re.match(r"[A-Z0-9Π]", w):  # the name ends at the first lowercase word
+            break
+        words.append(w)
+    name = " ".join(words)
+    named = re.search(r"\d", name) or (len(words) == 2 and words[0].lower() in ORGS)  # 'Amazon Ergo'
+    if not words or len(words) > 4 or not named or not (head == name or len(head.split()) <= 6):
+        return "", ""
+    low = title.lower()
+    mo = next((mo for mo, r in MEDIUM_WORDS if re.search(r"\b(?:" + r + r")\b", low)), "text")
+    return name, mo
+
+
 def candidates(feed, state, cfg):
     """The models worth following now, with what is known about each."""
     found = {}
@@ -701,6 +767,13 @@ def candidates(feed, state, cfg):
 
     def add(n, src, **kw):
         n = clean_name(n)
+        plain = not re.search(r"\d", n) and len(n.split()) == 1
+        if GENERIC_NAME_RE.match(n) or plain:  # 'Model 7', 'Ergo': named with their maker, or not followed
+            org = (kw.get("org") or "").lower()
+            if org in ORGS and not n.lower().startswith(org):
+                n = f"{ORGS[org]} {n}"
+            elif GENERIC_NAME_RE.match(n):
+                return None
         k = key_of(n)
         if len(k) < 3 or k in ignore:
             return None
@@ -715,7 +788,7 @@ def candidates(feed, state, cfg):
             c["also"] = kw["also"]
         if src == "watch":
             c["n"] = n
-        elif src == "release" and "watch" not in c["src"]:
+        elif src == "release" and "watch" not in c["src"] and not (len(c["n"]) > len(n) and c["n"].endswith(n)):
             c["n"] = n
         return c
 
@@ -728,7 +801,8 @@ def candidates(feed, state, cfg):
             yt = i.get("yt") or ""
             live = re.search(r"full-?duplex|real-?time (?:voice|speech|conversation)|speech-to-speech|voice (?:mode|agent)",
                              i.get("t") or "", re.I)
-            add(i["mn"], "release", mo="audio" if live else i.get("mo"), sid=i["id"], u=i.get("lk") or i.get("u"), d=i.get("d"),
+            add(i["mn"], "release", org=org_in(i.get("t")), mo="audio" if live else i.get("mo"), sid=i["id"],
+                u=i.get("lk") or i.get("u"), d=i.get("d"),
                 att=float(i.get("att") or 0), img=i.get("img"), yt=yt)
     for b in feed.get("boards") or []:
         for r in (b.get("top") or [])[:3]:
@@ -753,6 +827,11 @@ def candidates(feed, state, cfg):
         if len(e["ids"]) >= 3 and e["att"] >= 3:
             prod = nm.split(" ", 1)[1]
             add(nm, "news", org=e["org"], also=[prod] if not re.search(r"\d", prod) else [])
+    for h in hn_search("", now - timedelta(days=int(cfg.get("days") or 30)), n=200, points=300):
+        nm, mo = launch_name(h.get("title") or "", h.get("url") or "")
+        if nm:
+            add(nm, "launch", org=org_in(h.get("title")) or org_in(h.get("url")), mo=mo,
+                u=h.get("url"), d=iso(U.parse_time(h.get("created_at"))), att=round(int(h.get("points") or 0) / 300, 1))
     # keep models followed lately, so one quiet day does not drop them
     for k, s in (state.get("models") or {}).items():
         if k not in found and s.get("checked") and s.get("seen", "") >= (now - timedelta(days=14)).isoformat() \
@@ -1022,6 +1101,9 @@ def build(u, feed, state):
     global U
     U = u
     COUNTS.clear()
+    BUDGET.update({k: v for k, v in (state.get("rss2json") or {}).items() if k in ("day", "new", "known", "blocked")})
+    BUDGET["cap"], BUDGET["skipped"] = int(U.load(Path(U.ROOT) / "config" / "frontier.json", {}).get(
+        "reddit_new_searches_per_day") or 12), 0
     root = Path(U.ROOT)
     cfg = U.load(root / "config" / "frontier.json", {})
     out_path = Path(U.os.environ.get("FRONTIER_PATH", root / "docs" / "frontier.json"))
@@ -1048,6 +1130,12 @@ def build(u, feed, state):
             xs.append(p)
 
     mstate = state.setdefault("models", {})
+    for k in list(mstate):  # a key made by an older rule: today's key keeps the newer record
+        nk = key_of(mstate[k].get("n") or k)
+        if nk != k and len(nk) >= 3:
+            old = mstate.pop(k)
+            if nk not in mstate or (old.get("checked") or "") > (mstate[nk].get("checked") or ""):
+                mstate[nk] = old
     cands = candidates(feed, state, cfg)
     for m in cands:
         m["org"] = m.get("org") or offs.org_of(m["n"])
@@ -1131,7 +1219,11 @@ def build(u, feed, state):
                            "posts": [{k: v for k, v in p.items() if k not in ("lt", "lk", "md")} for p in top]})
     out_models.sort(key=lambda x: -x["score"])
     out_models = [x for x in out_models if sum(x["n_posts"].values()) or "watch" in x["why"]]
-    out_models = out_models[: int(cfg.get("max_models") or 24)]
+    cap = int(cfg.get("max_models") or 24)
+    watched = [x for x in out_models[cap:] if "watch" in x["why"]]  # the models you asked to follow always show
+    out_models = out_models[: max(0, cap - len(watched))] + watched \
+        if watched else out_models[:cap]
+    out_models.sort(key=lambda x: -x["score"])
     shown = {x["k"] for x in out_models}
     for k in list(mstate):  # forget models nobody has mentioned for three weeks
         if k not in shown and mstate[k].get("seen", "") < (U.NOW - timedelta(days=21)).isoformat():
@@ -1146,6 +1238,11 @@ def build(u, feed, state):
     for name, (good, bad, n) in sorted(COUNTS.items()):
         U.status[f"Frontier · {name}"] = (f"ok: {good} searches, {n} results" + (f"; {bad} failed" if bad else "")
                                           if good else f"failed: all {bad} searches")
+    state["rss2json"] = {k: BUDGET[k] for k in ("day", "new", "known", "blocked")}
+    if BUDGET["skipped"] or BUDGET["blocked"]:
+        U.status["Frontier · Reddit search budget"] = (
+            f"ok: {BUDGET['new']} new searches today" + (", used up for today" if BUDGET["blocked"] else "") +
+            f"; {BUDGET['skipped']} left for later runs")
     data = {"generated": U.NOW.isoformat(timespec="minutes"), "days": days, "models": out_models, "fields": fields,
             "searched": sorted(due_keys)}
     out_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -1220,6 +1220,7 @@ def chat(system, user, max_tokens=6000, images=None):
         CALLS["last"] = time.monotonic()
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
+            "reasoning": {"effort": "low"},  # reasoning models can spend every token thinking and answer nothing
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
     kind = "vision" if images else "text"
     order = [m for m in FALLBACK[kind] if m not in DOWN] or [body["model"]]
@@ -1276,16 +1277,27 @@ def chat(system, user, max_tokens=6000, images=None):
             continue
         if r.status_code >= 400:
             raise RuntimeError(f"Model API error {r.status_code}: {r.text[:400]}")
-        msg = r.json()["choices"][0]["message"]
-        return msg.get("content") or ""
+        try:
+            j = r.json()
+            choice = (j.get("choices") or [{}])[0]
+        except (ValueError, AttributeError):
+            j, choice = {}, {}
+        text = str((choice.get("message") or {}).get("content") or "").strip()
+        if not text:  # an empty answer: out of tokens while thinking, or an error inside a 200 reply
+            why = choice.get("finish_reason") or str((j.get("error") or {}).get("message") or "no content")[:80]
+            log(f"  {body['model']} answered nothing ({why})")
+            if not next_model("answers nothing") and attempt >= 2:
+                break
+            continue
+        return text
     raise RuntimeError("Model API kept failing")
 
 
 def parse_json(text):
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    text = re.sub(r"<think>.*?(?:</think>|$)", "", text, flags=re.S)  # also a thought that was never closed
     a, b = text.find("{"), text.rfind("}")
     if a < 0 or b < a:
-        raise ValueError("no JSON object in reply")
+        raise ValueError(f"no JSON object in reply: {re.sub(r'\s+', ' ', text)[:120]!r}")
     return json.loads(text[a: b + 1])
 
 
@@ -3637,7 +3649,10 @@ def voice_x(p, posts):
     out = []
     for x in posts:
         text = str(x.get("text") or x.get("t") or "")
-        if not AI_RE.search(text):
+        card = str((x.get("card") or {}).get("title") or "")
+        # an AI leader's post counts when it, its link or its link's title is about AI, or when it went far
+        # (Sam Altman's 'The rank conjecture of Birch and Swinnerton-Dyer…' names no AI word)
+        if not about_ai(f"{text} {card}", str(x.get("link") or "")) and int(x.get("likes") or 0) < 2000:
             continue
         if len(text) < 60 and not x.get("img") and not x.get("vid"):
             continue
@@ -3684,7 +3699,7 @@ def build_voices(feed):
         if not p or (parse_time(t.get("at")) or since) < since:
             return False
         if t.get("k") == "x":
-            return bool(AI_RE.search(t.get("x") or ""))
+            return bool(AI_RE.search(t.get("x") or "")) or int(t.get("likes") or 0) >= 2000
         if t.get("k") in ("blog", "talk") and not t.get("sid") and p.get("skip"):
             return not re.search(p["skip"], t.get("t") or "", re.I)
         return not str(t.get("id", "")).startswith("n")  # news takes are rebuilt from the feed below
