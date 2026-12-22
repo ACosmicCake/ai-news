@@ -53,6 +53,7 @@ MAX_PAGE_FETCHES = 120   # article pages opened per run (preview images, videos,
 PARALLEL = int(os.environ.get("AI_PARALLEL") or 4)  # model requests at the same time
 TIME_BUDGET = 25 * 60    # seconds; after this no new batches start (the job limit is 45 min)
 START = time.monotonic()
+AI_MINUTES = int(os.environ.get("AI_MINUTES") or 22)  # model calls stop after this, so a run ends inside its time limit
 # RUN_MODE: "normal" (default); "images" adds preview images to stories already on the site;
 # "collect" saves new stories to data/pending.json without
 # using the model; "apply" publishes data/pending.json using write-ups in data/verdicts.json.
@@ -1213,6 +1214,10 @@ def chat(system, user, max_tokens=6000, images=None):
             CALLS["out"] = f"this run's budget of {CALLS['max']} calls is used up; the rest waits for the next run"
             log(f"  {CALLS['out']}")
             raise RuntimeError(f"Model API error: {CALLS['out']}")
+        if time.monotonic() - START > AI_MINUTES * 60:  # the run must finish: what's left waits for the next run
+            CALLS["out"] = f"{AI_MINUTES} minutes of model calls is this run's share; the rest waits for the next run"
+            log(f"  {CALLS['out']}")
+            raise RuntimeError(f"Model API error: {CALLS['out']}")
         CALLS["n"] += 1
         wait = CALLS["last"] + CALLS["gap"] - time.monotonic()
         if wait > 0:
@@ -1220,7 +1225,6 @@ def chat(system, user, max_tokens=6000, images=None):
         CALLS["last"] = time.monotonic()
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
-            "reasoning": {"effort": "low"},  # reasoning models can spend every token thinking and answer nothing
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
     kind = "vision" if images else "text"
     order = [m for m in FALLBACK[kind] if m not in DOWN] or [body["model"]]
@@ -1260,6 +1264,9 @@ def chat(system, user, max_tokens=6000, images=None):
                 CALLS["out"] = "the model's daily free requests are used up; the rest waits for the next run"
                 log(f"  {CALLS['out']}")
                 raise RuntimeError(f"Model API error: {CALLS['out']}")
+        if r.status_code == 400 and "reasoning" in body:  # a provider that takes no reasoning setting: ask plainly
+            body.pop("reasoning")
+            continue
         if r.status_code == 400 and "Provider returned error" in r.text and next_model("is down at its provider", True):
             continue
         if r.status_code in (429, 500, 502, 503, 504):
@@ -1272,6 +1279,8 @@ def chat(system, user, max_tokens=6000, images=None):
                 busy = 0
                 continue
             wait = min(90, float(r.headers.get("Retry-After") or 0) or 10 * 2 ** attempt)
+            if time.monotonic() - START + wait > AI_MINUTES * 60:
+                break  # no time left this run to wait for it
             log(f"  model busy (HTTP {r.status_code}); waiting {wait}s")
             time.sleep(wait)
             continue
@@ -1286,6 +1295,10 @@ def chat(system, user, max_tokens=6000, images=None):
         if not text:  # an empty answer: out of tokens while thinking, or an error inside a 200 reply
             why = choice.get("finish_reason") or str((j.get("error") or {}).get("message") or "no content")[:80]
             log(f"  {body['model']} answered nothing ({why})")
+            if why == "length" and "reasoning" not in body:  # it thought until it ran out: once more, thinking less
+                body["reasoning"] = {"effort": "low"}
+                continue
+            body.pop("reasoning", None)
             if not next_model("answers nothing") and attempt >= 2:
                 break
             continue
