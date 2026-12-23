@@ -63,6 +63,16 @@ public class SettingsActivity extends Activity {
         note("Stories are picked by the same attention score the site ranks by: Hacker News, how many outlets "
                 + "report it, Reddit, X and the maker's own page. A story that grows later is sent when it gets there.");
 
+        head("What you follow");
+        CheckBox fol = new CheckBox(this);
+        fol.setText("Tell me about models, people and fields I follow");
+        fol.setChecked(Follows.on(this));
+        fol.setOnCheckedChangeListener((b, c) -> Alerts.prefs(this).edit().putBoolean("follows", c).apply());
+        box.addView(fol);
+        String names = Follows.names(this);
+        note(names.isEmpty() ? "You follow nothing yet. Tap the star on a model, person or field."
+                : "Following " + names + ". At most three of these per check, and one per person every 12 hours.");
+
         head("Check the site");
         RadioGroup every = radios(Alerts.EVERY_NAMES, Alerts.every(this));
         every.setOnCheckedChangeListener((g, id) -> {

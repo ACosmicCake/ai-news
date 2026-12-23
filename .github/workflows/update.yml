@@ -2,8 +2,9 @@ name: Update AI news
 
 on:
   schedule:
-    - cron: "47 */6 * * *"     # every 6 hours: write-ups by the AI model (fits OpenRouter's 1000 free requests a day)
-    - cron: "23 1-23/2 * * *"  # every 2 hours in between: new stories, Reddit and X posts and the ranking (free: no AI model calls)
+    # GitHub starts only some of these, so it is asked often; scripts/plan_run.py decides what each run does:
+    # a write-up by the AI model (every 6 hours or so), new stories and ranking (every 2 hours or so), or nothing
+    - cron: "11,41 * * * *"
   workflow_dispatch:          # lets you run it by hand from the Actions tab
     inputs:
       mode:
@@ -28,12 +29,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main   # a run that waited for another starts from that run's saved stories, not an older copy
+      - name: What is due
+        id: plan
+        env:
+          ASKED: ${{ inputs.mode }}
+        run: |
+          if [ -n "$ASKED" ]; then echo "mode=$ASKED" >> "$GITHUB_OUTPUT"
+          else python3 scripts/plan_run.py | tee -a "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.plan.outputs.mode != 'skip'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.plan.outputs.mode != 'skip'
       - name: Collect and summarise stories
+        if: steps.plan.outputs.mode != 'skip'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           AI_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
@@ -41,7 +52,7 @@ jobs:
           AI_VISION_MODEL: ${{ vars.AI_VISION_MODEL }}
           AI_API_BASE: ${{ vars.AI_API_BASE }}
           AI_MAX_CALLS: ${{ vars.AI_MAX_CALLS }}
-          RUN_MODE: ${{ inputs.mode || (github.event.schedule == '23 1-23/2 * * *' && 'fresh') || 'normal' }}
+          RUN_MODE: ${{ steps.plan.outputs.mode }}
           PROBE: ${{ inputs.probe }}
           GITHUB_TOKEN: ${{ github.token }}
           ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
@@ -49,6 +60,7 @@ jobs:
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: python scripts/update_feed.py
       - name: Check the update
+        if: steps.plan.outputs.mode != 'skip'
         # if what the job wrote is broken, publish nothing (the site keeps its last good version) and fail the run,
         # so GitHub emails you
         run: |
@@ -58,6 +70,7 @@ jobs:
             exit 1
           fi
       - name: Publish the new stories
+        if: steps.plan.outputs.mode != 'skip'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

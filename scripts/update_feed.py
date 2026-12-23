@@ -4407,6 +4407,7 @@ def main():
             log(f"  batch {done}/{len(batches)} reviewed; {len(kept)} kept so far ({elapsed()})")
 
     if MODE == "normal":
+        state["written_up"] = NOW.isoformat(timespec="minutes")  # scripts/plan_run.py: the next one is due hours later
         recent_cut = (NOW - timedelta(days=WINDOW_DAYS)).isoformat()
         kept = drop_duplicates(kept, [i for i in feed["items"] if i["d"] >= recent_cut and not i.get("raw")][:150])
 

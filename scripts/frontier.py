@@ -32,7 +32,7 @@ ARCTIC_LOCK = threading.Lock()
 COUNTS = {}
 # rss2json lets a free caller add only a few new feeds from reddit.com a day; a feed it has seen before is free.
 # BUDGET keeps the searches to feeds it knows plus a few new ones a day, so the site's own Reddit feeds keep working.
-BUDGET = {"day": "", "new": 0, "known": [], "blocked": "", "cap": 12, "skipped": 0}
+BUDGET = {"day": "", "new": 0, "known": [], "blocked": "", "cap": 4, "skipped": 0}
 
 LIMIT_RE = re.compile(
     r"\b(fail\w*|can'?t|cannot|couldn'?t|won'?t|struggl\w*|hallucinat\w*|wrong|broke|broken|breaks|worse|worst|nerf\w*|"
@@ -79,7 +79,10 @@ ACHIEVE_RE = re.compile(
     re.I)
 NOT_RESULT_RE = re.compile(r"\b(raises?|raised|funding|valuation|ipo|stock|shares|lawsuit|sues|sued|hiring|layoffs?|"
                            r"policy|regulat\w*|ban|bans|tariff\w*|acquires?|acquisition|earnings|revenue|price|pricing|"
-                           r"opinion|podcast|interview|webinar|course|tutorial|job|jobs|bitcoin|plunges?|sell-?offs?)\b", re.I)
+                           r"opinion|podcast|interview|webinar|course|tutorial|job|jobs|bitcoin|plunges?|sell-?offs?|"
+                           r"bills?|federal|oversight|guardrails?|playbook|medicaid|smuggling|endgame|unsafe|vp of|"
+                           r"average person|benchmark\w*|\w+-?bench|show hn|open problems? with|struggles?|rumou?red|"
+                           r"introducing .{0,40}our (?:best|most|new))\b", re.I)
 
 
 def lg(x):
@@ -128,6 +131,14 @@ def key_of(n):
     return "".join(words).strip(".")
 
 
+# 'OpenAI model', 'Nvidia open-weight model': a description from a headline, not a name
+DESCRIPTION_RE = re.compile(r"\b(?:models?|open[- ]?(?:weights?|source)|llms?|chatbots?|assistants?|tools?|robots?)$", re.I)
+
+
+def is_description(n):
+    return bool(DESCRIPTION_RE.search(n)) and not re.search(r"\d", n)
+
+
 def version_of(k):
     m = re.search(r"\d+(?:\.\d+)*", k)
     return tuple(int(x) for x in m.group(0).split(".")) if m else ()
@@ -157,10 +168,16 @@ def variants(m):
         words = U.search_words(n)
         if not words:
             continue
+        if not re.search(r"\d", " ".join(words)):  # 'Meta Muse Video 2': the version is part of the name
+            words += [w for w in U.plain(n).split()[len(words):] if re.match(r"\d", w)][:1]
         out.append((words, len(words) == 1 and not re.search(r"\d", words[0])))
         if len(words) > 1 and words[0] in BRANDS:
             rest = words[1:]
-            out.append((rest, len(rest) == 1 and not re.search(r"\d", rest[0]) or bool(GENERIC_NAME_RE.match(rest[0]))))
+            # 'Mistral Discovery' is not every 'discovery', nor 'Mistral 5 Flash' every '5 flash': such names need the
+            # maker's name with them (the full name above), unless config lists the short one under 'also'
+            if (len(rest) == 1 and not re.search(r"\d", rest[0])) or re.match(r"\d", rest[0]):
+                continue
+            out.append((rest, bool(GENERIC_NAME_RE.match(rest[0]))))
     seen, uniq = set(), []
     for w, ctx in out:
         if tuple(w) not in seen:
@@ -281,6 +298,11 @@ def recheck(p, m, offs=None):
         return None
     if offs and p.get("src") in ("x", "bsky", "yt", "reddit") and not p.get("pid") and offs.is_official(
             str(p.get("au") or "").split(".")[0], m):
+        return None
+    if p.get("src") in ("x", "bsky", "yt", "reddit", "story") and not about(text, m):
+        return None  # found under a looser reading of the name
+    under = re.search(r"under “(.{1,69})”$", str(p.get("by") or "")) if p.get("src") == "hnc" else None
+    if under and not about(under.group(1), m) and not about(text, m):
         return None
     if p.get("src") in ("story", "voice") or p.get("lk"):
         return p
@@ -650,7 +672,12 @@ def github_model(m, since):
     return out
 
 
-def local_model(m, feed, xposts, voices, offs, since, people):
+def limit_said(text, m):
+    """A long post is about a model's limits only if a sentence that names the model says so."""
+    return any(LIMIT_RE.search(s) and about(s, m) for s in re.split(r"(?<=[.!?])\s+|\n+", text))
+
+
+def local_model(m, feed, xposts, voices, offs, since, people, rposts=()):
     """Posts already collected by the rest of the job: stories on the site, X posts, Voices takes, Reddit finds."""
     out = []
     for i in feed.get("items") or []:
@@ -687,7 +714,16 @@ def local_model(m, feed, xposts, voices, offs, since, people):
             continue  # X takes are already above
         out.append({"src": "voice", "id": "v" + t["id"], "pid": t.get("p"), "t": t.get("t") or "", "x": (t.get("x") or "")[:500],
                     "by": t.get("src") or "", "u": t.get("u"), "at": t.get("at"), "e": float(t.get("w") or 0),
-                    "sid": t.get("sid"), "lane": "limits" if LIMIT_RE.search(text) else "says"})
+                    "sid": t.get("sid"), "lane": "limits" if limit_said(text, m) else "says"})
+    for p in rposts:  # the site's own Reddit posts
+        text = f"{p.get('t') or ''} {(p.get('text') or '')[:300]}"
+        if not about(text, m) or AD_RE.search(text) or not p.get("id") or offs.is_official(p.get("au"), m):
+            continue
+        body, vid = p.get("text") or "", p.get("vid") if isinstance(p.get("vid"), dict) else None
+        out.append(post("reddit", m, text, bool(vid or p.get("yt") or p.get("img") and not body), id="r" + str(p["id"]),
+                        t=str(p.get("t") or "")[:220], x=body[:500], au=p.get("au"), by=f"r/{p.get('sub')}", u=p.get("u"),
+                        at=p.get("at"), e=0 if p.get("sc") == "activity" else int(p.get("score") or 0),
+                        nc=int(p.get("nc") or 0), img=p.get("img"), vid=vid, yt=p.get("yt"), gal=(p.get("gal") or [])[:6]))
     return out
 
 
@@ -767,6 +803,8 @@ def candidates(feed, state, cfg):
 
     def add(n, src, **kw):
         n = clean_name(n)
+        if is_description(n):
+            return None
         plain = not re.search(r"\d", n) and len(n.split()) == 1
         if GENERIC_NAME_RE.match(n) or plain:  # 'Model 7', 'Ergo': named with their maker, or not followed
             org = (kw.get("org") or "").lower()
@@ -860,6 +898,13 @@ def candidates(feed, state, cfg):
                 a, b = found[homes[0]], found.pop(k)
                 a["src"] |= b["src"]
                 a["boards"] += b["boards"]
+    # 'Claude 5.6' next to 'Claude Opus 5.6' and 'Claude Sonnet 5.6' is those two, not a third model
+    for k in list(found):
+        ver, brand = re.search(r"[\d.]+$", k), U.plain(found[k]["n"]).split()[0]
+        if ver and k == brand + ver.group(0) and brand in BRANDS and "watch" not in found[k]["src"] and any(
+                o != k and o.endswith(ver.group(0)) and U.plain(c["n"]).startswith(brand + " ")
+                for o, c in found.items()):
+            del found[k]
     # older versions of one family give way to the newest ('Kling 4.0' to 'Kling 4.5') unless watched
     fam = {}
     for k, c in found.items():
@@ -946,7 +991,13 @@ def url_words(url):
     return " ".join(re.findall(r"[a-z]{3,}", path.lower()))
 
 
+# Anthropic's 'Claude Conjectures' are ideas in biology, not mathematical conjectures
+PRODUCT_WORDS_RE = re.compile(r"\bclaude conjectures?\b(?:'s)?", re.I)
+
+
 def field_of(text, fields):
+    if PRODUCT_WORDS_RE.search(text):
+        return field_of(PRODUCT_WORDS_RE.sub(" ", text), fields) or "bio"
     for f in fields:
         if f["_re"].search(text):
             return f["k"]
@@ -1067,7 +1118,7 @@ def solving(feed, state, cfg, since, offs, xposts=(), names=(), people=None):
     for it in list(old.values()) + list(fresh.values()):
         if it.get("src") == "story" or (U.parse_time(it.get("at")) or U.NOW) < since:
             continue
-        it = {k: v for k, v in it.items() if k not in ("_w", "_ids", "_top", "also", "ai")}
+        it = {k: v for k, v in it.items() if k not in ("_w", "_ids", "_top", "also", "ai", "f")}  # today's rules place it again
         add(it)
     found = {k: o for k, o in found.items() if o.get("ai")}
     # what people said: the top Hacker News comments under the biggest results
@@ -1103,7 +1154,7 @@ def build(u, feed, state):
     COUNTS.clear()
     BUDGET.update({k: v for k, v in (state.get("rss2json") or {}).items() if k in ("day", "new", "known", "blocked")})
     BUDGET["cap"], BUDGET["skipped"] = int(U.load(Path(U.ROOT) / "config" / "frontier.json", {}).get(
-        "reddit_new_searches_per_day") or 12), 0
+        "reddit_new_searches_per_day") or 4), 0
     root = Path(U.ROOT)
     cfg = U.load(root / "config" / "frontier.json", {})
     out_path = Path(U.os.environ.get("FRONTIER_PATH", root / "docs" / "frontier.json"))
@@ -1115,6 +1166,7 @@ def build(u, feed, state):
     people_cfg = U.load(U.PEOPLE_CFG, {})
     people = {str(p.get("x") or "").lower(): p for p in people_cfg.get("people") or [] if p.get("x")}
     xposts = [p for p in (U.load(U.X_FOUND, {}).get("posts") or []) if isinstance(p, dict)]
+    rposts = [p for p in (U.load(U.REDDIT_FOUND, {}).get("posts") or []) if isinstance(p, dict)]
     voices = U.load(U.VOICES, {})
     takes = [t for t in voices.get("takes") or [] if isinstance(t, dict) and t.get("id")]
     for t in takes:  # X takes of Voices people the From X list does not follow
@@ -1138,14 +1190,14 @@ def build(u, feed, state):
                 mstate[nk] = old
     cands = candidates(feed, state, cfg)
     for m in cands:
-        m["org"] = m.get("org") or offs.org_of(m["n"])
+        m["org"] = offs.org_of(m["n"]) or m.get("org") or ""  # the name says more than the headline
         m["_v"] = variants(m)
         m["_off"] = offs.tokens(m)
     # which to search this run: never searched first, then the longest ago (each at least every `refresh_hours`)
     stale = U.NOW - timedelta(hours=float(cfg.get("refresh_hours") or 6))
-    def promise(m):  # watched, then those that scored highest last time, then new releases by their attention
+    def promise(m):  # watched, then never searched, then those that scored highest last time, then new releases by their attention
         s = mstate.get(m["k"], {})
-        return ("watch" not in m["src"], -(float(s.get("score") or 0) or float(m.get("att") or 0) * 3 +
+        return ("watch" not in m["src"], bool(s.get("checked")), -(float(s.get("score") or 0) or float(m.get("att") or 0) * 3 +
                                            (2 if m.get("boards") else 0)))
     due = sorted((m for m in cands if (U.parse_time(mstate.get(m["k"], {}).get("checked")) or U.NOW - timedelta(
         days=99)) < stale), key=promise)
@@ -1184,7 +1236,7 @@ def build(u, feed, state):
                 posts[p["id"]] = p
             if okn:
                 s["checked"] = U.NOW.isoformat(timespec="minutes")
-        for p in local_model(m, feed, xs, takes, offs, since, people):
+        for p in local_model(m, feed, xs, takes, offs, since, people, rposts):
             posts[p["id"]] = p
         keep = []
         for p in posts.values():
@@ -1216,6 +1268,8 @@ def build(u, feed, state):
                            "img": m.get("img") or "", "yt": m.get("yt") or "", "boards": m.get("boards")[:4],
                            "why": m["src"], "score": score, "n_posts": counts, "eng": eng,
                            "checked": s.get("checked") or "",
+                           # how posts write its name; 1: a plain word that needs the maker's name or 'AI' near it
+                           "alt": [[" ".join(w), int(bool(ctx))] for w, ctx in m["_v"]],
                            "posts": [{k: v for k, v in p.items() if k not in ("lt", "lk", "md")} for p in top]})
     out_models.sort(key=lambda x: -x["score"])
     out_models = [x for x in out_models if sum(x["n_posts"].values()) or "watch" in x["why"]]

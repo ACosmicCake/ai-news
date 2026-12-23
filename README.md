@@ -1,18 +1,26 @@
 # AI news
 
-A personal AI news website that updates itself every 2 hours and ranks every story by measured importance.
+A personal AI news website that updates itself about every 2 hours and ranks every story by measured importance.
 It runs for free on GitHub Pages, with OpenRouter's free AI models for the write-ups, and works on a
 computer and on a phone (you can add it to your Android home screen).
+
+**Five places, all linked.** *Today* shows about ten things that matter since your last visit, each event once, then
+"You're caught up". *Models* shows each frontier model by medium: what people made with it, where it breaks, what they
+say, the news, and what it is connected to. *Solved* is what AI is solving in maths, biology, medicine, robotics,
+computing and science. *People* is what AI's leaders say, by person or topic. *Feed* is everything, by source. Every
+post opens inside the app with its comments, and its models, people and fields are links. Search covers all of it.
+Follow a model, person or field and it moves up in Today; the Android app can notify you. Leaderboards, comparing two
+releases, saved posts and the sources are in the menu.
 
 **Ranking.** No AI model decides what matters. Each story gets an attention score from signals anyone can
 check: Hacker News points and comments, how many outlets covered it, Reddit upvotes and X likes for it,
 Hugging Face upvotes and likes and GitHub stars, whether it comes from the maker's own page or a major
 newsroom, and its leaderboard rank. The front page and "Top now" divide that score by age (half of it every
 48 hours). Your browser recalculates the order whenever you open the page and reads the Hacker News front
-page live. Each story's "Why it ranks here" shows its signals, and "Sources & ranking" on the site shows
+page live. Each story's "Why it ranks here" shows its signals, and "Sources and ranking" in the menu shows
 the formula. It is in `attention()` in both `scripts/update_feed.py` and `docs/index.html`.
 
-**The frontier right now.** The front page opens with the AI models people are talking about most, and for
+**The frontier right now.** Models lists the AI models people are talking about most, and for
 each one what people made with it, where it breaks and what they say. Nobody keeps the list up to date by
 hand: on every run the job (`scripts/frontier.py`) picks the models from the new releases on the site, the
 top 3 of every public leaderboard, product names that keep coming up in the news ("OpenAI's Skydive") and
@@ -68,7 +76,7 @@ plus "Try it" links to demo apps. Releases whose model is in the top 5 of a publ
 (LMArena) get a Frontier badge.
 
 **From Reddit:** the big posts of the week from r/accelerate and r/singularity (set in `docs/reddit.json`),
-in their own section and as "Top on Reddit" on the main page. Reddit turns away the news job's servers, so
+under Reddit in Feed and wherever they matter elsewhere. Reddit turns away the news job's servers, so
 the job gets the live top posts through a mirror of Reddit's top RSS (rss2json), with Reddit's own top feed
 and the Arctic Shift archive as fallbacks. That brings the real upvotes, comment counts, selftext, pictures
 and Reddit-hosted videos into `docs/reddit_found.json` (free: no AI model calls). The job also adds what
@@ -77,36 +85,37 @@ these subreddits, and Hacker News stories say about the same posts. Your own bro
 live top posts from Reddit when you open the site (kept for an hour), and those refresh or override the
 saved ones where both have a post.
 
-Pin a post on your device: paste its link at the bottom of the Reddit section, or, on Android with the site
+Pin a post on your device: paste its link in "Saved and following", or, on Android with the site
 added to your home screen, share the post from the Reddit app and pick "AI news". To pin one for everyone, add
 it to `pinned` in `docs/reddit.json` (its id is the part after `/comments/` in its link). That file also sets
 the subreddits, the upvote minimums and the period.
 
 **From X:** the latest original posts from the AI labs, builders and researchers listed in `docs/x.json`
 (OpenAI, Anthropic, Google DeepMind, the open-model labs, video and voice tools, robotics companies and
-AI figures), in their own section and as "Top on X" on the main page. The news job reads each account's
+AI figures), under X in Feed and wherever they matter elsewhere. The news job reads each account's
 newest posts through X's public web client (a guest token; no paid API or login needed) on every run, and
 the daily run refreshes them for free. It keeps the last two weeks of posts in `docs/x_found.json` with
 the full text (long posts and articles included), links, pictures, videos, quoted posts, link cards and
 like, reply, repost and view counts. Edit the accounts list, the days kept and the minimum likes in
 `docs/x.json`.
 
-**Compare two models:** tap "Compare" on any release card (or "Compare two" above the model
-releases) to see two releases side by side: their shared benchmarks as paired bars, the scores only
+**Compare two models:** open "Compare two releases" in the menu
+to see two releases side by side: their shared benchmarks as paired bars, the scores only
 one of them reports, key facts, and what each one made. The other model is picked for you (same
 kind of model, most benchmarks in common) and can be changed. The page address can be shared.
 
 ## How it works
 
-1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py`:
-   - every 2 hours, mode `fresh` (free, no AI model): it reads every source, adds new stories with their
+1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py`. GitHub skips many
+   scheduled runs, so it is asked every half hour and `scripts/plan_run.py` decides what is due, or that nothing is:
+   - about every 2 hours, mode `fresh` (free, no AI model): it reads every source, adds new stories with their
      own headline and opening lines (marked "Just in"), refreshes the Reddit and X posts (X every 6 hours)
      and re-ranks every story. A story gets in on evidence, not judgement. It has to come from a source
      listed in `config/sources.json`, the maker's own site, a major newsroom, or a source with a bar to clear
      (Hacker News points, Hugging Face upvotes, GitHub stars, a leaderboard). Anything else needs three
      outlets reporting the same event. Reports of the same event become one story and count as its
      coverage.
-   - every 6 hours, mode `normal`: the AI model writes up the new and "Just in" stories (steps 3–6),
+   - about every 6 hours, mode `normal`: the AI model writes up the new and "Just in" stories (steps 3–6),
      most important first, and removes "Just in" stories it would not keep.
    You can also start either from the Actions tab.
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
@@ -172,7 +181,9 @@ notification when a story's attention score reaches the level you pick: only the
 (about 1–3 a day), important ones (5–10) or most new ones (15–25). It checks `feed.json` every 30
 minutes, hour or 3 hours. No server or account is needed, and a story that grows later (more
 Hacker News points, more outlets) is sent when it gets there. Tapping a notification opens the
-story. Sharing a link from the Reddit app to "Pin in AI news" pins it under From Reddit.
+story. It also tells you about the models, people and fields you follow on the site (`Follows.java`): at most three
+per check, and one per person every 12 hours. Sharing a link from the Reddit app to "Pin in AI news" pins it under
+Saved and following.
 
 Settings: the **Notifications** entry in the site's menu inside the app, or long-press the app icon.
 Phones that save battery hard (Unihertz, Xiaomi and others) can pause the background check; the

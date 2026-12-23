@@ -29,11 +29,12 @@ import java.util.List;
  * The background check: loads the site's feed.json, and posts a notification for each story whose attention score
  * (the same measured score the site ranks by) has reached the level picked in the settings, once per story.
  * A story that starts small and climbs (Hacker News points, more outlets) is announced when it crosses the level.
+ * News about what the reader follows on the site comes on top of that, see Follows.
  */
 final class Alerts {
     static final String SITE = BuildConfig.SITE.isEmpty() ? "https://acosmiccake.github.io/ai-news/docs/" : BuildConfig.SITE;
     static final String FEED = BuildConfig.FEED.isEmpty() ? SITE + "feed.json" : BuildConfig.FEED;
-    static final String CHANNEL = "stories";
+    static final String CHANNEL = "stories", CHANNEL_FOLLOW = "follows";
     static final int JOB_ID = 1;
 
     // levels picked in the settings: attention score needed, and about how many stories a day reach it
@@ -75,6 +76,10 @@ final class Alerts {
                 NotificationManager.IMPORTANCE_DEFAULT);
         ch.setDescription(c.getString(R.string.channel_desc));
         c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        NotificationChannel fo = new NotificationChannel(CHANNEL_FOLLOW, c.getString(R.string.follow_name),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        fo.setDescription(c.getString(R.string.follow_desc));
+        c.getSystemService(NotificationManager.class).createNotificationChannel(fo);
     }
 
     /** Schedules (or cancels) the periodic check to match the settings. Safe to call on every app start. */
@@ -95,7 +100,7 @@ final class Alerts {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(20_000);
         h.setReadTimeout(30_000);
-        h.setRequestProperty("User-Agent", "ai-news-android/1.0");
+        h.setRequestProperty("User-Agent", "ai-news-android/1.1");
         h.setRequestProperty("Cache-Control", "no-cache");
         try {
             int code = h.getResponseCode();
@@ -168,6 +173,14 @@ final class Alerts {
             // the first check only learns what is already there, so installing the app doesn't set off a burst
             int shown = 0;
             if (primed && allowed(c)) shown = post(c, fresh);
+            // what the reader follows; a problem here must not lose the check above
+            int own = 0;
+            if (Follows.on(c)) try {
+                List<Follows.Hit> hits = Follows.check(c, items, told, now);
+                if (primed && allowed(c)) own = postFollows(c, hits);
+                for (Follows.Hit h : hits) if (h.id.startsWith("s")) told.put(h.id.substring(1), now);
+                Follows.forget(p, now);
+            } catch (Exception ignored) {}
 
             // forget stories that left the feed or are old enough never to come back
             for (Iterator<String> it = told.keys(); it.hasNext(); ) {
@@ -177,9 +190,11 @@ final class Alerts {
             p.edit().putString("told", told.toString()).putBoolean("primed", true).apply();
 
             if (!primed) result = "Ready. You'll hear about stories that come in from now on.";
+            else if (fresh.isEmpty() && own > 0) result = own + " new about what you follow.";
             else if (fresh.isEmpty()) result = "Nothing new at your level.";
             else if (!allowed(c)) result = fresh.size() + " new, but notifications are off for this app.";
-            else result = shown == 1 ? "1 new story sent." : shown + " new stories sent.";
+            else result = (shown == 1 ? "1 new story sent" : shown + " new stories sent")
+                    + (own > 0 ? ", " + own + " about what you follow." : ".");
         } catch (Exception e) {
             result = "Couldn't reach the site (" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()) + ").";
         }
@@ -193,6 +208,37 @@ final class Alerts {
                 .putExtra(MainActivity.EXTRA_STORY, id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(c, req, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent openPage(Context c, String path, int req) {
+        Intent in = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW)
+                .putExtra(MainActivity.EXTRA_PAGE, path)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, req, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** At most three per check, in their own channel so Android can silence them separately. */
+    static int postFollows(Context c, List<Follows.Hit> hits) {
+        makeChannel(c);
+        int n = 0;
+        for (Follows.Hit h : hits) {
+            if (n >= 3) break;
+            int nid = ("follow/" + h.id).hashCode();
+            c.getSystemService(NotificationManager.class).notify(nid, new Notification.Builder(c, CHANNEL_FOLLOW)
+                    .setSmallIcon(R.drawable.ic_notify)
+                    .setColor(c.getColor(R.color.accent))
+                    .setContentTitle(h.title)
+                    .setContentText(h.text)
+                    .setStyle(new Notification.BigTextStyle().bigText(h.text.length() > 400 ? h.text.substring(0, 400) + "…" : h.text))
+                    .setSubText(h.why)
+                    .setWhen(h.at)
+                    .setShowWhen(true)
+                    .setAutoCancel(true)
+                    .setContentIntent(openPage(c, h.path, nid))
+                    .build());
+            n++;
+        }
+        return n;
     }
 
     static int post(Context c, List<JSONObject> list) {

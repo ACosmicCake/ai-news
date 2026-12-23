@@ -18,7 +18,7 @@ import android.webkit.WebViewClient;
 
 /** The site itself, in a full-screen web view. Links to other sites open in the browser. */
 public class MainActivity extends Activity {
-    static final String EXTRA_STORY = "story";
+    static final String EXTRA_STORY = "story", EXTRA_PAGE = "page";
     private static final String HOST = "acosmiccake.github.io";
     private static final String PATH = "/ai-news";
 
@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setSupportZoom(false);
-        s.setUserAgentString(s.getUserAgentString() + " AINewsApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " AINewsApp/1.1");
         web.addJavascriptInterface(new Bridge(), "AINewsApp");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent in) {
         super.onNewIntent(in);
         String u = urlFor(in);
-        if (!u.equals(Alerts.SITE) || in.hasExtra(EXTRA_STORY)) web.loadUrl(u);
+        if (!u.equals(Alerts.SITE) || in.hasExtra(EXTRA_STORY) || in.hasExtra(EXTRA_PAGE)) web.loadUrl(u);
     }
 
     @Override
@@ -116,6 +116,8 @@ public class MainActivity extends Activity {
         if (in == null) return Alerts.SITE;
         String id = in.getStringExtra(EXTRA_STORY);
         if (id != null && !id.isEmpty()) return Alerts.SITE + "#story=" + Uri.encode(id);
+        String page = in.getStringExtra(EXTRA_PAGE);
+        if (page != null && page.startsWith("#/")) return Alerts.SITE + page;
         if (Intent.ACTION_SEND.equals(in.getAction())) {
             String text = in.getStringExtra(Intent.EXTRA_TEXT), title = in.getStringExtra(Intent.EXTRA_SUBJECT);
             if (text != null || title != null)
@@ -143,11 +145,24 @@ public class MainActivity extends Activity {
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
     }
 
-    /** What the page can ask of the app: only to open the notification settings. */
+    /** What the page can ask of the app: open the notification settings, remember what is followed, share a link. */
     final class Bridge {
         @JavascriptInterface
         public void openSettings() {
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        }
+
+        @JavascriptInterface
+        public void setFollows(String json) {
+            Follows.set(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public void share(String title, String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, url);
+            runOnUiThread(() -> startActivity(Intent.createChooser(s, null)));
         }
     }
 }
