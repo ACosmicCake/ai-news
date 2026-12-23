@@ -4,15 +4,23 @@ A personal AI news website that updates itself about every 2 hours and ranks eve
 It runs for free on GitHub Pages, with OpenRouter's free AI models for the write-ups, and works on a
 computer and on a phone (you can add it to your Android home screen).
 
-**Five places, all linked.** *Today* shows about ten things that matter since your last visit, each event once, then
-"You're caught up". *Models* shows each frontier model by medium: what people made with it, where it breaks, what they
+**Five places, all linked.** *Today* shows the events that matter since your last visit (at most twelve, fewer on a quiet
+day), then "You're caught up". *Models* shows each frontier model by medium: what people made with it, where it breaks, what they
 say, the news, and what it is connected to. *Solved* is what AI is solving in maths, biology, medicine, robotics,
 computing and science. *People* is what AI's leaders say, by person or topic. *Feed* is everything, by source. Every
 post opens inside the app with its comments, and its models, people and fields are links. Search covers all of it.
 Follow a model, person or field and it moves up in Today; the Android app can notify you. Leaderboards, comparing two
 releases, saved posts and the sources are in the menu.
 
-**Ranking.** No AI model decides what matters. Each story gets an attention score from signals anyone can
+**Today ranks events, not posts** (`scripts/events.py`, which writes `docs/today.json`). Every story, post and video
+about the same thing is grouped and its attention added up. A post counts by how big it is for its own site (a normal
+one 1, one in the top tenth 3), a lab's own posts count less than half, and more sites, outlets and AI leaders raise an
+event. Half of a post's weight is gone after 36 hours. Problems solved, projects, failures and frontier releases count
+more; product updates and small tools less (`KIND_W`). An event under the bar (`BAR`) is not on Today. Projects too
+small to be an event of their own are shown together per model. A free AI model helps join groups and writes the one-line
+reasons and headlines; it never sets the order, and Today works without it.
+
+**Ranking single stories.** No AI model decides what matters. Each story gets an attention score from signals anyone can
 check: Hacker News points and comments, how many outlets covered it, Reddit upvotes and X likes for it,
 Hugging Face upvotes and likes and GitHub stars, whether it comes from the maker's own page or a major
 newsroom, and its leaderboard rank. The front page and "Top now" divide that score by age (half of it every
@@ -52,7 +60,8 @@ searches and the words that place a story in a field are in `fields` in `config/
 **Leaderboards** (under About): the top 10 of LMArena's boards, and Artificial Analysis's too when
 `ARTIFICIAL_ANALYSIS_API_KEY` is set. "New" marks a model that entered a top 10 in the last two weeks.
 
-**It checks itself.** After every update, `scripts/check_site.py` checks what the job wrote (enough
+**It checks itself.** Every update looks for names that several people on two or more sites are posting about and that
+no event on Today mentions, and lists them in the run's log and in "Sources and ranking". After every update, `scripts/check_site.py` checks what the job wrote (enough
 stories, frontier models with posts, the voices, valid files, and that the page's script parses). If
 something is broken nothing is published, the site keeps its last good version, and the run fails, so
 GitHub emails you. Each source is asked on its own: one that fails keeps its saved posts, and "Sources &
@@ -108,7 +117,7 @@ kind of model, most benchmarks in common) and can be changed. The page address c
 
 1. A scheduled GitHub Action (`.github/workflows/update.yml`) runs `scripts/update_feed.py`. GitHub skips many
    scheduled runs, so it is asked every half hour and `scripts/plan_run.py` decides what is due, or that nothing is:
-   - about every 2 hours, mode `fresh` (free, no AI model): it reads every source, adds new stories with their
+   - about every 2 hours, mode `fresh` (an AI model only for Today's one-line reasons): it reads every source, adds new stories with their
      own headline and opening lines (marked "Just in"), refreshes the Reddit and X posts (X every 6 hours)
      and re-ranks every story. A story gets in on evidence, not judgement. It has to come from a source
      listed in `config/sources.json`, the maker's own site, a major newsroom, or a source with a bar to clear
@@ -116,7 +125,9 @@ kind of model, most benchmarks in common) and can be changed. The page address c
      outlets reporting the same event. Reports of the same event become one story and count as its
      coverage.
    - about every 6 hours, mode `normal`: the AI model writes up the new and "Just in" stories (steps 3–6),
-     most important first, and removes "Just in" stories it would not keep.
+     most important first, and removes "Just in" stories it would not keep. The news itself is published before
+     this starts, so a slow or failing AI model cannot hold it up; a write-up that breaks off is tried again two
+     hours later.
    You can also start either from the Actions tab.
 2. The script reads free sources listed in `config/sources.json`: lab and company blogs, tech news
    sites, Hugging Face papers and trending models, GitHub releases, YouTube channels, Bluesky
@@ -218,7 +229,9 @@ another computer needs the old app uninstalled first. `assembleDebug` makes a te
 - **Frontier models and What AI is solving:** edit `config/frontier.json` (see its `_help`): models to
   always follow or never follow, the makers' and resellers' account names, subreddits per kind of model,
   and the fields.
-- **Ranking:** the weights and the 48-hour half-life are in `attention()` and `RANK_HALF_LIFE_H` in
+- **What counts on Today:** `KIND_W`, `BAR` and `HALF_H` at the top of `scripts/events.py`. `RUN_MODE=events python
+  scripts/update_feed.py` rebuilds only `today.json` from the saved files.
+- **Ranking single stories:** the weights and the 48-hour half-life are in `attention()` and `RANK_HALF_LIFE_H` in
   `scripts/update_feed.py`, and in `SIG` in `docs/index.html`. Change both together.
 
 ## Limits

@@ -1201,6 +1201,23 @@ def safely(job):
 
 # ---------------------------------------------------------------- model
 
+def post_with_deadline(url, seconds=170, **kw):
+    """A POST that ends after this many seconds in all. A model that keeps the line open without answering once held a
+    run until GitHub stopped it, and the run's news was lost (requests' own timeout only counts silence)."""
+    end = time.monotonic() + seconds
+    r = HTTP.post(url, stream=True, timeout=(20, 90), **kw)
+    parts = []
+    try:
+        for part in r.iter_content(65536):
+            parts.append(part)
+            if time.monotonic() > end:
+                raise requests.Timeout(f"no full answer in {seconds} seconds")
+    finally:
+        r.close()
+    r._content, r._content_consumed = b"".join(parts), True
+    return r
+
+
 def chat(system, user, max_tokens=6000, images=None):
     """images: data URLs of pictures for the model to look at (benchmark charts)."""
     if os.environ.get("AI_FAKE"):  # offline testing
@@ -1247,11 +1264,16 @@ def chat(system, user, max_tokens=6000, images=None):
         body["model"] = order[0]
     busy = 0
     for attempt in range(8):
+        if attempt and time.monotonic() - START > (AI_MINUTES + 1) * 60:
+            break
         try:
-            r = HTTP.post(f"{API_BASE}/chat/completions", json=body, timeout=150,
-                          headers={"Authorization": f"Bearer {API_KEY}"})
+            r = post_with_deadline(f"{API_BASE}/chat/completions", json=body,
+                                   headers={"Authorization": f"Bearer {API_KEY}"})
         except requests.RequestException as e:
+            if time.monotonic() - START > (AI_MINUTES + 1) * 60:
+                break
             log(f"  model request error: {e}; retrying")
+            next_model("does not answer")
             time.sleep(10 * (attempt + 1))
             continue
         if r.status_code == 429 and r.headers.get("X-RateLimit-Remaining") == "0":
@@ -3804,6 +3826,31 @@ def frontier_safely(feed, state):
         log(f"Frontier failed: {type(e).__name__}: {e}\n{traceback.format_exc()[-1500:]}")
 
 
+def events_safely(feed, state, ready=False):
+    """docs/today.json: the events that matter now (scripts/events.py). The free AI model joins groups about one event and
+    writes a sentence on each; it gets a few minutes and calls of its own, and the page is complete without it."""
+    global AI_MINUTES
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import events
+        model = bool(API_KEY or os.environ.get("AI_FAKE")) and os.environ.get("WRITE_UP_NEXT") != "1"
+        if model:
+            try:
+                if not ready:
+                    check_model()
+                if "daily" not in str(CALLS["out"]):
+                    CALLS["out"] = ""
+                    CALLS["max"] = CALLS["n"] + 14
+                    AI_MINUTES = (time.monotonic() - START) / 60 + 5
+            except SystemExit as e:
+                log(f"Today: no AI model this run ({e})")
+                model = False
+        events.build(sys.modules[__name__], feed, state, model)
+    except Exception as e:  # the news must still be saved
+        import traceback
+        log(f"Today failed: {type(e).__name__}: {e}\n{traceback.format_exc()[-1500:]}")
+
+
 # ---------------------------------------------------------------- main
 
 def load(path, default):
@@ -4165,6 +4212,9 @@ def fresh_run(cfg, state, feed, seen):
     feed["items"] = items[:MAX_ITEMS]
     voices_safely(feed)
     frontier_safely(feed, state)
+    if os.environ.get("WRITE_UP_NEXT") == "1":  # the same job writes the stories up after publishing this
+        state["write_up_tried"] = NOW.isoformat(timespec="minutes")
+    events_safely(feed, state)
     feed["generated"] = NOW.isoformat(timespec="minutes")
     feed["sources"] = dict(sorted({**(feed.get("sources") or {}), **status}.items()))
     feed["rank"] = {"v": RANK_VERSION, "half_life_h": RANK_HALF_LIFE_H}
@@ -4251,6 +4301,10 @@ def main():
         frontier_safely(feed, state)
         STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
         log(f"Frontier done ({elapsed()})")
+        return
+    if MODE == "events":  # only rebuild today.json from the saved files
+        events_safely(feed, state)
+        STATE.write_text(json.dumps(state, indent=0), encoding="utf-8")
         return
     if MODE == "fresh":  # new stories, Reddit and X posts and every story's rank (free: no AI model calls)
         fresh_run(cfg, state, feed, seen)
@@ -4658,6 +4712,7 @@ def main():
     if MODE in ("normal", "notes"):
         voices_safely(feed)
         frontier_safely(feed, state)
+        events_safely(feed, state, True)
     if report:
         feed["health"] = report
     old = int((NOW - timedelta(days=KEEP_DAYS + 10)).timestamp())
@@ -4695,6 +4750,12 @@ def fake_chat(user):
                                       "summary": "Test summary.", "is_release": r["hint"] == "models",
                                       "model_name": "Model X" if r["hint"] == "models" else "",
                                       "modality": "text" if r["hint"] == "models" else ""} for r in rows]})
+    if user.startswith('{"g'):
+        ids = list(json.loads(user))
+        return json.dumps({"same": [ids[-2:]]})
+    if '"posts"' in user:
+        return json.dumps({"events": {k: {"t": "A test headline for this event", "why": "A test sentence on why this matters to readers.",
+                                          "for": "", "against": v["posts"][-1]["id"]} for k, v in json.loads(user).items()}})
     if '"videos"' in user:
         return json.dumps({"keep": [v["id"] for v in json.loads(user)["videos"]][:2]})
     if '"page"' in user:

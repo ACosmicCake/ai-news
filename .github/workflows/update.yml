@@ -24,7 +24,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,8 +43,26 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
         if: steps.plan.outputs.mode != 'skip'
+      # A write-up takes up to half an hour and depends on free AI models. The news itself does not wait for it: new
+      # stories, posts and the ranking are published first, so a write-up that breaks off loses nothing.
+      - name: Publish the news first
+        if: steps.plan.outputs.mode == 'normal'
+        timeout-minutes: 12
+        continue-on-error: true
+        env:
+          RUN_MODE: fresh
+          WRITE_UP_NEXT: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFICIAL_ANALYSIS_API_KEY: ${{ secrets.ARTIFICIAL_ANALYSIS_API_KEY }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python scripts/update_feed.py && bash scripts/publish.sh
+      - name: Leave a half-finished first step behind
+        if: steps.plan.outputs.mode == 'normal'
+        run: git checkout -- docs data && git clean -fdq docs data
       - name: Collect and summarise stories
         if: steps.plan.outputs.mode != 'skip'
+        timeout-minutes: 38
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           AI_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
@@ -59,20 +77,6 @@ jobs:
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: python scripts/update_feed.py
-      - name: Check the update
+      - name: Check and publish
         if: steps.plan.outputs.mode != 'skip'
-        # if what the job wrote is broken, publish nothing (the site keeps its last good version) and fail the run,
-        # so GitHub emails you
-        run: |
-          if ! python scripts/check_site.py; then
-            git checkout -- docs data
-            git clean -fdq docs data
-            exit 1
-          fi
-      - name: Publish the new stories
-        if: steps.plan.outputs.mode != 'skip'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/*.json data/
-          git diff --cached --quiet || (git commit -m "Update AI news feed" && git pull --rebase origin main && git push)
+        run: bash scripts/publish.sh

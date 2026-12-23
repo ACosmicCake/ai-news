@@ -33,7 +33,8 @@ def load(path):
 
 
 def decide(state, feed, now):
-    if age_h(state.get("written_up"), now) >= WRITE_UP_H:
+    # a write-up that broke off is tried again after two hours, not every half hour
+    if age_h(state.get("written_up"), now) >= WRITE_UP_H and age_h(state.get("write_up_tried"), now) >= 2:
         return "normal"
     return "fresh" if age_h(feed.get("generated"), now) >= FRESH_H else "skip"
 

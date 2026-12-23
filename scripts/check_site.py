@@ -52,6 +52,12 @@ need(len(voices.get("takes") or []) >= 10, f"voices.json has only {len(voices.ge
 for name in ("reddit_found.json", "x_found.json"):
     load(name)
 
+today = load("today.json")
+events = today.get("events") or []
+need(len(events) >= 5, f"today.json has only {len(events)} events (at least 5 expected)")
+need(all(e.get("id") and e.get("t") and e.get("lead") in (today.get("posts") or {}) for e in events),
+     "today.json has events without an id, headline or leading post")
+
 # the page's script must at least parse
 html = (DOCS / "index.html").read_text(encoding="utf-8")
 scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
@@ -69,6 +75,8 @@ if problems:
     for p in problems:
         print(" -", p)
     sys.exit(1)
-print(f"Site check passed: {len(items)} stories, {len(models)} frontier models with {posts} posts, "
+for name in today.get("missed") or []:  # not a reason to stop: it says what the grouping or the ranking may have lost
+    print(f"::warning::Big on two or more sites but not on Today: {name}")
+print(f"Site check passed: {len(items)} stories, {sum(e['rank'] >= today['bar'] for e in events)} events on Today, {len(models)} frontier models with {posts} posts, "
       f"{sum(len(f.get('items') or []) for f in fr.get('fields') or [])} results in What AI is solving, "
       f"{len(voices.get('takes') or [])} takes.")
