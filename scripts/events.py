@@ -49,6 +49,7 @@ FAILS = re.compile(r"\b(fail(?:s|ed|ure)?|can.?t|cannot|won.?t|refus\w*|block(?:
 SOLVED = re.compile(r"\b(conjecture|theorem|proofs?|proved?|proves|disprove[ds]?|solved?|solves|breakthrough|discover(?:s|ed|y|ies)|cures?|"
                     r"open problem|counterexample|first[- ]ever|clinical trial)\b", re.I)
 RELEASE = re.compile(r"\b(introduc\w+|announc\w+|releas\w+|launch\w*|unveil\w*|now available|is (?:here|out)|weights|meet|preview)\b", re.I)
+NOT_LATIN = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]")
 ANNOUNCE = re.compile(r"\b(introducing|announcing|meet|(?:is|are) (?:here|out)|we.re (?:launching|releasing))\b", re.I)
 PRODUCT = re.compile(r"\b(pricing|price|tier|plans?|subscription|app for|beta|integrat\w*|partner\w*|now (?:in|on)|rolls? out|rolling out|"
                      r"feature|upgrade|you can now|for (?:enterprise|teams|business|financial)|memories|logins?|gift|iphone|ipad|office)\b", re.I)
@@ -617,9 +618,11 @@ def reactions(ev, lead):
             continue
         g, b = len(GOOD.findall(text[:500])), len(BAD.findall(text[:500]))
         w = max(p["h"].values(), default=0) + (1 if p["pid"] else 0) - (.8 if p["src"] == "hnc" else 0)
+        if p["src"] != "hnc" and MADE.search(text[:300]) and b and not FAILS.search(text[:160]):
+            continue  # someone showing what they built is not a critic
         if g > b:
             good.append((w, p["id"], p))
-        elif b > g:
+        elif b > g and (b - g >= 2 or FAILS.search(text[:200]) or p["pid"]):
             bad.append((w, p["id"], p))
     return (max(good)[2] if good else None), (max(bad)[2] if bad else None)
 
@@ -733,7 +736,10 @@ def build(u, feed, state, model=False):
     add_heat(P, *normals(P))
     fr_by = {m["k"]: m for m in fr.get("models") or []}
     memo = state.setdefault("events", {})
+    before = json.dumps([m.get("d") for m in fr.get("models") or []])
     settle_dates(P, fr, memo)
+    if fr.get("models") and json.dumps([m.get("d") for m in fr["models"]]) != before:  # Models shows these dates too
+        (DOCS / "frontier.json").write_text(json.dumps(fr, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     def ranked():
         rows = []
@@ -764,6 +770,12 @@ def build(u, feed, state, model=False):
         used.add(id_)
         size, _, _ = score(ev, now, 1e9)
         hist = [h for h in past.get(id_) or [] if (when(h[0]) or now) > now - timedelta(hours=30)]
+        if hist and id_ in old:  # older posts that only now joined the group are not growth
+            had, last = set(old[id_]["ids"]), when(hist[-1][0]) or now
+            same = [p for p in ev if p["id"] in had or p["at"] > last]
+            was = score(same, now, 1e9)[0] if same else 0
+            if was and size > was * 1.1:
+                hist = [[t, round(v * size / was, 2)] for t, v in hist]
         before = [h[1] for h in hist if now - (when(h[0]) or now) >= timedelta(hours=4)]
         grow = round(size / max(.5, before[0]), 2) if before else 0
         past[id_] = (hist + [[now.isoformat(timespec="minutes"), round(size, 2)]])[-14:]
@@ -794,7 +806,8 @@ def build(u, feed, state, model=False):
         show = [lead] + [p for p in ev if p is not lead][:MAX_POSTS - 1] + [p for p in (good, bad) if p]
         show = list({p["id"]: p for p in show}.values())
         demo = next((p for p in sorted(ev, key=lambda p: (p["maker"], -max(p["h"].values(), default=0)))
-                     if (p.get("vid") or p.get("yt") or p.get("bvid")) and not HYPE.search(p["t"])), None)
+                     if (p.get("vid") or p.get("yt") or p.get("bvid")) and not HYPE.search(p["t"]) and not NOT_LATIN.search(p["t"] or p["x"][:200])
+                     and (r.get("pool") or max(p["h"].values(), default=0) >= 1)), None)
         if demo and demo not in show:
             show.append(demo)
         models = Counter(m for p in ev for m in p["m"])
@@ -828,6 +841,8 @@ def build(u, feed, state, model=False):
             if lead["src"] == "news" and lead["x"] and not (e["pool"] or feed_raw(feed, lead["id"])):
                 e["why"] = lead["x"][:260]
                 e["sum"] = 1  # the story's summary, until a reason is written
+            elif e["pool"]:
+                e["why"], e["sum"] = f"For example: {text_line(lead, 130)}", 1
             continue
         e["why"] = n.get("why") or ""
         if n.get("t") and not e["pool"]:

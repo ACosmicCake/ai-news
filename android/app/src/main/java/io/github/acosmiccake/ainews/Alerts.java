@@ -26,23 +26,26 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * The background check: loads the site's feed.json, and posts a notification for each story whose attention score
- * (the same measured score the site ranks by) has reached the level picked in the settings, once per story.
- * A story that starts small and climbs (Hacker News points, more outlets) is announced when it crosses the level.
+ * The background check: loads the site's today.json, and posts a notification for each event whose rank on Today has
+ * reached the level picked in the settings, once per event. An event that starts small and grows is announced when it
+ * crosses the level. If that file is missing, single stories from feed.json are used, by their attention score.
  * News about what the reader follows on the site comes on top of that, see Follows.
  */
 final class Alerts {
     static final String SITE = BuildConfig.SITE.isEmpty() ? "https://acosmiccake.github.io/ai-news/docs/" : BuildConfig.SITE;
     static final String FEED = BuildConfig.FEED.isEmpty() ? SITE + "feed.json" : BuildConfig.FEED;
+    static final String TODAY = SITE + "today.json";
     static final String CHANNEL = "stories", CHANNEL_FOLLOW = "follows";
     static final int JOB_ID = 1;
 
     // levels picked in the settings: attention score needed, and about how many stories a day reach it
     static final double[] LEVELS = {5.5, 4.0, 3.0};
+    /** The same three levels for events: the rank on Today. The page itself starts at 4.2. */
+    static final double[] EVENT_LEVELS = {9.0, 6.0, 4.2};
     static final String[] LEVEL_NAMES = {
-            "Only the biggest stories (about 1–3 a day)",
-            "Important stories (about 5–10 a day)",
-            "Most new stories (about 15–25 a day)"};
+            "Only the biggest news",
+            "Big news",
+            "Everything that makes it onto Today"};
     static final int[] EVERY_MIN = {30, 60, 180};
     static final String[] EVERY_NAMES = {"Every 30 minutes", "Every hour", "Every 3 hours"};
 
@@ -100,7 +103,7 @@ final class Alerts {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(20_000);
         h.setReadTimeout(30_000);
-        h.setRequestProperty("User-Agent", "ai-news-android/1.1");
+        h.setRequestProperty("User-Agent", "ai-news-android/1.2");
         h.setRequestProperty("Cache-Control", "no-cache");
         try {
             int code = h.getResponseCode();
@@ -142,6 +145,42 @@ final class Alerts {
         return "";
     }
 
+    /** Events on Today that reach the level and have not been announced, biggest first, in the shape post() takes. */
+    static List<JSONObject> events(Context c, JSONObject told, long now) throws Exception {
+        JSONObject day = new JSONObject(fetch(TODAY + "?t=" + now / 60_000));
+        JSONArray all = day.getJSONArray("events");
+        double need = EVENT_LEVELS[Math.max(0, Math.min(EVENT_LEVELS.length - 1, level(c)))];
+        List<JSONObject> out = new ArrayList<>();
+        for (int k = 0; k < all.length(); k++) {
+            JSONObject e = all.optJSONObject(k);
+            if (e == null || e.optString("id").isEmpty()) continue;
+            boolean model = "release".equals(e.optString("kind")) && models(c);
+            if (e.optDouble("rank", 0) < Math.max(EVENT_LEVELS[2], need - (model ? MODEL_BONUS : 0))) continue;
+            JSONObject i = new JSONObject().put("id", "e/" + e.optString("id")).put("t", e.optString("t"))
+                    .put("s", e.optString("why")).put("sec", kind(e.optString("kind"))).put("d", e.optString("at"))
+                    .put("att", e.optDouble("rank", 0)).put("page", "#/e/" + android.net.Uri.encode(e.optString("id")))
+                    .put("posts", e.optJSONArray("posts"));
+            if (now - time(i) > MAX_AGE_H * 3_600_000L) continue;
+            // an event can get a new id when groups join: its leading post tells that it was announced before
+            boolean known = told.has(i.optString("id")) || told.has("l/" + e.optString("lead"));
+            told.put(i.optString("id"), now).put("l/" + e.optString("lead"), now);
+            if (!known) out.add(i);
+        }
+        out.sort((a, b) -> Double.compare(score(b), score(a)));
+        return out;
+    }
+
+    static String kind(String k) {
+        switch (k) {
+            case "solved": return "Solved by AI";
+            case "made": return "Made with AI";
+            case "limits": return "Where it breaks";
+            case "release": return "New model";
+            case "says": return "What people say";
+            default: return "News";
+        }
+    }
+
     /** Runs one check. Returns a short line for the settings screen. */
     static synchronized String check(Context c, boolean byHand) {
         SharedPreferences p = prefs(c);
@@ -168,6 +207,21 @@ final class Alerts {
                 fresh.add(i);
             }
             fresh.sort((a, b) -> Double.compare(score(b), score(a)));
+            boolean byEvent = false;
+            try {
+                List<JSONObject> ev = events(c, told, now);
+                // the first check by events only learns what is there, also right after an update of the app
+                fresh = p.getBoolean("primedEvents", false) ? ev : new ArrayList<>();
+                byEvent = true;
+                for (JSONObject i : ev) {  // a story inside an announced event is not announced again as "followed"
+                    JSONArray ps = i.optJSONArray("posts");
+                    for (int k = 0; ps != null && k < ps.length(); k++)
+                        if (ps.optString(k).startsWith("s")) told.put(ps.optString(k).substring(1), now);
+                }
+            } catch (Exception x) {
+                // never seen today.json: the single stories picked above. Later it is only a hiccup: wait for the next check
+                if (p.getBoolean("primedEvents", false)) fresh = new ArrayList<>();
+            }
             for (JSONObject i : fresh) told.put(i.optString("id"), now);
 
             // the first check only learns what is already there, so installing the app doesn't set off a burst
@@ -187,7 +241,8 @@ final class Alerts {
                 String id = it.next();
                 if (now - told.optLong(id, now) > 5 * 86_400_000L) it.remove();
             }
-            p.edit().putString("told", told.toString()).putBoolean("primed", true).apply();
+            p.edit().putString("told", told.toString()).putBoolean("primed", true)
+                    .putBoolean("primedEvents", byEvent || p.getBoolean("primedEvents", false)).apply();
 
             if (!primed) result = "Ready. You'll hear about stories that come in from now on.";
             else if (fresh.isEmpty() && own > 0) result = own + " new about what you follow.";
@@ -252,7 +307,7 @@ final class Alerts {
             String id = i.optString("id");
             String title = i.optString("t", "New story");
             String text = i.optString("s", "");
-            String sec = section(i.optString("c"));
+            String sec = i.has("sec") ? i.optString("sec") : section(i.optString("c"));
             int nid = id.hashCode();
             Notification.Builder b = new Notification.Builder(c, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notify)
@@ -265,7 +320,7 @@ final class Alerts {
                     .setShowWhen(true)
                     .setAutoCancel(true)
                     .setGroup("stories")
-                    .setContentIntent(open(c, id, nid));
+                    .setContentIntent(i.has("page") ? openPage(c, i.optString("page"), nid) : open(c, id, nid));
             nm.notify(nid, b.build());
             n++;
         }
@@ -277,7 +332,7 @@ final class Alerts {
             nm.notify(0, new Notification.Builder(c, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notify)
                     .setColor(color)
-                    .setContentTitle(list.size() + " important AI stories")
+                    .setContentTitle(list.size() + " important things in AI")
                     .setStyle(box)
                     .setGroup("stories")
                     .setGroupSummary(true)

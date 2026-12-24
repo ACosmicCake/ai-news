@@ -398,6 +398,7 @@ details.wd summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sof
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sk{height:84px;border-radius:10px;background:var(--chip);margin:12px 0;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.5}}
+@media(max-width:400px){.big .pc2{aspect-ratio:5/2}}
 @media(max-width:340px){.tabs a{font-size:13px}.tabs a b{font-size:11px}.big h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .srcs{columns:auto}
@@ -414,6 +415,10 @@ details.wd summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sof
 .pq{display:block;padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .pq b{color:var(--c);font-size:13px}.pq p{margin:4px 0 6px;font-size:14.5px;line-height:1.42}.pq small{color:var(--soft);font-size:12.5px}
 .part{display:block;margin-top:14px;padding:11px 14px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font:600 15px/1.3 var(--serif)}.part small{display:block;font:500 12.5px/1.4 var(--sans);color:var(--soft)}
+[data-e] .cps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}[data-e] .cps::-webkit-scrollbar{display:none}[data-e] .cp{flex:none;max-width:none}
+.nxt{margin-top:22px}
+#fresh{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;min-height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);box-shadow:0 4px 16px rgba(0,0,0,.28);cursor:pointer}#fresh[hidden]{display:none}
+.pos{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1265,18 +1270,20 @@ const evRaw=id=>{const p=td.posts[id];return p?{...p,img:safe(p.img),u:safe(p.u)
 const evPic=e=>{for(const id of [e.demo,e.lead,...e.posts]){const o=id&&evRaw(id);if(o&&picOf(o))return o}return null};
 const evStat=e=>{const s=e.stat||{},l=[];if(s.x)l.push([s.x,`<b>${kfmt(s.x)}</b> likes on X`,s.x/8000]);if(s.hn)l.push([s.hn,`<b>${kfmt(s.hn)}</b> points on Hacker News`,s.hn/700]);if(s.reddit)l.push([s.reddit,`<b>${kfmt(s.reddit)}</b> upvotes on Reddit`,s.reddit/2800]);if(s.yt)l.push([s.yt,`<b>${kfmt(s.yt)}</b> views on YouTube`,s.yt/136000]);if(s.news>1)l.push([s.news,`<b>${s.news}</b> news outlets`,s.news/6]);return l.sort((a,b)=>b[2]-a[2]).map(x=>x[1])};
 const evChips=(e,all)=>{const c=[...list0(e.m).map(k=>`<a class="cp" href="#/m/${enc(k)}" style="--c:${fr.by[k]?mCol(fr.by[k]):`var(--m${(td.models[k]||{}).mo||'text'})`}">${esc(mName({n:(fr.by[k]||td.models[k]||{n:k}).n}))}</a>`),...(e.f?[`<a class="cp" href="#/solved/${enc(e.f)}" style="--c:var(--research)">${esc(td.fields[e.f]||e.f)}</a>`]:[]),...(all?list0(e.p).filter(k=>td.people[k]).map(k=>`<a class="cp" href="#/person/${enc(k)}" style="--c:var(--people)">${esc(td.people[k])}</a>`):[])];return c.length?`<div class="cps">${c.slice(0,all?9:3).join('')}</div>`:''};
+// today's events in the order shown: the bar, what you follow, at most twelve
+const evOn=()=>td.events.filter(e=>evRank(e)>=td.bar).sort((a,b)=>evRank(b)-evRank(a)).slice(0,12);
 const evHref=e=>`#/e/${enc(e.id)}`;
 const evKick=e=>{const [n,c]=EK[e.kind]||EK.news;return `<div class="kk" style="--c:var(--${c})"><span class="lab">${n}</span><span>${esc(ago(e.at))}</span>${e.grow||evGrew(e)?'<span class="lab" style="--c:var(--uses)">Growing fast</span>':''}${evFol(e)?'<span class="lab" style="--c:var(--accent)">Following</span>':''}</div>`};
 function evCard(e,big){
  const o=evPic(e),im=o?pimg(picOf(o),big?0:1)+(moves(o)?'<span class="pl"></span>':''):'';
- return `<article class="it${o?' pic':''}${big?' big':''}" data-e="${esc(e.id)}">${big&&o?`<a class="pc2" href="${evHref(e)}" tabindex="-1" aria-hidden="true">${im}</a>`:''}<div>${evKick(e)}<h3><a href="${evHref(e)}">${esc(e.t)}</a></h3>${e.why?`<p class="s">${esc(clip(e.why,big?220:170))}</p>`:''}<div class="mt2">${[...evStat(e).slice(0,2),e.n>1?`${e.n} posts`:''].filter(Boolean).join(' · ')}</div>${evChips(e)}</div>${!big&&o?`<div class="pc">${im}</div>`:''}</article>`;
+ return `<article class="it${o?' pic':''}${big?' big':''}" data-e="${esc(e.id)}">${big&&o?`<a class="pc2" href="${evHref(e)}" tabindex="-1" aria-hidden="true">${im}</a>`:''}<div>${evKick(e)}<h3><a href="${evHref(e)}">${esc(e.t)}</a></h3>${e.why?`<p class="s">${esc(clip(e.why,big?220:170))}</p>`:''}<div class="mt2">${[...evStat(e),e.n>1?`${e.n} posts`:''].filter(Boolean).slice(0,2).join(' · ')}</div>${evChips(e)}</div>${!big&&o?`<div class="pc">${im}</div>`:''}</article>`;
 }
 const evLine=e=>{const [n,c]=EK[e.kind]||EK.news;return `<li><a href="${evHref(e)}"><span class="evl" style="--c:var(--${c})"><b>${esc(e.t)}</b><small><i>${n}</i> · ${esc(ago(e.at))}${evStat(e)[0]?' · '+evStat(e)[0]:''}</small></span></a></li>`};
 const sinceText=()=>{const when=visit.base?new Date(visit.base):null;if(!when)return 'right now';const day=dayLabel(when)==='Today'?'':dayLabel(when)==='Yesterday'?'yesterday, ':when.toLocaleDateString(undefined,{weekday:'long'})+', ';return `since ${day}${when.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`};
 function todayView(){
  if(td.state==='idle')return loading();
  if(!td.events.length)return loaded||O.size&&today?todayOld():feedFailed?empty('Could not load the news.','<button type="button" class="act" data-act="reload">Try again</button>'):loading();
- const on=td.events.filter(e=>evRank(e)>=td.bar).sort((a,b)=>evRank(b)-evRank(a)).slice(0,12),fresh=on.filter(e=>!evOld(e)),old=on.filter(evOld),low=td.events.filter(e=>!on.includes(e)&&e.rank>=td.bar*.5&&!evOld(e)).slice(0,5),n=fresh.length;
+ const on=evOn(),fresh=on.filter(e=>!evOld(e)),old=on.filter(evOld),low=td.events.filter(e=>!on.includes(e)&&e.rank>=td.bar*.5&&!evOld(e)).slice(0,5),n=fresh.length;
  let h=n?`<p class="sum"><b>${n} ${n===1?'thing matters':'things matter'}</b> ${esc(sinceText())}</p><div class="rows two">${fresh.map((e,k)=>evCard(e,!k)).join('')}</div>`:'';
  h+=`<div class="done"${n?'':' style="margin-top:0;border-top:0;padding-top:0"'}><b>${n?'You’re caught up':'Nothing big '+esc(sinceText())}</b><span>News updated ${esc(ago(td.generated))}.</span></div>`;
  if(old.length)h+=hd('Still going')+`<ul class="lst ev">${old.map(evLine).join('')}</ul>`;
@@ -1295,11 +1302,15 @@ function eventView(id){
  if(e.pool&&vis.length>1)h+=`<section class="dsec"><h3 class="dh">${e.kind==='made'?'What they made':'Pictures and videos'}</h3><div class="tls">${vis.slice(0,8).map(o=>tile(o)).join('')}</div></section>`;
  const left=e.pool&&vis.length>1?rest.filter(o=>!vis.slice(0,8).includes(o)):rest;
  if(left.length)h+=`<section class="dsec"><h3 class="dh">${e.pool?'More':'Everything about it'}</h3>${rows(left,{two:0,dim:0})}</section>`;
+ const on=evOn(),nx=on[on.indexOf(e)+1];if(on.includes(e)&&nx)h+=`<a class="part nxt" data-rep href="${evHref(nx)}"><small>Next on Today</small>${esc(nx.t)}</a>`;
  return h+`${e.n>ps.length?`<p class="note">The ${ps.length} biggest of ${e.n} posts.</p>`:''}</article>`;
 }
 function sawEvent(id){const e=evOf(id);if(!e)return;const s=evSeen[id];if(s&&s[0]>=visit.start&&s[1]>=e.size)return;evSeen[id]=[Date.now(),e.size];for(const k in evSeen)if(Date.now()-evSeen[k][0]>14*864e5)delete evSeen[k];store.set('evseen',JSON.stringify(evSeen))}
 const watchEv=window.IntersectionObserver?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){sawEvent(e.target.dataset.e);watchEv.unobserve(e.target)}},{threshold:.6}):null;
-async function loadToday(){try{const j=await getJ('today.json');if(!j||!Array.isArray(j.events))throw 0;j.events=j.events.filter(e=>e&&e.id&&e.t&&Array.isArray(e.posts));for(const k of['posts','models','fields','people'])j[k]=j[k]||{};td={...j,state:'ok'}}catch(e){if(!td.events.length)td.state='failed'}}
+const useToday=j=>{if(!j||!Array.isArray(j.events))throw 0;j.events=j.events.filter(e=>e&&e.id&&e.t&&Array.isArray(e.posts));for(const k of['posts','models','fields','people'])j[k]=j[k]||{};td={...j,state:'ok'}};
+// the last copy is kept on the device: Today opens at once, and without a connection
+function keptToday(){try{const j=readJ('today',null);if(j&&Date.now()-Date.parse(j.generated)<4*864e5)useToday(j)}catch(e){}}
+async function loadToday(){try{const j=await getJ('today.json');useToday(j);store.set('today',JSON.stringify(j));return true}catch(e){if(!td.events.length)td.state='failed';return false}}
 // ==== addresses: every page has one, Back returns to the same spot ====
 // '#/m/kling4.5/made' and so on. Moving to a page adds a history entry; a filter or tab on the same page replaces it.
 let loaded=false,ST={},st={shown:30,sort:'top'},route0={},curN=0;
@@ -1313,7 +1324,7 @@ function parse(h){
   case'models':case'solved':case'people':case'feed':return {v,s:s[1]||''};case'everyone':case'menu':case'saved':case'boards':case'sources':return {v};default:return {v:'today'}}
 }
 const pageKey=r=>r.v==='m'?'m/'+r.k:r.v==='p'?'p':r.v==='search'?'search':r.v==='compare'?'compare':[r.v,r.id||''].join('/');
-const TAB={today:'',models:'models',m:'models',compare:'models',boards:'models',solved:'solved',people:'people',person:'people',everyone:'people',feed:'feed'};
+const TAB={today:'',e:'',models:'models',m:'models',compare:'models',boards:'models',solved:'solved',people:'people',person:'people',everyone:'people',feed:'feed'};
 let tabOf='';
 function titleOf(r){switch(r.v){case'today':return 'Today';case'models':return 'Models';case'solved':return 'Solved';case'people':return 'People';case'feed':return 'Feed';
  case'm':return (fr.by[r.k]&&mName(fr.by[r.k]))||'Model';case'person':return (vo.by[r.id]||{}).n||'Person';case'everyone':return 'Everyone';case'menu':return 'Menu';case'saved':return 'Saved and following';case'boards':return 'Leaderboards';case'sources':return 'Sources and ranking';case'compare':return 'Compare';case'search':return 'Search';case'e':return (evOf(r.id)||{t:'Event'}).t;case'p':{const o=get(r.id);return o?clip(titled(o),70):'Post'}}return 'AI news'}
@@ -1323,14 +1334,15 @@ const ROOT=['today','models','solved','people','feed'];
 function chrome(r){
  const root=ROOT.includes(r.v),b=(act,i,l,o='')=>`<button type="button" class="ibt${o.includes('on')?' on':''}" data-act="${act}" aria-label="${l}" ${o.replace('on','')}>${ic(i)}</button>`;
  const back=root?'':b('back','back','Back');let mid=`<h1>${esc(titleOf(r))}</h1>`,end='';
- if(r.v==='e')mid='<h1>What happened</h1>';
+ if(r.v==='e'){const l=evOn(),n=l.findIndex(e=>e.id===r.id);mid=`<span class="pos">${n>=0?`${n+1} of ${l.length}`:''}</span>`;
+  end=(n>=0?b('prev','prev','Previous event',n?'':'disabled')+b('next','next','Next event',n<l.length-1?'':'disabled'):'')+b('share','share','Share')}
  if(r.v==='p'){const n=trail.indexOf(r.id);mid=`<span class="pos">${n>=0&&trail.length>1?`${n+1} of ${trail.length}`:''}</span>`;
   end=(n>=0&&trail.length>1?b('prev','prev','Previous post',n?'':'disabled')+b('next','next','Next post',n<trail.length-1?'':'disabled'):'')+b('save','mark',isSaved(r.id)?'Remove from Saved':'Save',(isSaved(r.id)?'on ':'')+`data-id="${esc(r.id)}"`)+b('share','share','Share')}
- else end=(r.v==='search'?'':`<a class="ibt" href="#/search" aria-label="Search">${ic('search')}</a>`)+(r.v==='menu'?'':`<a class="ibt" href="#/menu" aria-label="Menu">${ic('menu')}</a>`);
+ else if(r.v!=='e')end=(r.v==='search'?'':`<a class="ibt" href="#/search" aria-label="Search">${ic('search')}</a>`)+(r.v==='menu'?'':`<a class="ibt" href="#/menu" aria-label="Menu">${ic('menu')}</a>`);
  $('#top').innerHTML=`<div class="tin${root?'':' sub'}">${back}${mid}${end}</div>`;
  if(TAB[r.v]!==undefined)tabOf=TAB[r.v];
  $('#bar').innerHTML=PLACES.map(([k,n,i])=>`<a href="#/${k}"${k===tabOf?' aria-current="page"':''}>${ic(i)}${n}</a>`).join('');
- document.body.classList.toggle('reading',r.v==='p');document.title=r.v==='today'?'AI news':titleOf(r)+' · AI news';side();
+ document.body.classList.toggle('reading',r.v==='p'||r.v==='e');document.title=r.v==='today'?'AI news':titleOf(r)+' · AI news';side();
 }
 function side(){
  const f=[...Object.entries(fol.m).map(([k,n])=>['#/m/'+enc(k),n]),...Object.entries(fol.p).map(([k,n])=>['#/person/'+enc(k),n]),...Object.entries(fol.f).map(([k,n])=>['#/solved/'+enc(k),n])].slice(0,14);
@@ -1338,7 +1350,7 @@ function side(){
 }
 function render(keep){
  const r=route0=parse(location.hash);if(r.fix)history.replaceState(history.state,'',r.fix);
- const y=scrollY;chrome(r);$('#main').innerHTML=viewOf(r);
+ const y=scrollY;if($('#fresh'))fresh(false);chrome(r);$('#main').innerHTML=viewOf(r);
  if(keep)scrollTo(0,y);
  for(const c of document.querySelectorAll('.fil [aria-current=true],.tabs [aria-current=true]')){const n=c.parentElement;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
  if(r.v==='p'&&O.size){markRead(r.id);loadComments()}
@@ -1350,9 +1362,10 @@ const NAV={};let nTop=0;
 function leave(){NAV[curN]={y:scrollY,st,trail};}
 function enter(n,saved){curN=n;const s=saved||{};st=s.st||newSt();if(s.trail)trail=s.trail;render();scrollTo(0,s.y||0)}
 function nav(h,rep){
- if(h===location.hash&&!rep)return scrollTo({top:0,behavior:'smooth'});
+ const here=h==='#/'?['','#','#/'].includes(location.hash):h===location.hash;
+ if(here&&!rep){if(scrollY<10&&route0.v==='today')refresh(true);else scrollTo({top:0,behavior:'smooth'});return}
  const same=rep&&pageKey(parse(h))===pageKey(route0);leave();
- if(rep){history.replaceState(history.state,'',h);if(!same)st=newSt();else st={...st,shown:30};const y=scrollY;render();scrollTo(0,same&&route0.v!=='p'?Math.min(y,scrollY||y):0);}
+ if(rep){history.replaceState(history.state,'',h);if(!same)st=newSt();else st={...st,shown:30};const y=scrollY;render();scrollTo(0,same&&route0.v!=='p'&&route0.v!=='e'?Math.min(y,scrollY||y):0);}
  else{history.pushState({n:++nTop,d:depth()+1},'',h);enter(nTop)}
 }
 const depth=()=>(history.state&&history.state.d)||0;
@@ -1381,8 +1394,10 @@ async function share(){
 }
 // ==== taps ====
 const setTrail=el=>{trail=[...new Set([...document.querySelectorAll('#main [data-o]')].map(e=>e.dataset.o))];return el};
-function step(d){const n=trail.indexOf(route0.id),to=trail[n+d];if(n<0||!to)return;history.replaceState(history.state,'','#/p/'+enc(to));st=newSt();render();scrollTo(0,0)}
+function step(d){if(route0.v==='e'){const l=evOn(),to=l[l.findIndex(e=>e.id===route0.id)+d];if(to)nav(evHref(to),1);return}
+ const n=trail.indexOf(route0.id),to=trail[n+d];if(n<0||!to)return;history.replaceState(history.state,'','#/p/'+enc(to));st=newSt();render();scrollTo(0,0)}
 const ACT={
+ fresh(){render();scrollTo(0,0)},
  back:goBack,prev:()=>step(-1),next:()=>step(1),share,
  save(b){save(b.dataset.id);chrome(route0)},
  follow(b){const on=follow(b.dataset.ty,b.dataset.id,b.dataset.n);b.setAttribute('aria-pressed',on);if(b.classList.contains('ibt'))b.classList.toggle('on',on);else b.querySelector('span').textContent=on?'Following':'Follow'},
@@ -1422,7 +1437,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!$('#lb').hidden)closeViewer();else if(!ROOT.includes(route0.v))goBack();return}
  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='/'){e.preventDefault();nav('#/search');return}
- if(route0.v==='p'&&$('#lb').hidden){if(e.key==='ArrowRight'||e.key==='j')step(1);if(e.key==='ArrowLeft'||e.key==='k')step(-1)}
+ if((route0.v==='p'||route0.v==='e')&&$('#lb').hidden){if(e.key==='ArrowRight'||e.key==='j')step(1);if(e.key==='ArrowLeft'||e.key==='k')step(-1)}
 });
 // ==== start: read everything, then draw once ====
 let feedFailed=false;
@@ -1434,11 +1449,13 @@ async function loadFrontier(){
  try{const j=await getJ('frontier.json');fr.models=list0(j.models).filter(m=>m&&m.k&&m.n&&Array.isArray(m.posts));fr.fields=list0(j.fields).filter(f=>f&&f.k&&Array.isArray(f.items));fr.by=Object.fromEntries(fr.models.map(m=>[m.k,m]));fr.state='ok'}catch(e){if(!fr.models.length)fr.state='failed'}}
 // new data while the page is open: a list being read is left alone, and shows it on the next page
 function changed(){build();if(td.events.length&&route0.v==='e')return;if(route0.v==='search'){const q=$('#q');if(q&&document.activeElement!==q)$('#sr').innerHTML=searchBody(q.value);return}
- if(route0.v==='p'&&document.querySelector('.ps')||scrollY>200)return;render(1)}
+ if(route0.v==='p'&&document.querySelector('.ps'))return;if(scrollY>200){if(ROOT.includes(route0.v))fresh(true);return}render(1)}
+// a list being read does not jump: a button says there is more, and a tap shows it
+function fresh(on){let b=$('#fresh');if(!b){b=document.createElement('button');b.id='fresh';b.type='button';b.dataset.act='fresh';b.textContent='New updates';document.body.append(b)}b.hidden=!on}
 async function start(){
- render();
+ keptToday();const had=td.events.length&&td.generated;if(had)build();render();
  // Today has a small file of its own and is drawn whole as soon as that arrives; the rest follows behind it
- const first=loadToday().then(()=>{if(td.events.length){build();render(1)}});
+ const first=loadToday().then(()=>{if(!td.events.length||had===td.generated)return;build();if(had&&scrollY>200)return changed();render(1)});
  let left=0;const jobs=[loadFeed().catch(()=>{feedFailed=true}),loadFrontier(),loadVoices(),loadX(),loadReddit()];left=jobs.length;for(const j of jobs)j.finally(()=>left--);
  const own=()=>td.events.length&&(route0.v==='today'||route0.v==='e');
  await first;await jobs[0];await Promise.race([Promise.allSettled(jobs),new Promise(r=>setTimeout(r,4000))]);
@@ -1451,7 +1468,17 @@ history.replaceState({n:0,d:depth()},'');
 rdShared();
 start();
 setInterval(()=>{visit.last=Date.now();store.set('visit',JSON.stringify(visit))},6e4);
-async function refresh(){const g=feed.generated;await Promise.allSettled([loadToday(),loadFeed(),loadFrontier(),loadVoices(),loadX(),loadReddit()]);if(feed.generated===g)return;today=null;changed()}
+// Today's small file says whether anything changed; only then are the big ones read again
+let busy=false;
+async function refresh(asked){
+ if(busy)return;busy=true;if(asked)toast('Checking for news…');
+ try{const g=td.generated,f=feed.generated,ok=await loadToday();
+  if(ok&&td.generated===g){if(asked)toast('Nothing new. Updated '+(ago(g)||'just now')+'.');return}
+  await Promise.allSettled([loadFeed(),loadFrontier(),loadVoices(),loadX(),loadReddit()]);
+  if(!ok&&feed.generated===f){if(asked)toast('Could not reach the site');return}
+  today=null;if(asked){build();render();toast('Updated')}else changed();
+ }finally{busy=false}
+}
 setInterval(()=>{if(!document.hidden)refresh()},15*6e4);
 let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(Date.now()-hid>108e5)location.reload();else if(Date.now()-hid>9e5)refresh()});
 }

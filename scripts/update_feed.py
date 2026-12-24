@@ -1265,18 +1265,18 @@ def chat(system, user, max_tokens=6000, images=None, think=None):
     if order:
         body["model"] = order[0]
     busy = 0
-    for attempt in range(8):
+    for attempt in range(max(8, 2 * len(order))):  # twice round all of them: free models are often all busy for a minute
         if attempt and time.monotonic() - START > (AI_MINUTES + 1) * 60:
             break
         try:
-            r = post_with_deadline(f"{API_BASE}/chat/completions", json=body,
+            r = post_with_deadline(f"{API_BASE}/chat/completions", json=body, seconds=80 if think else 170,
                                    headers={"Authorization": f"Bearer {API_KEY}"})
         except requests.RequestException as e:
             if time.monotonic() - START > (AI_MINUTES + 1) * 60:
                 break
             log(f"  model request error: {e}; retrying")
-            next_model("does not answer")
-            time.sleep(10 * (attempt + 1))
+            if not next_model("does not answer"):
+                time.sleep(10 * (attempt + 1))
             continue
         if r.status_code == 429 and r.headers.get("X-RateLimit-Remaining") == "0":
             try:
@@ -1299,8 +1299,11 @@ def chat(system, user, max_tokens=6000, images=None, think=None):
                 CALLS["said429"] = 1
                 log(f"  OpenRouter says: {re.sub(r'\\s+', ' ', r.text)[:300]} "
                     f"(requests left today: {r.headers.get('X-RateLimit-Remaining', '?')})")
-            if busy >= 2 and next_model(f"is busy (HTTP {r.status_code})"):
-                busy = 0
+            if next_model(f"is busy (HTTP {r.status_code})"):
+                if busy % len(order) == 0:  # every one of them was busy
+                    if time.monotonic() - START + 30 > AI_MINUTES * 60:
+                        break
+                    time.sleep(30)
                 continue
             wait = min(90, float(r.headers.get("Retry-After") or 0) or 10 * 2 ** attempt)
             if time.monotonic() - START + wait > AI_MINUTES * 60:
@@ -1388,7 +1391,7 @@ def check_model():
         if not text:
             sys.exit("Could not find a free model on OpenRouter. Set the AI_MODEL repository variable to one.")
         MODEL = text[0]
-        FALLBACK["text"] = text[:4]
+        FALLBACK["text"] = text[:7]
         if not os.environ.get("AI_VISION_MODEL"):
             vis = free_models(rows, vision=True)
             if vis:

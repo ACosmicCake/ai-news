@@ -3,8 +3,8 @@
     <string name="app_name">AI news</string>
     <string name="share_label">Pin in AI news</string>
     <string name="settings_title">Notifications</string>
-    <string name="channel_name">Important stories</string>
+    <string name="channel_name">Important news</string>
     <string name="follow_name">What you follow</string>
     <string name="follow_desc">News about the models, people and fields you follow</string>
-    <string name="channel_desc">A new AI story that ranks above the level you picked</string>
+    <string name="channel_desc">Something in AI that ranks above the level you picked</string>
 </resources>

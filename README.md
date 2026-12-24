@@ -20,6 +20,9 @@ more; product updates and small tools less (`KIND_W`). An event under the bar (`
 small to be an event of their own are shown together per model. A free AI model helps join groups and writes the one-line
 reasons and headlines; it never sets the order, and Today works without it.
 
+Today opens at once from the copy kept on the device, also without a connection, and tapping *Today* at the top of the
+page checks for news. The Android app notifies by the same events and ranks (`Alerts.java`).
+
 **Ranking single stories.** No AI model decides what matters. Each story gets an attention score from signals anyone can
 check: Hacker News points and comments, how many outlets covered it, Reddit upvotes and X likes for it,
 Hugging Face upvotes and likes and GitHub stars, whether it comes from the maker's own page or a major

@@ -113,6 +113,7 @@ def clean_name(n):
     """'Claude Fable 5.2 (Max)' -> 'Claude Fable 5.2'; 'kling-4.0-20261103' -> 'Kling 4.0'."""
     n = re.split(r"\s*(?:/|,|&|\band\b|\bvs\.?)\s*", str(n or ""))[0]
     n = TIER_RE.sub("", n).strip(" -_")
+    n = re.sub(r"(?i)\bkimi[ -]?(?=\d)", "Kimi K", n)  # headlines drop the K of 'Kimi K3.2'
     if re.search(r"\d.*[\s-]\d{4}$", n):  # a date code after the version: 'DeepSeek V4.1 Flash 1214'
         n = n[:-5].strip(" -")
     if n == n.lower():

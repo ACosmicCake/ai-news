@@ -40,7 +40,7 @@ public class SettingsActivity extends Activity {
         setContentView(scroll);
 
         Switch on = new Switch(this);
-        on.setText("Tell me about important stories");
+        on.setText("Tell me about important news");
         on.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         on.setChecked(Alerts.on(this));
         on.setPadding(0, dp(8), 0, dp(8));
@@ -60,8 +60,8 @@ public class SettingsActivity extends Activity {
         models.setChecked(Alerts.models(this));
         models.setOnCheckedChangeListener((b, c) -> Alerts.prefs(this).edit().putBoolean("models", c).apply());
         box.addView(models);
-        note("Stories are picked by the same attention score the site ranks by: Hacker News, how many outlets "
-                + "report it, Reddit, X and the maker's own page. A story that grows later is sent when it gets there.");
+        note("Picked by the same rank as Today on the site: attention across Hacker News, Reddit, X, YouTube and news "
+                + "outlets. Each event is sent once, and one that grows later is sent when it gets there.");
 
         head("What you follow");
         CheckBox fol = new CheckBox(this);
