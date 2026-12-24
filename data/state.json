@@ -1704,7 +1704,65 @@
 "8d0ef1d7df15": 1798085064,
 "f0f4ec1f2f33": 1798085064,
 "0b1497639deb": 1798085064,
-"74e27f0d08ba": 1798085064
+"74e27f0d08ba": 1798085064,
+"11af01232ac1": 1798087736,
+"a2b4d40c2b16": 1798087736,
+"73a1428e1633": 1798087736,
+"6c91f7592eaf": 1798087736,
+"3ac06279d1ef": 1798087736,
+"519b2e2b6df6": 1798087736,
+"88e4fbe6bf0d": 1798087736,
+"d04c84351c59": 1798087736,
+"3508108cb3ae": 1798087736,
+"3c9389b041eb": 1798087736,
+"e66e91e63621": 1798087736,
+"8a622cc39400": 1798087736,
+"ac3a13fafa38": 1798087736,
+"4d4aa046c8ba": 1798087736,
+"3f6b096a0cb2": 1798087736,
+"e6a86af11c31": 1798087736,
+"a67db33c9a28": 1798087736,
+"399673b91b3c": 1798087736,
+"6d55c3e414eb": 1798087736,
+"e50a291a65a7": 1798087736,
+"a69a9c5ae89a": 1798087736,
+"60ed14e7205b": 1798087736,
+"7a0b7c3b1c21": 1798087736,
+"ae79ebd3d986": 1798087736,
+"b41c2283aa7c": 1798087736,
+"7c9544c63b00": 1798087736,
+"fa7b80d473de": 1798087736,
+"156885e8275b": 1798087736,
+"2f051d7b29a0": 1798087736,
+"8b6fc5eafed8": 1798087736,
+"7b252f153e9b": 1798087736,
+"f05fa405d17b": 1798087736,
+"a555707c1900": 1798087736,
+"8083ae98b8b1": 1798087736,
+"a0139c632cba": 1798087736,
+"ec9ef8becac0": 1798087736,
+"ed096918637a": 1798087736,
+"6394b9247367": 1798087736,
+"fe73cf77b8e8": 1798087736,
+"8f97300e5155": 1798087736,
+"139f71ee83f0": 1798087736,
+"e0b2e5249480": 1798087736,
+"75224300a419": 1798087736,
+"2bfb54758b48": 1798087736,
+"589e8001f574": 1798087736,
+"3dba6f3546a5": 1798087736,
+"24dc3f38a661": 1798087736,
+"1ccfffa36fd8": 1798087736,
+"82aafef18b14": 1798087736,
+"12b229bd6784": 1798087736,
+"55803935238d": 1798087736,
+"646868ed5c78": 1798087736,
+"6e7e27660bad": 1798087736,
+"e988c8a4f4b2": 1798087736,
+"a7fa92291f70": 1798087736,
+"a7b8b9adad0b": 1798087736,
+"5f40bf8275d7": 1798087736,
+"600218362eb2": 1798087736
 },
 "yt": {
 "unitreerobotics": "UCsMbp4V8oxzHCMdOUP-3oWw",
@@ -1741,7 +1799,7 @@
 "ElevenLabs": "UC-ew9TfeD887qUSiWWAAj1w",
 "1xtech": "UCSCB0UN0Xh4UD9YxtzcjLvg"
 },
-"last_run": "2026-12-24T04:04+00:00",
+"last_run": "2026-12-24T04:48+00:00",
 "boards": {
 "lmarena:image_edit": {
 "mod": "image",
@@ -7519,6 +7577,60 @@
 0,
 "",
 1798087624
+],
+"7c9544c63b00": [
+0,
+0,
+"",
+1798087736
+],
+"d04c84351c59": [
+0,
+0,
+"",
+1798087736
+],
+"2bfb54758b48": [
+4,
+1,
+"51021122",
+1798087736
+],
+"8083ae98b8b1": [
+0,
+0,
+"",
+1798087736
+],
+"e0b2e5249480": [
+0,
+0,
+"",
+1798087736
+],
+"5f40bf8275d7": [
+0,
+0,
+"",
+1798087736
+],
+"6394b9247367": [
+0,
+0,
+"",
+1798087736
+],
+"a7b8b9adad0b": [
+0,
+0,
+"",
+1798087736
+],
+"139f71ee83f0": [
+0,
+0,
+"",
+1798087736
 ]
 },
 "board_seen": {
@@ -7685,7 +7797,7 @@
 "n": "Claude Opus 5.5",
 "org": "anthropic",
 "mo": "code",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -8888,7 +9000,7 @@
 "also": [
 "Opus 5.5"
 ],
-"score": 53.86,
+"score": 53.852,
 "sid": "dbac23fc743d",
 "u": "https://news.ycombinator.com/item?id=50968353",
 "d": "2026-12-19T18:29+00:00",
@@ -8899,7 +9011,7 @@
 "n": "GPT-6.3 Astra",
 "org": "openai",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -8910,11 +9022,11 @@
 "by": "X",
 "u": "https://x.com/jeremyphoward/status/2135678222448943479",
 "at": "2026-12-23T10:05+00:00",
-"e": 4503,
+"e": 4586,
 "pid": "howard",
 "lane": "says",
 "lt": "It's amazing how dumb Opus 5.6 feels after using Neon and Astra 6.3 a lot over the last few days.\n\nIt's so much less tuned to human communication. It makes stuff up, doesn't listen, makes wild assumptions, and just overall isn't helpful.\n\nHuge fall from the top for Anthropic.",
-"w": 3.54
+"w": 3.546
 },
 {
 "src": "reddit",
@@ -8940,7 +9052,7 @@
 "by": "X",
 "u": "https://x.com/AravSrinivas/status/2135773775983702097",
 "at": "2026-12-23T16:25+00:00",
-"e": 280,
+"e": 288,
 "img": "https://pbs.twimg.com/amplify_video_thumb/2135638743336075264/img/S5RazYrsBFU9Cgwb.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2135638743336075264/vid/avc1/1280x720/ommg00XX2cjdp8Zq.mp4?tag=29",
@@ -8955,7 +9067,33 @@
 "lane": "made",
 "md": 1,
 "lt": "Perplexity Computer recreated Voyager 1\u2019s journey from its 1977 launch to interstellar space in a 120-second cinematic film using raw C++ and Vulkan, without a game engine. A swarm of Astra 6.3 and Opus 5.6 agents built a custom hardware-accelerated ray tracing renderer, procedurally constructed the spacecraft with over 9 million triangles, and processed NASA imagery into planetary textures up to ",
-"w": 2.637
+"w": 2.646
+},
+{
+"src": "x",
+"id": "x2135875670882570513",
+"x": "Perplexity Computer connected to cloud GPUs built a 90-second film of Brunelleschi\u2019s dome rising over Florence from 1418 to 1471. Fable 5.2 orchestrated a team of nine Astra 6.3 subagents. A research subagent ran more than 430 Perplexity web searches, read over 570 pages and cited 473 sources, nearly half of them entries in the cathedral\u2019s own 15th-century building accounts, to get each year right.",
+"au": "AravSrinivas",
+"an": "Aravind Srinivas",
+"by": "X",
+"u": "https://x.com/AravSrinivas/status/2135875670882570513",
+"at": "2026-12-23T23:10+00:00",
+"e": 208,
+"img": "https://pbs.twimg.com/amplify_video_thumb/2135875269189873664/img/8o8zLwJsqyS_pZnD.jpg",
+"vid": {
+"mp4": "https://video.twimg.com/amplify_video/2135875269189873664/vid/avc1/1280x720/fSp94_weu0zzNmaj.mp4?tag=29",
+"hls": "https://video.twimg.com/amplify_video/2135875269189873664/pl/WttkY74inyDv0pgf.m3u8?tag=29",
+"thumb": "https://pbs.twimg.com/amplify_video_thumb/2135875269189873664/img/8o8zLwJsqyS_pZnD.jpg",
+"w": 1920,
+"h": 1080,
+"ms": 90000
+},
+"av": "https://pbs.twimg.com/profile_images/2099903483457703936/U-W6QQk__normal.jpg",
+"pid": "srinivas",
+"lane": "made",
+"md": 1,
+"lt": "Perplexity Computer connected to cloud GPUs built a 90-second film of Brunelleschi\u2019s dome rising over Florence from 1418 to 1471. Fable 5.2 orchestrated a team of nine Astra 6.3 subagents. A research subagent ran more than 430 Perplexity web searches, read over 570 pages and cited 473 sources, nearly half of them entries in the cathedral\u2019s own 15th-century building accounts, to get each year right",
+"w": 2.54
 },
 {
 "src": "reddit",
@@ -8971,32 +9109,6 @@
 "w": 4.972,
 "lane": "says",
 "lt": "GPT 6.3 Astra unshreds 182 Epstein files that the FBI couldn\u2019t reconstruct "
-},
-{
-"src": "x",
-"id": "x2135875670882570513",
-"x": "Perplexity Computer connected to cloud GPUs built a 90-second film of Brunelleschi\u2019s dome rising over Florence from 1418 to 1471. Fable 5.2 orchestrated a team of nine Astra 6.3 subagents. A research subagent ran more than 430 Perplexity web searches, read over 570 pages and cited 473 sources, nearly half of them entries in the cathedral\u2019s own 15th-century building accounts, to get each year right.",
-"au": "AravSrinivas",
-"an": "Aravind Srinivas",
-"by": "X",
-"u": "https://x.com/AravSrinivas/status/2135875670882570513",
-"at": "2026-12-23T23:10+00:00",
-"e": 199,
-"img": "https://pbs.twimg.com/amplify_video_thumb/2135875269189873664/img/8o8zLwJsqyS_pZnD.jpg",
-"vid": {
-"mp4": "https://video.twimg.com/amplify_video/2135875269189873664/vid/avc1/1280x720/fSp94_weu0zzNmaj.mp4?tag=29",
-"hls": "https://video.twimg.com/amplify_video/2135875269189873664/pl/WttkY74inyDv0pgf.m3u8?tag=29",
-"thumb": "https://pbs.twimg.com/amplify_video_thumb/2135875269189873664/img/8o8zLwJsqyS_pZnD.jpg",
-"w": 1920,
-"h": 1080,
-"ms": 90000
-},
-"av": "https://pbs.twimg.com/profile_images/2099903483457703936/U-W6QQk__normal.jpg",
-"pid": "srinivas",
-"lane": "made",
-"md": 1,
-"lt": "Perplexity Computer connected to cloud GPUs built a 90-second film of Brunelleschi\u2019s dome rising over Florence from 1418 to 1471. Fable 5.2 orchestrated a team of nine Astra 6.3 subagents. A research subagent ran more than 430 Perplexity web searches, read over 570 pages and cited 473 sources, nearly half of them entries in the cathedral\u2019s own 15th-century building accounts, to get each year right",
-"w": 2.526
 },
 {
 "src": "reddit",
@@ -9022,7 +9134,7 @@
 "by": "X",
 "u": "https://x.com/dwarkesh_sp/status/2135180772164452638",
 "at": "2026-12-22T01:09+00:00",
-"e": 854,
+"e": 855,
 "img": "https://pbs.twimg.com/media/HaGtJHkaAAAXnjs.jpg",
 "av": "https://pbs.twimg.com/profile_images/1925260306684813315/NjNQZmhZ_normal.jpg",
 "pid": "dwarkesh",
@@ -9953,6 +10065,22 @@
 "w": 2.14
 },
 {
+"src": "x",
+"id": "x2135517108444488034",
+"x": "we've been investing in making GPT-6.3 Astra great for financial services applications, including financial reasoning, research, and judgment:",
+"au": "gdb",
+"an": "Greg Brockman",
+"by": "X",
+"u": "https://x.com/gdb/status/2135517108444488034",
+"at": "2026-12-22T23:25+00:00",
+"e": 1552,
+"maker": 1,
+"pid": "brockman",
+"lane": "says",
+"lt": "we've been investing in making GPT-6.3 Astra great for financial services applications, including financial reasoning, research, and judgment:",
+"w": 1.597
+},
+{
 "src": "yt",
 "id": "yvZw3C1OoQpk",
 "t": "Opus 5.6 vs GPT-6.3 Astra: Who wins ?",
@@ -9980,22 +10108,6 @@
 "w": 1.505,
 "lane": "says",
 "lt": "i use both Claude (work) and GPT (personal) a lot and imo i like Astra-6.3 a lot more than Opus-5.6, still \n\nfor sure Opus is capable. But it\u2019s got this bad habit of always suggesting things to me, whereas Astra seems to better understand what I\u2019m looking for"
-},
-{
-"src": "x",
-"id": "x2135517108444488034",
-"x": "we've been investing in making GPT-6.3 Astra great for financial services applications, including financial reasoning, research, and judgment:",
-"au": "gdb",
-"an": "Greg Brockman",
-"by": "X",
-"u": "https://x.com/gdb/status/2135517108444488034",
-"at": "2026-12-22T23:25+00:00",
-"e": 1550,
-"maker": 1,
-"pid": "brockman",
-"lane": "says",
-"lt": "we've been investing in making GPT-6.3 Astra great for financial services applications, including financial reasoning, research, and judgment:",
-"w": 1.596
 },
 {
 "src": "reddit",
@@ -10319,15 +10431,15 @@
 "lt": "The absolute state of AI in Anime | Made Using Kling 4.5 x Astra 6.3 "
 }
 ],
-"sid": "60ed14e7205b",
-"u": "https://lmarena.ai/leaderboard/vision?model=GPT-6.3%20Astra%20%28Max%29",
-"d": "2026-12-24T04:47+00:00",
+"sid": "65d52350b3c9",
+"u": "https://www.youtube.com/watch?v=2Lx_Bgd7ILo",
+"d": "2026-12-18T23:37+00:00",
 "yt": "2Lx_Bgd7ILo",
 "also": [
 "Astra 6.3",
 "GPT 6.3"
 ],
-"score": 59.372,
+"score": 59.193,
 "img": "https://images.ctfassets.net/kftzwdyauwt9/7grEDs8TbEn0oohKk5BL6v/557f45a869cbd24edbaeea72e960d4c0/chatgpt-financial-services-updates-social.png?w=1600&h=900&fit=fill"
 },
 "kling4.5": {
@@ -10335,7 +10447,7 @@
 "n": "Kling 4.5",
 "org": "kling",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -11652,14 +11764,14 @@
 "d": "2026-12-23T04:23+00:00",
 "img": "https://static.leiphone.com/uploads/new/images/20261223/6b2b4ca864dd4.jpg?imageMogr2/quality/90",
 "yt": "4kPoNJW-9NY",
-"score": 33.337
+"score": 33.332
 },
 "seedance2.6": {
 "checked": "2026-12-24T00:48+00:00",
 "n": "Seedance 2.6",
 "org": "bytedance",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -11818,14 +11930,14 @@
 "u": "https://www.testingcatalog.com/capcut-says-bytedances-seedance-2-6-is-coming-soon/",
 "d": "2026-12-16T14:44+00:00",
 "img": "https://storage.ghost.io/c/2a/1b/2a1b1782-8506-4d7d-bf53-ad3fb52e2a0f/content/images/size/w1200/2026/12/capcut.jpg",
-"score": 10.386
+"score": 10.384
 },
 "skydive": {
 "checked": "2026-12-24T00:48+00:00",
 "n": "OpenAI Skydive",
 "org": "openai",
 "mo": "code",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -11851,7 +11963,7 @@
 "by": "X",
 "u": "https://x.com/dwarkesh_sp/status/2135431719062827048",
 "at": "2026-12-22T17:46+00:00",
-"e": 1637,
+"e": 1644,
 "img": "https://pbs.twimg.com/media/HaKT6XtWEAAGQ65.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2135422493993193472/vid/avc1/1280x720/b6GltE5hHgaVre-l.mp4?tag=29",
@@ -11865,7 +11977,7 @@
 "pid": "dwarkesh",
 "lane": "says",
 "lt": ".@svlevine is a co-founder of @physical_int and a professor at UC Berkeley. He did some of the foundational work on deep reinforcement learning, and is widely regarded as one of the world's leading experts on RL.\n\nI pushed him on whether the big labs are just going to eat robotics.\n\nAIs are getting incredibly good at building simulations (building simulations is very RLable: are you able to write ",
-"w": 3.211
+"w": 3.212
 },
 {
 "src": "reddit",
@@ -11920,11 +12032,11 @@
 "by": "X",
 "u": "https://x.com/swyx/status/2135818653023256763",
 "at": "2026-12-23T19:23+00:00",
-"e": 235,
+"e": 249,
 "pid": "swyx",
 "lane": "limits",
 "lt": "i may be the last person in the world to find out that skydive is run with a gpt 6.1 terra model, not some fancy new jalape\u00f1o astra codesigned thingy (don\u2019t get me wrong its great and world is much better off with it!!)\n\njev is suspected to be a 35BA3B MoE\n\nnot surprised (50% of ai engineering is \u201chey idiot you don\u2019t need a frontier llm for that\u201d) but also feels a little bit of a letdown everytime",
-"w": 2.58
+"w": 2.598
 },
 {
 "src": "reddit",
@@ -13076,14 +13188,14 @@
 "also": [
 "Skydive"
 ],
-"score": 42.28
+"score": 42.29
 },
 "museimage2": {
 "checked": "2026-12-24T03:30+00:00",
 "n": "Muse Image 2",
 "org": "meta",
 "mo": "image",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -13094,11 +13206,11 @@
 "by": "X",
 "u": "https://x.com/alexandr_wang/status/2135950184710574230",
 "at": "2026-12-24T04:06+00:00",
-"e": 481,
+"e": 1415,
 "pid": "wang",
 "lane": "says",
 "lt": "happy holidays from muse \ud83c\udf84\u2744\ufe0f\u2603\ufe0f\n\nthe meta team has had an absolutely gangbusters december of launches:\n\n\ud83c\udfac muse video 2\n\ud83d\udd25 muse ember 1.1\n\ud83c\udf0f muse in over 50 countries\n\ud83d\udc6f muse network\n\ud83d\udcdf muse charm\n\u2728 muse glimmer 1.5\n\ud83d\udc65 muse shared spaces\n\ud83c\udf04 muse image 2\n\ud83d\udd09 muse realtime voice in API\n\ud83d\udcbb muse for windows\n\ud83d\udcca muse for small businesses\n\ud83d\udcac muse in messenger\n\ud83d\udd76\ufe0f muse on AI glasses beta\n\u2026 and more\n\nit is our greatest ",
-"w": 2.812
+"w": 3.163
 },
 {
 "src": "story",
@@ -13641,14 +13753,14 @@
 "u": "https://lmarena.ai/leaderboard/image-edit?model=Muse%20Image%202",
 "d": "2026-12-19T09:28+00:00",
 "img": "https://the-decoder.com/wp-content/uploads/2026/12/Muse-Image-gallery-01-desert-delivery-v1.jpg",
-"score": 15.998
+"score": 16.345
 },
 "geminiomniflash": {
 "checked": "2026-12-24T04:47+00:00",
 "n": "Gemini Omni Flash",
 "org": "google",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -13660,10 +13772,10 @@
 "yt": "eCX0G5VJbR0",
 "at": "2026-12-22T04:47+00:00",
 "e": 1300,
+"w": 0.64,
 "lane": "made",
 "md": 1,
-"lt": "Gemini Omni 1.2 Flash + Claude Is ABSURD!",
-"w": 0.64
+"lt": "Gemini Omni 1.2 Flash + Claude Is ABSURD!"
 },
 {
 "src": "yt",
@@ -13675,10 +13787,10 @@
 "yt": "IuHnNQUepLM",
 "at": "2026-12-13T04:47+00:00",
 "e": 3200.0,
+"w": 0.914,
 "lane": "made",
 "md": 1,
-"lt": "Gemini Omni Flash 1.2 + Claude Is ABSURD!",
-"w": 0.914
+"lt": "Gemini Omni Flash 1.2 + Claude Is ABSURD!"
 },
 {
 "src": "yt",
@@ -13690,9 +13802,9 @@
 "yt": "GRvH9XTLVAU",
 "at": "2026-12-03T04:47+00:00",
 "e": 8200.0,
+"w": 1.2,
 "lane": "made",
-"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!",
-"w": 1.2
+"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!"
 },
 {
 "src": "bsky",
@@ -13706,10 +13818,10 @@
 "e": 4.0,
 "img": "https://video.bsky.app/watch/did%3Aplc%3Abyjkclsltgm4bc5h7oyyz6r2/bafkreie2mls4yqmafslvh74runv2nxyd74ks63z6d5wqhkg2wwlhtnqofq/thumbnail.jpg",
 "bvid": 1,
+"w": 0.629,
 "lane": "made",
 "md": 1,
-"lt": "\u86cd\u5149\u706f\u306e\u606f\u5207\u308c\n\n\u663c\u306f\u4e8b\u52d9\u3001\u591c\u306f\u30cd\u30aa\u30f3\u3068\u7d2b\u7159\u3002\n\nMusic: Suno v6\nCharacter Design: Niji Journey 8\nVideo: Gemini omni 1.2 Flash\nLyric Motion / Edit: Claude Opus 5.5\nFinishing: Adobe After Effects\n\n#AIMV #AI\u30a2\u30cb\u30e1 #SunoAI",
-"w": 0.629
+"lt": "\u86cd\u5149\u706f\u306e\u606f\u5207\u308c\n\n\u663c\u306f\u4e8b\u52d9\u3001\u591c\u306f\u30cd\u30aa\u30f3\u3068\u7d2b\u7159\u3002\n\nMusic: Suno v6\nCharacter Design: Niji Journey 8\nVideo: Gemini omni 1.2 Flash\nLyric Motion / Edit: Claude Opus 5.5\nFinishing: Adobe After Effects\n\n#AIMV #AI\u30a2\u30cb\u30e1 #SunoAI"
 },
 {
 "src": "yt",
@@ -13721,10 +13833,10 @@
 "yt": "pbX9q5XsHAo",
 "at": "2026-12-03T04:47+00:00",
 "e": 3300.0,
+"w": 0.923,
 "lane": "made",
 "md": 1,
-"lt": "AI Video Editing: Sci-Fi Effects with Wan 3.0 & Gemini Omni Flash 1.2",
-"w": 0.923
+"lt": "AI Video Editing: Sci-Fi Effects with Wan 3.0 & Gemini Omni Flash 1.2"
 },
 {
 "src": "yt",
@@ -13736,9 +13848,9 @@
 "yt": "7cWO6EPIud8",
 "at": "2026-12-03T04:47+00:00",
 "e": 3500.0,
+"w": 0.659,
 "lane": "says",
-"lt": "Gemini Omni Flash 1.2 + Claude Is CRAZY!",
-"w": 0.659
+"lt": "Gemini Omni Flash 1.2 + Claude Is CRAZY!"
 },
 {
 "src": "yt",
@@ -13750,9 +13862,9 @@
 "yt": "ffTv1K7lC5U",
 "at": "2026-12-03T04:47+00:00",
 "e": 830.0,
+"w": 0.504,
 "lane": "limits",
-"lt": "I Tested Gemini Omni 1.2 Flash - Here's Everything You Need To Know",
-"w": 0.504
+"lt": "I Tested Gemini Omni 1.2 Flash - Here's Everything You Need To Know"
 },
 {
 "src": "yt",
@@ -13778,10 +13890,10 @@
 "yt": "L2_tMBninbE",
 "at": "2026-11-26T04:47+00:00",
 "e": 490.0,
+"w": 0.344,
 "lane": "made",
 "md": 1,
-"lt": "Gemini Omni Flash 1.1 - Lucy & Margo Ride on the City | AI",
-"w": 0.344
+"lt": "Gemini Omni Flash 1.1 - Lucy & Margo Ride on the City | AI"
 },
 {
 "src": "yt",
@@ -13807,10 +13919,10 @@
 "yt": "hpKvt6iQMXk",
 "at": "2026-12-10T04:47+00:00",
 "e": 47.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "Gemini Omni Flash Tutorial: What It Is, Where to Use It & How to Prompt (1.2 Flash)",
-"w": 0.0
+"lt": "Gemini Omni Flash Tutorial: What It Is, Where to Use It & How to Prompt (1.2 Flash)"
 },
 {
 "src": "yt",
@@ -13822,10 +13934,10 @@
 "yt": "pkPbkM1StmM",
 "at": "2026-12-10T04:47+00:00",
 "e": 75.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Zachary waving goodbye to Gemini Omni 1.1 Flash",
-"w": 0.0
+"lt": "Zachary waving goodbye to Gemini Omni 1.1 Flash"
 },
 {
 "src": "yt",
@@ -13837,10 +13949,10 @@
 "yt": "Fi3J5inJ34E",
 "at": "2026-12-14T04:47+00:00",
 "e": 15.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "How to Make a Story Sequence with Gemini Omni Flash (Step-by-Step): Timecodes, Storyboards and Refer",
-"w": 0.0
+"lt": "How to Make a Story Sequence with Gemini Omni Flash (Step-by-Step): Timecodes, Storyboards and Refer"
 },
 {
 "src": "yt",
@@ -13852,10 +13964,10 @@
 "yt": "FJf19qOP1Sg",
 "at": "2026-12-03T04:47+00:00",
 "e": 66.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!",
-"w": 0.0
+"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!"
 },
 {
 "src": "yt",
@@ -13867,10 +13979,10 @@
 "yt": "iEvIDWf31Kg",
 "at": "2026-12-14T04:47+00:00",
 "e": 22.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "Gemini Omni Flash Animation: How to Make Anime, Motion Graphics and Animated Text (Step-by-Step)",
-"w": 0.0
+"lt": "Gemini Omni Flash Animation: How to Make Anime, Motion Graphics and Animated Text (Step-by-Step)"
 },
 {
 "src": "yt",
@@ -13882,10 +13994,10 @@
 "yt": "crHrfxeZNEY",
 "at": "2026-12-10T04:47+00:00",
 "e": 9.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "How to Edit Videos with Gemini Omni Flash (Step-by-Step): Generated Clips and Your Own Uploads",
-"w": 0.0
+"lt": "How to Edit Videos with Gemini Omni Flash (Step-by-Step): Generated Clips and Your Own Uploads"
 },
 {
 "src": "yt",
@@ -13911,10 +14023,10 @@
 "yt": "oc1l6Evjvx4",
 "at": "2026-12-10T04:47+00:00",
 "e": 9.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "How to Use Claude to Write Gemini Omni Flash Prompts (Step-by-Step)",
-"w": 0.0
+"lt": "How to Use Claude to Write Gemini Omni Flash Prompts (Step-by-Step)"
 },
 {
 "src": "yt",
@@ -13941,10 +14053,10 @@
 "yt": "CH7ivou_KRM",
 "at": "2026-12-19T04:47+00:00",
 "e": 40,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Gemini Omni 1.2 Flash Videos #109 ",
-"w": 0.0
+"lt": "Gemini Omni 1.2 Flash Videos #109 "
 }
 ],
 "sid": "803bf0d603e9",
@@ -13958,7 +14070,7 @@
 "n": "Nano Banana 3",
 "org": "google",
 "mo": "image",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -15048,14 +15160,14 @@
 "u": "https://mashable.com/tech/google-nano-banana-3-launch-ai-image-generator",
 "d": "2026-12-19T07:06+00:00",
 "img": "https://helios-i.mashable.com/imagery/articles/01W1oIAFLfAsbWkKHLAmInk/hero-image.fill.size_1200x675.v1796868533.png",
-"score": 18.731
+"score": 18.729
 },
 "glimmer1.0successor": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "Glimmer 1.0 successor",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "d280a5366da6",
 "u": "https://x.com/ArtificialAnlys/status/2134039172801605859",
@@ -15068,7 +15180,7 @@
 "n": "MoWorld",
 "org": "",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "4db7152c7381",
 "u": "https://pandaily.com/moxin-technology-moworld-4d-world-model-tops-triworldbench-huawei-ascend",
@@ -15081,7 +15193,7 @@
 "n": "Muse Glimmer 1.5",
 "org": "meta",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -15092,11 +15204,11 @@
 "by": "X",
 "u": "https://x.com/alexandr_wang/status/2135950184710574230",
 "at": "2026-12-24T04:06+00:00",
-"e": 481,
+"e": 1415,
 "pid": "wang",
 "lane": "says",
 "lt": "happy holidays from muse \ud83c\udf84\u2744\ufe0f\u2603\ufe0f\n\nthe meta team has had an absolutely gangbusters december of launches:\n\n\ud83c\udfac muse video 2\n\ud83d\udd25 muse ember 1.1\n\ud83c\udf0f muse in over 50 countries\n\ud83d\udc6f muse network\n\ud83d\udcdf muse charm\n\u2728 muse glimmer 1.5\n\ud83d\udc65 muse shared spaces\n\ud83c\udf04 muse image 2\n\ud83d\udd09 muse realtime voice in API\n\ud83d\udcbb muse for windows\n\ud83d\udcca muse for small businesses\n\ud83d\udcac muse in messenger\n\ud83d\udd76\ufe0f muse on AI glasses beta\n\u2026 and more\n\nit is our greatest ",
-"w": 2.812
+"w": 3.163
 },
 {
 "src": "hn",
@@ -15122,12 +15234,12 @@
 "by": "X",
 "u": "https://x.com/rasbt/status/2134631401547002050",
 "at": "2026-12-20T12:46+00:00",
-"e": 1050,
+"e": 1051,
 "img": "https://pbs.twimg.com/media/HZ6bpI0XgAAC-7g.jpg",
 "pid": "raschka",
 "lane": "says",
 "lt": "No time for a break :D. Friday night, Meta released their new Muse Glimmer 1.5 open-weight model, which took back the spot as the best < 40B-parameter LLM from Qwen4 for local AI.\n\nThe architecture drawing was easy, because it\u2019s identical to Muse Glimmer 1.0 except that they increased the context length to 1M tokens.\n\nI took it on a test drive on my DGX Spark yesterday, and it looks good and works",
-"w": 3.066
+"w": 3.067
 },
 {
 "src": "hnc",
@@ -16283,14 +16395,14 @@
 "u": "https://research.meta.ai/blog/muse-glimmer-1-5",
 "d": "2026-12-18T21:07+00:00",
 "img": "https://research.meta.ai/articles/muse-glimmer-1-5/social/muse-glimmer-1-5-social-v2.webp",
-"score": 33.068
+"score": 33.413
 },
 "musevideo2": {
 "checked": "2026-12-24T03:24+00:00",
 "n": "Meta Muse Video 2",
 "org": "meta",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -16301,11 +16413,11 @@
 "by": "X",
 "u": "https://x.com/alexandr_wang/status/2135950184710574230",
 "at": "2026-12-24T04:06+00:00",
-"e": 481,
+"e": 1415,
 "pid": "wang",
 "lane": "says",
 "lt": "happy holidays from muse \ud83c\udf84\u2744\ufe0f\u2603\ufe0f\n\nthe meta team has had an absolutely gangbusters december of launches:\n\n\ud83c\udfac muse video 2\n\ud83d\udd25 muse ember 1.1\n\ud83c\udf0f muse in over 50 countries\n\ud83d\udc6f muse network\n\ud83d\udcdf muse charm\n\u2728 muse glimmer 1.5\n\ud83d\udc65 muse shared spaces\n\ud83c\udf04 muse image 2\n\ud83d\udd09 muse realtime voice in API\n\ud83d\udcbb muse for windows\n\ud83d\udcca muse for small businesses\n\ud83d\udcac muse in messenger\n\ud83d\udd76\ufe0f muse on AI glasses beta\n\u2026 and more\n\nit is our greatest ",
-"w": 2.812
+"w": 3.163
 },
 {
 "src": "reddit",
@@ -17494,14 +17606,14 @@
 "u": "https://www.youtube.com/watch?v=MAkBpsgcjeY",
 "d": "2026-12-18T17:53+00:00",
 "img": "https://techcrunch.com/wp-content/uploads/2026/09/muse-ai-meta.jpg?w=1200",
-"score": 35.56
+"score": 35.905
 },
 "geminihelium": {
 "checked": "2026-12-24T03:24+00:00",
 "n": "Gemini Helium",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -18727,14 +18839,14 @@
 "d": "2026-12-18T16:33+00:00",
 "img": "https://cdn.arstechnica.net/wp-content/uploads/2026/04/gemini-general-2-500x500.jpg",
 "yt": "i9DWEDar2ok",
-"score": 33.088
+"score": 33.083
 },
 "gptlive1.2": {
 "checked": "2026-12-24T03:30+00:00",
 "n": "GPT-Live 1.2",
 "org": "openai",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -19764,14 +19876,14 @@
 "d": "2026-12-18T16:04+00:00",
 "img": "https://images.ctfassets.net/kftzwdyauwt9/6ovMGFKAgBbIuf1Mm3ScD0/1df26d1f3c8dad304b3451ec3dee6e3f/chatgpt-voice-cup-social.png?w=1600&h=900&fit=fill",
 "yt": "gTyzGrtjL8Y",
-"score": 22.108
+"score": 22.105
 },
 "muserealtimevoice": {
 "checked": "2026-12-24T04:04+00:00",
 "n": "Muse Realtime Voice",
 "org": "meta",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -19782,11 +19894,11 @@
 "by": "X",
 "u": "https://x.com/alexandr_wang/status/2135950184710574230",
 "at": "2026-12-24T04:06+00:00",
-"e": 481,
+"e": 1415,
 "pid": "wang",
 "lane": "says",
 "lt": "happy holidays from muse \ud83c\udf84\u2744\ufe0f\u2603\ufe0f\n\nthe meta team has had an absolutely gangbusters december of launches:\n\n\ud83c\udfac muse video 2\n\ud83d\udd25 muse ember 1.1\n\ud83c\udf0f muse in over 50 countries\n\ud83d\udc6f muse network\n\ud83d\udcdf muse charm\n\u2728 muse glimmer 1.5\n\ud83d\udc65 muse shared spaces\n\ud83c\udf04 muse image 2\n\ud83d\udd09 muse realtime voice in API\n\ud83d\udcbb muse for windows\n\ud83d\udcca muse for small businesses\n\ud83d\udcac muse in messenger\n\ud83d\udd76\ufe0f muse on AI glasses beta\n\u2026 and more\n\nit is our greatest ",
-"w": 2.812
+"w": 3.163
 },
 {
 "src": "yt",
@@ -20058,14 +20170,14 @@
 "u": "https://the-decoder.com/metas-new-voice-model-keeps-talking-while-a-text-model-does-the-heavy-lifting/",
 "d": "2026-12-18T11:05+00:00",
 "img": "https://research.meta.ai/articles/muse-realtime-voice/social/muse-realtime-voice-social-v2.webp",
-"score": 6.789
+"score": 7.137
 },
 "lynnrealhand": {
-"checked": "2026-12-19T20:16+00:00",
+"checked": "2026-12-24T04:48+00:00",
 "n": "LynnReal-Hand",
 "org": "",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "df0854c06d2f",
 "u": "https://pandaily.com/lynnreal-ai-shanghai-innovation-institute-lynnreal-hand-world-model",
@@ -20078,7 +20190,7 @@
 "n": "Nemotron Cascade 3",
 "org": "nvidia",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -20385,14 +20497,14 @@
 "u": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
 "d": "2026-12-18T05:31+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/nvidia/Nemotron-Labs-Cascade-3-30B-A3B.png",
-"score": 7.298
+"score": 7.297
 },
 "deepseek4.1": {
 "checked": "2026-12-24T03:24+00:00",
 "n": "DeepSeek V4.1",
 "org": "deepseek",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -21584,14 +21696,14 @@
 "d": "2026-12-22T08:00+00:00",
 "img": "https://cdn.i-scmp.com/sites/default/files/styles/1280x720/public/d8/images/canvas/2026/12/22/8a9b7976-55ea-4753-8fd0-b36cf1432527_6ad501d6.jpg?itok=9aE0zR8h&v=1797924142",
 "yt": "rxgy3MzFhvA",
-"score": 33.02
+"score": 33.015
 },
 "fi1": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "Fi-1",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -21669,7 +21781,7 @@
 "n": "Inkling Interaction",
 "org": "thinkingmachines",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -21988,14 +22100,14 @@
 "u": "https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/",
 "d": "2026-12-18T01:32+00:00",
 "img": "https://techcrunch.com/wp-content/uploads/2025/04/GettyImages-1730510668.jpg?resize=1200,800",
-"score": 6.214
+"score": 6.213
 },
 "geminiliveduplex1": {
 "checked": "2026-12-24T03:54+00:00",
 "n": "Gemini Live Duplex 1",
 "org": "google",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -22077,7 +22189,7 @@
 "by": "X",
 "u": "https://x.com/sundarpichai/status/2133291624889458987",
 "at": "2026-12-16T20:02+00:00",
-"e": 4092,
+"e": 4093,
 "img": "https://pbs.twimg.com/amplify_video_thumb/2133286611920314368/img/sCrOEQ-QAuiqfRBb.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2133286611920314368/vid/avc1/1280x720/VqcWIEstuDqsezBC.mp4?tag=29",
@@ -22859,14 +22971,14 @@
 "u": "https://www.infoq.cn/article/ID6JaD188Bir1ildILN4?utm_source=rss&utm_medium=article",
 "d": "2026-12-17T23:39+00:00",
 "img": "https://static001.infoq.cn/resource/image/6c/f8/6c6e1a7e8cb6cc4e17bbe1eb936a71f8.png",
-"score": 11.667
+"score": 11.666
 },
 "nemochonkflash": {
 "checked": "2026-12-24T04:04+00:00",
 "n": "NemoChonk Flash",
 "org": "mistral",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -23061,7 +23173,7 @@
 "n": "EmbeddingGemma for Biomedicine",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -23291,7 +23403,7 @@
 "n": "Eleven Lipsync",
 "org": "elevenlabs",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -23303,10 +23415,10 @@
 "yt": "mil2G5dU21o",
 "at": "2026-12-22T04:47+00:00",
 "e": 35000,
+"w": 1.641,
 "lane": "made",
 "md": 1,
-"lt": "AKO ANG BAGYO | Teaser | Eleven LipSync + Voice Design v4",
-"w": 1.641
+"lt": "AKO ANG BAGYO | Teaser | Eleven LipSync + Voice Design v4"
 },
 {
 "src": "yt",
@@ -23318,10 +23430,10 @@
 "yt": "BvrOZOhvGhE",
 "at": "2026-12-18T04:47+00:00",
 "e": 67000.0,
+"w": 1.287,
 "lane": "says",
 "md": 1,
-"lt": "Introducing Eleven Lipsync",
-"w": 1.287
+"lt": "Introducing Eleven Lipsync"
 },
 {
 "src": "yt",
@@ -23333,10 +23445,10 @@
 "yt": "fMDISyKmNfA",
 "at": "2026-12-18T04:47+00:00",
 "e": 1100.0,
+"w": 0.412,
 "lane": "says",
 "md": 1,
-"lt": "Introducing Eleven Lipsync for developers",
-"w": 0.412
+"lt": "Introducing Eleven Lipsync for developers"
 },
 {
 "src": "yt",
@@ -23348,10 +23460,10 @@
 "yt": "bIzc3-Emomc",
 "at": "2026-12-23T04:47+00:00",
 "e": 171,
+"w": 0.025,
 "lane": "limits",
 "md": 1,
-"lt": "CRAZY Eleven Lipsync Test: Hindi Words I Never Recorded",
-"w": 0.025
+"lt": "CRAZY Eleven Lipsync Test: Hindi Words I Never Recorded"
 },
 {
 "src": "yt",
@@ -23363,10 +23475,10 @@
 "yt": "u7r5jPE5d6A",
 "at": "2026-12-19T04:47+00:00",
 "e": 22.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Fixing AI Lip Sync with Eleven LipSync + Voice Design v4 #elevenlabs ",
-"w": 0.0
+"lt": "Fixing AI Lip Sync with Eleven LipSync + Voice Design v4 #elevenlabs "
 },
 {
 "src": "yt",
@@ -23378,9 +23490,9 @@
 "yt": "_Qrfkr42ER0",
 "at": "2026-12-18T04:47+00:00",
 "e": 16.0,
+"w": 0.0,
 "lane": "says",
-"lt": "Eleven Lipsync Is Here: Dubbed Videos Now Move the Speaker's Mouth for $3.30 a Minute",
-"w": 0.0
+"lt": "Eleven Lipsync Is Here: Dubbed Videos Now Move the Speaker's Mouth for $3.30 a Minute"
 },
 {
 "src": "yt",
@@ -23392,10 +23504,10 @@
 "yt": "e9dZCBNABZM",
 "at": "2026-12-18T04:47+00:00",
 "e": 7.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Dubbed Video? Eleven Lipsync Matches Mouths",
-"w": 0.0
+"lt": "Dubbed Video? Eleven Lipsync Matches Mouths"
 },
 {
 "src": "yt",
@@ -23407,10 +23519,10 @@
 "yt": "YKEfz-uUTl8",
 "at": "2026-12-18T04:47+00:00",
 "e": 35.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "ElevenLabs Lipsync makes every speaker's lips match your dubbed audio",
-"w": 0.0
+"lt": "ElevenLabs Lipsync makes every speaker's lips match your dubbed audio"
 },
 {
 "src": "yt",
@@ -23437,10 +23549,10 @@
 "yt": "95R335r56I4",
 "at": "2026-12-21T04:47+00:00",
 "e": 45.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "Google Just Changed AI Forever! Gemini Helium Explained (+ GPT-Live-1.2, Eleven Lipsync & Kling 4.5)",
-"w": 0.0
+"lt": "Google Just Changed AI Forever! Gemini Helium Explained (+ GPT-Live-1.2, Eleven Lipsync & Kling 4.5)"
 },
 {
 "src": "yt",
@@ -23452,10 +23564,10 @@
 "yt": "LGpR7P0826Y",
 "at": "2026-12-19T04:47+00:00",
 "e": 30.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "ElevenLabs Releases Eleven Lipsync: AI Video Dubbing With Lip Synchronization",
-"w": 0.0
+"lt": "ElevenLabs Releases Eleven Lipsync: AI Video Dubbing With Lip Synchronization"
 },
 {
 "src": "yt",
@@ -23482,10 +23594,10 @@
 "yt": "sSoZY1XmcLs",
 "at": "2026-12-23T13:47+00:00",
 "e": 0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "Eleven Lipsync: How to Dub Your Video With Matching Lips (ElevenLabs Tutorial)",
-"w": 0.0
+"lt": "Eleven Lipsync: How to Dub Your Video With Matching Lips (ElevenLabs Tutorial)"
 },
 {
 "src": "yt",
@@ -23497,24 +23609,24 @@
 "yt": "hkZtpiQFjME",
 "at": "2026-12-21T04:47+00:00",
 "e": 29,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "ElevenLabs Just Fixed AI Dubbing Forever? Dubbing v2.5 + Eleven Lipsync Explained",
-"w": 0.0
+"lt": "ElevenLabs Just Fixed AI Dubbing Forever? Dubbing v2.5 + Eleven Lipsync Explained"
 }
 ],
 "sid": "28543cd5a5ed",
 "u": "https://www.youtube.com/watch?v=BvrOZOhvGhE",
 "d": "2026-12-17T16:15+00:00",
 "yt": "BvrOZOhvGhE",
-"score": 3.278
+"score": 3.277
 },
 "elevenlabsvoicechanger2": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "ElevenLabs Voice Changer v2",
 "org": "elevenlabs",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -23556,7 +23668,7 @@
 "n": "ElevenLabs Voice Design v4",
 "org": "elevenlabs",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -23645,7 +23757,7 @@
 "n": "Gemini Live 1",
 "org": "google",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -23778,7 +23890,7 @@
 "by": "X",
 "u": "https://x.com/sundarpichai/status/2133291624889458987",
 "at": "2026-12-16T20:02+00:00",
-"e": 4092,
+"e": 4093,
 "img": "https://pbs.twimg.com/amplify_video_thumb/2133286611920314368/img/sCrOEQ-QAuiqfRBb.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2133286611920314368/vid/avc1/1280x720/VqcWIEstuDqsezBC.mp4?tag=29",
@@ -24533,14 +24645,14 @@
 "d": "2026-12-16T20:03+00:00",
 "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-live-duplex-1-and-gemini-live-1-bundle.width-1300_xoCI79j.png",
 "yt": "fUG4HaMqnek",
-"score": 16.579
+"score": 16.576
 },
 "pi1": {
 "checked": "2026-12-24T03:54+00:00",
 "n": "\u03a01",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -25226,14 +25338,14 @@
 "u": "https://aiweekly.co/alerts/physical-intelligence-releases-1-robot-foundation-model-holds-tasks-10x-longer",
 "d": "2026-12-16T18:28+00:00",
 "img": "https://aiweekly.co/sites/default/files/og-cards/alert-28067-cccd2ac30f.png",
-"score": 11.216
+"score": 11.214
 },
 "geminititanium": {
 "checked": "2026-12-24T03:30+00:00",
 "n": "Gemini Titanium",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -25337,7 +25449,7 @@
 "by": "X",
 "u": "https://x.com/sundarpichai/status/2133230996388827377",
 "at": "2026-12-16T16:01+00:00",
-"e": 25674,
+"e": 25675,
 "img": "https://pbs.twimg.com/media/HZq_K4kaAAALhMB.png",
 "av": "https://pbs.twimg.com/profile_images/2051799620062429184/AL8CoAUG_normal.jpg",
 "maker": 1,
@@ -26454,14 +26566,14 @@
 "u": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
 "d": "2026-12-16T16:00+00:00",
 "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-titanium__blog-cover__16-9.width-1300.png",
-"score": 18.485
+"score": 18.482
 },
 "ergo": {
 "checked": "2026-12-24T03:54+00:00",
 "n": "Amazon Ergo",
 "org": "amazon",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "voice",
@@ -27672,14 +27784,14 @@
 "u": "https://www.infoq.cn/article/1tifluuQ7KWJxlm9WEqs?utm_source=rss&utm_medium=article",
 "d": "2026-12-16T14:00+00:00",
 "img": "https://static001.infoq.cn/resource/image/96/0c/96ae5116f1e449e13f0e54d2cd28f90c.jpeg",
-"score": 9.347
+"score": 9.346
 },
 "suno6.1": {
 "checked": "2026-12-24T04:04+00:00",
 "n": "Suno v6.1",
 "org": "suno",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -28374,14 +28486,14 @@
 "u": "https://www.musicbusinessworldwide.com/suno-rolls-out-v6-1-ai-music-models-after-users-complain-of-muffled-audio/",
 "d": "2026-12-16T11:43+00:00",
 "img": "https://www.musicbusinessworldwide.com/files/2026/12/Suno-v6.1.jpg",
-"score": 10.194
+"score": 10.192
 },
 "mosslive1.1": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "MOSS-Live 1.1",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "7afe3837dfd9",
 "u": "https://www.qbitai.com/2026/12/517531.html",
@@ -28394,7 +28506,7 @@
 "n": "HappyOyster 1.5",
 "org": "alibaba",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -28480,7 +28592,7 @@
 "n": "Seed-World 1.0",
 "org": "bytedance",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -28539,7 +28651,7 @@
 "n": "Amazon Ora",
 "org": "amazon",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "e463c9156fca",
 "u": "https://x.com/HaoruXue/status/2132959089391247430",
@@ -28552,7 +28664,7 @@
 "n": "Nemotron 3.5 Decision",
 "org": "nvidia",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -29137,7 +29249,7 @@
 "n": "PixVerse-Omni",
 "org": "pixverse",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -29195,7 +29307,7 @@
 "n": "Lyria 4",
 "org": "google",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -30145,14 +30257,14 @@
 "d": "2026-12-15T18:04+00:00",
 "img": "https://djmag.com/sites/default/files/styles/djm_23_1005x565/public/2026-12/Lyria-4.png.webp?itok=6ZUfdNAU237744394",
 "yt": "7xRooahzm-8",
-"score": 13.642
+"score": 13.639
 },
 "kumolabstlp": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "Kumo-Labs TLP",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -30181,7 +30293,7 @@
 "n": "Eleven Dubbing v2.5",
 "org": "elevenlabs",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -30283,7 +30395,7 @@
 "n": "Gemini Decision 2",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -31348,14 +31460,14 @@
 "u": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
 "d": "2026-12-15T22:07+00:00",
 "img": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-decision-2__key-artlockup__light.width-1300.png",
-"score": 12.578
+"score": 12.576
 },
 "pixverse7": {
 "checked": "2026-12-24T03:54+00:00",
 "n": "PixVerse V7",
 "org": "pixverse",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -31954,14 +32066,14 @@
 "u": "https://pandaily.com/aisphere-pixverse-v7-video-model-60-second-audio-video-beta",
 "d": "2026-12-15T07:18+00:00",
 "img": "https://cms-image.pandaily.com/1/pixverse_39c62de8d7.png",
-"score": 11.07
+"score": 11.068
 },
 "phonon4.5m": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "Phonon 4.5M",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -32005,7 +32117,7 @@
 "n": "Apple FLiTo",
 "org": "apple",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -32459,7 +32571,7 @@
 "n": "Inkling-2-Mini",
 "org": "thinkingmachines",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -33644,14 +33756,14 @@
 "u": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
 "d": "2026-12-14T13:46+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/thinkingmachines/Inkling-2-Mini.png",
-"score": 15.378
+"score": 15.375
 },
 "qwen435ba3b": {
 "checked": "2026-12-24T03:30+00:00",
 "n": "Qwen4-35B-A3B",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -33662,12 +33774,12 @@
 "by": "X",
 "u": "https://x.com/rasbt/status/2134631401547002050",
 "at": "2026-12-20T12:46+00:00",
-"e": 1050,
+"e": 1051,
 "img": "https://pbs.twimg.com/media/HZ6bpI0XgAAC-7g.jpg",
 "pid": "raschka",
 "lane": "says",
 "lt": "No time for a break :D. Friday night, Meta released their new Muse Glimmer 1.5 open-weight model, which took back the spot as the best < 40B-parameter LLM from Qwen4 for local AI.\n\nThe architecture drawing was easy, because it\u2019s identical to Muse Glimmer 1.0 except that they increased the context length to 1M tokens.\n\nI took it on a test drive on my DGX Spark yesterday, and it looks good and works",
-"w": 3.066
+"w": 3.067
 },
 {
 "src": "hn",
@@ -34852,14 +34964,14 @@
 "u": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
 "d": "2026-12-04T02:12+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Qwen/Qwen4-35B-A3B.png",
-"score": 15.8
+"score": 15.798
 },
 "hidreamo1video": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "HiDream-O1-Video",
 "org": "",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "3f4189803277",
 "u": "https://huggingface.co/papers/2612.22396",
@@ -34872,7 +34984,7 @@
 "n": "Realtime1 Mini Thinker",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "8a3b46f11c22",
 "u": "https://huggingface.co/fishaudio/realtime1-mini-thinker",
@@ -34885,7 +34997,7 @@
 "n": "Dexter-1-0.8B",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -34898,9 +35010,9 @@
 "at": "2026-12-10T19:14+00:00",
 "e": 58.0,
 "nc": 8,
+"w": 2.234,
 "lane": "made",
-"lt": "Dexter-1-0.8B \u2013 fastest open source computer use VLA",
-"w": 2.234
+"lt": "Dexter-1-0.8B \u2013 fastest open source computer use VLA"
 },
 {
 "src": "hnc",
@@ -34912,9 +35024,9 @@
 "at": "2026-12-11T13:12+00:00",
 "e": 58.0,
 "k": 0,
+"w": 1.717,
 "lane": "limits",
-"lt": "We are working with visual recognition a lot in noqa.ai And I can tell that video vs screenshot based recognition is a big difference. Especially for a fast paced content like games. Well done!",
-"w": 1.717
+"lt": "We are working with visual recognition a lot in noqa.ai And I can tell that video vs screenshot based recognition is a big difference. Especially for a fast paced content like games. Well done!"
 },
 {
 "src": "yt",
@@ -34941,9 +35053,9 @@
 "at": "2026-12-10T19:51+00:00",
 "e": 58.0,
 "k": 1,
+"w": 1.567,
 "lane": "says",
-"lt": "This is a something I was looking for to playtest my game. Let's see how it handles animations. Congratulations with launch, btw",
-"w": 1.567
+"lt": "This is a something I was looking for to playtest my game. Let's see how it handles animations. Congratulations with launch, btw"
 },
 {
 "src": "yt",
@@ -35019,7 +35131,7 @@
 "n": "Clef 2",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -35660,14 +35772,14 @@
 "u": "https://huggingface.co/Cloudflare/clef-2",
 "d": "2026-12-08T22:06+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/Cloudflare/clef-2.png",
-"score": 5.27
+"score": 5.269
 },
 "nanbeige4.33b": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "Nanbeige4.3-3B",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -35891,7 +36003,7 @@
 "n": "Ideogram-4.6-dev-Comfy",
 "org": "",
 "mo": "image",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -35903,9 +36015,9 @@
 "yt": "Mnam53ilaJY",
 "at": "2026-12-17T04:47+00:00",
 "e": 37000.0,
+"w": 1.16,
 "lane": "says",
-"lt": "Ideogram 4.6 Dev is the Local Design Model You Need. ComfyUI Review",
-"w": 1.16
+"lt": "Ideogram 4.6 Dev is the Local Design Model You Need. ComfyUI Review"
 },
 {
 "src": "yt",
@@ -35917,9 +36029,9 @@
 "yt": "iWQxpV2eiDs",
 "at": "2026-12-17T04:47+00:00",
 "e": 4400.0,
+"w": 0.707,
 "lane": "says",
-"lt": "10 edits on one image: Ideogram 4.6 Dev workflow that doesn't fry",
-"w": 0.707
+"lt": "10 edits on one image: Ideogram 4.6 Dev workflow that doesn't fry"
 },
 {
 "src": "yt",
@@ -35931,10 +36043,10 @@
 "yt": "ICcBU4Of7h0",
 "at": "2026-12-12T04:47+00:00",
 "e": 4500.0,
+"w": 1.017,
 "lane": "made",
 "md": 1,
-"lt": "Ideogram 4.6 Dev in ComfyUI \u2013 Nano Banana 3 Killer? | Image Generation & Editing",
-"w": 1.017
+"lt": "Ideogram 4.6 Dev in ComfyUI \u2013 Nano Banana 3 Killer? | Image Generation & Editing"
 },
 {
 "src": "yt",
@@ -35960,9 +36072,9 @@
 "yt": "ktyaFvoCjiM",
 "at": "2026-12-16T04:47+00:00",
 "e": 3000.0,
+"w": 0.626,
 "lane": "says",
-"lt": "Ideogram 4.6 DEV in ComfyUI: The best model for editing?",
-"w": 0.626
+"lt": "Ideogram 4.6 DEV in ComfyUI: The best model for editing?"
 },
 {
 "src": "yt",
@@ -35974,9 +36086,9 @@
 "yt": "5rkKC3MNF8Q",
 "at": "2026-12-14T04:47+00:00",
 "e": 3800.0,
+"w": 0.676,
 "lane": "says",
-"lt": "Ideogram 4.6 Dev in ComfyUI on 8GB VRAM - Edit Any Photo With One Sentence (Free Workflow)",
-"w": 0.676
+"lt": "Ideogram 4.6 Dev in ComfyUI on 8GB VRAM - Edit Any Photo With One Sentence (Free Workflow)"
 },
 {
 "src": "yt",
@@ -35988,9 +36100,9 @@
 "yt": "iOPM2OjDksY",
 "at": "2026-12-17T04:47+00:00",
 "e": 757.0,
+"w": 0.476,
 "lane": "made",
-"lt": "Ideogram 4.6 Dev in ComfyUI: 387 Renders (What Actually Works)",
-"w": 0.476
+"lt": "Ideogram 4.6 Dev in ComfyUI: 387 Renders (What Actually Works)"
 },
 {
 "src": "yt",
@@ -36002,9 +36114,9 @@
 "yt": "AIFQRAHXV-w",
 "at": "2026-12-10T04:47+00:00",
 "e": 8900.0,
+"w": 0.857,
 "lane": "says",
-"lt": "Ideogram 4.6 Dev GGUFs | LOW VRAM Workflow",
-"w": 0.857
+"lt": "Ideogram 4.6 Dev GGUFs | LOW VRAM Workflow"
 },
 {
 "src": "yt",
@@ -36016,9 +36128,9 @@
 "yt": "9UCc5oHyDuI",
 "at": "2026-12-11T04:47+00:00",
 "e": 4700.0,
+"w": 0.721,
 "lane": "says",
-"lt": "Ideogram 4.6 Dev on ComfyUI: The local version is now more powerful than the paid version.",
-"w": 0.721
+"lt": "Ideogram 4.6 Dev on ComfyUI: The local version is now more powerful than the paid version."
 },
 {
 "src": "hn",
@@ -36031,9 +36143,9 @@
 "at": "2026-12-09T20:04+00:00",
 "e": 3.0,
 "nc": 0,
+"w": 0.662,
 "lane": "says",
-"lt": "Ideogram 4.6 Dev: Open-Weights Image Editing Model",
-"w": 0.662
+"lt": "Ideogram 4.6 Dev: Open-Weights Image Editing Model"
 },
 {
 "src": "yt",
@@ -36045,9 +36157,9 @@
 "yt": "8JVEZ6E6y_c",
 "at": "2026-12-10T04:47+00:00",
 "e": 717.0,
+"w": 0.459,
 "lane": "limits",
-"lt": "Ideogram 4.6 Dev Tested | Text To Image | Image Editing | ComfyUI Live Stream",
-"w": 0.459
+"lt": "Ideogram 4.6 Dev Tested | Text To Image | Image Editing | ComfyUI Live Stream"
 },
 {
 "src": "yt",
@@ -36074,10 +36186,10 @@
 "yt": "CbjW39yy9Qk",
 "at": "2026-12-16T04:47+00:00",
 "e": 117.0,
+"w": 0.0,
 "lane": "says",
 "md": 1,
-"lt": "Ideogram 4.6 dev in ComfyUI \u2014 Real Results, Magic Prompt Workflow & Local Setup",
-"w": 0.0
+"lt": "Ideogram 4.6 dev in ComfyUI \u2014 Real Results, Magic Prompt Workflow & Local Setup"
 },
 {
 "src": "yt",
@@ -36089,9 +36201,9 @@
 "yt": "KdSBr3siC8k",
 "at": "2026-12-22T04:47+00:00",
 "e": 12,
+"w": 0.0,
 "lane": "limits",
-"lt": "Can You Run Ideogram 4.6 Dev at Home? The Honest Answer",
-"w": 0.0
+"lt": "Can You Run Ideogram 4.6 Dev at Home? The Honest Answer"
 },
 {
 "src": "yt",
@@ -36103,10 +36215,10 @@
 "yt": "zfdhO8Idwyg",
 "at": "2026-12-15T04:47+00:00",
 "e": 57,
+"w": 0.0,
 "lane": "limits",
 "md": 1,
-"lt": "Ideogram 4.6 Dev sur mon PC : 5 tests et un tuto ComfyUI",
-"w": 0.0
+"lt": "Ideogram 4.6 Dev sur mon PC : 5 tests et un tuto ComfyUI"
 },
 {
 "src": "yt",
@@ -36118,9 +36230,9 @@
 "yt": "8GoXhClA-QQ",
 "at": "2026-12-15T04:47+00:00",
 "e": 10,
+"w": 0.0,
 "lane": "made",
-"lt": "Ideogram 4.6 Dev Comfy: The 5GB Number Is Only Half the Download",
-"w": 0.0
+"lt": "Ideogram 4.6 Dev Comfy: The 5GB Number Is Only Half the Download"
 }
 ],
 "sid": "e67566669ad0",
@@ -36130,11 +36242,11 @@
 "score": 2.723
 },
 "magentarealtime3": {
-"checked": "2026-12-19T20:16+00:00",
+"checked": "2026-12-24T04:48+00:00",
 "n": "Magenta-realtime 3",
 "org": "google",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -36144,11 +36256,11 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=dijSCHX3hO8",
 "yt": "dijSCHX3hO8",
-"at": "2026-12-13T20:16+00:00",
-"e": 3900,
-"w": 0.974,
+"at": "2026-12-14T04:48+00:00",
+"e": 4300.0,
 "lane": "made",
-"lt": "Google's Magenta RealTime 3: Generating Live Music, Around the World"
+"lt": "Google's Magenta RealTime 3: Generating Live Music, Around the World",
+"w": 1.003
 },
 {
 "src": "yt",
@@ -36158,12 +36270,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=bb0YnmO7KwY",
 "yt": "bb0YnmO7KwY",
-"at": "2026-12-14T20:16+00:00",
-"e": 1200,
-"w": 0.616,
+"at": "2026-12-14T04:48+00:00",
+"e": 1400.0,
 "lane": "made",
 "md": 1,
-"lt": "Magenta RealTime 3: jamming with Google's live AI orchestra"
+"lt": "Magenta RealTime 3: jamming with Google's live AI orchestra",
+"w": 0.663
 },
 {
 "src": "yt",
@@ -36173,11 +36285,26 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=OZeBLmRXVDc",
 "yt": "OZeBLmRXVDc",
-"at": "2026-12-10T20:16+00:00",
-"e": 2300,
-"w": 0.813,
+"at": "2026-12-10T04:48+00:00",
+"e": 2600.0,
 "lane": "made",
-"lt": "Google's New AI Plays Music WITH You, Live (Magenta RealTime 3)"
+"lt": "Google's New AI Plays Music WITH You, Live (Magenta RealTime 3)",
+"w": 0.851
+},
+{
+"src": "yt",
+"id": "yJ00aCi6mfds",
+"t": "magenta realtime 3 live on an 8GB laptop GPU - gary4juce",
+"au": "thepatch_dev",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=J00aCi6mfds",
+"yt": "J00aCi6mfds",
+"at": "2026-12-17T04:48+00:00",
+"e": 611.0,
+"lane": "made",
+"md": 1,
+"lt": "magenta realtime 3 live on an 8GB laptop GPU - gary4juce",
+"w": 0.411
 },
 {
 "src": "hn",
@@ -36188,11 +36315,11 @@
 "u": "https://news.ycombinator.com/item?id=50823630",
 "link": "https://magenta.withgoogle.com/magenta-realtime-3",
 "at": "2026-12-09T15:17+00:00",
-"e": 3,
+"e": 3.0,
 "nc": 1,
-"w": 0.753,
 "lane": "says",
-"lt": "Google \u2013 Magenta RealTime 3: A Full-Duplex Live Accompaniment Model"
+"lt": "Google \u2013 Magenta RealTime 3: A Full-Duplex Live Accompaniment Model",
+"w": 0.753
 },
 {
 "src": "hn",
@@ -36203,26 +36330,26 @@
 "u": "https://news.ycombinator.com/item?id=50811030",
 "link": "https://magenta.withgoogle.com/magenta-realtime-3",
 "at": "2026-12-08T17:08+00:00",
-"e": 3,
+"e": 3.0,
 "nc": 0,
-"w": 0.662,
 "lane": "says",
-"lt": "Magenta RealTime 3: A Full-Duplex Live Accompaniment Model"
+"lt": "Magenta RealTime 3: A Full-Duplex Live Accompaniment Model",
+"w": 0.662
 },
 {
 "src": "yt",
-"id": "yJ00aCi6mfds",
-"t": "magenta realtime 3 live on an 8GB laptop GPU - gary4juce",
-"au": "thepatch_dev",
+"id": "y9Sm0D_G8I_I",
+"t": "Magenta RealTime 3 plays bass and drums to your guitar, and keeps pace on an 8 GB card",
+"au": "InferenceKey",
 "by": "YouTube",
-"u": "https://www.youtube.com/watch?v=J00aCi6mfds",
-"yt": "J00aCi6mfds",
-"at": "2026-12-16T20:16+00:00",
-"e": 403,
-"w": 0.284,
+"u": "https://www.youtube.com/watch?v=9Sm0D_G8I_I",
+"yt": "9Sm0D_G8I_I",
+"at": "2026-12-18T04:48+00:00",
+"e": 325.0,
 "lane": "made",
 "md": 1,
-"lt": "magenta realtime 3 live on an 8GB laptop GPU - gary4juce"
+"lt": "Magenta RealTime 3 plays bass and drums to your guitar, and keeps pace on an 8 GB card",
+"w": 0.219
 },
 {
 "src": "yt",
@@ -36232,12 +36359,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=A1p5z6BhS2g",
 "yt": "A1p5z6BhS2g",
-"at": "2026-12-15T20:16+00:00",
-"e": 191,
-"w": 0.058,
+"at": "2026-12-16T04:48+00:00",
+"e": 251.0,
 "lane": "made",
 "md": 1,
-"lt": "Magenta RealTime 3: Google AI Jams With You"
+"lt": "Magenta RealTime 3: Google AI Jams With You",
+"w": 0.141
 },
 {
 "src": "yt",
@@ -36247,12 +36374,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=p7DAIV5Vzc0",
 "yt": "p7DAIV5Vzc0",
-"at": "2026-12-12T20:16+00:00",
-"e": 178,
-"w": 0.037,
+"at": "2026-12-12T04:48+00:00",
+"e": 214.0,
 "lane": "made",
 "md": 1,
-"lt": "Magenta RealTime 3 Is Out \u2014 Patch RealTime 2 + MIDI LLM Locally in GroovyUI"
+"lt": "Magenta RealTime 3 Is Out \u2014 Patch RealTime 2 + MIDI LLM Locally in GroovyUI",
+"w": 0.093
 },
 {
 "src": "yt",
@@ -36292,27 +36419,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=7b3JpMCVuGI",
 "yt": "7b3JpMCVuGI",
-"at": "2026-12-16T20:16+00:00",
-"e": 20,
-"w": 0.0,
+"at": "2026-12-16T04:48+00:00",
+"e": 29.0,
 "lane": "made",
 "md": 1,
-"lt": "After Magenta RealTime 3- Local MRT2, Stable Audio 3 Small & ACE Step SFT in GroovyUI"
-},
-{
-"src": "yt",
-"id": "y9Sm0D_G8I_I",
-"t": "Magenta RealTime 3 plays bass and drums to your guitar, and keeps pace on an 8 GB card",
-"au": "InferenceKey",
-"by": "YouTube",
-"u": "https://www.youtube.com/watch?v=9Sm0D_G8I_I",
-"yt": "9Sm0D_G8I_I",
-"at": "2026-12-17T20:16+00:00",
-"e": 141,
-"w": 0.0,
-"lane": "made",
-"md": 1,
-"lt": "Magenta RealTime 3 plays bass and drums to your guitar, and keeps pace on an 8 GB card"
+"lt": "After Magenta RealTime 3- Local MRT2, Stable Audio 3 Small & ACE Step SFT in GroovyUI",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -36322,26 +36434,56 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=kKSFZpAAHow",
 "yt": "kKSFZpAAHow",
-"at": "2026-12-15T20:16+00:00",
-"e": 65,
-"w": 0.0,
+"at": "2026-12-16T04:48+00:00",
+"e": 93.0,
 "lane": "says",
 "md": 1,
-"lt": "Google launches Magenta RealTime 3 music generation model on"
+"lt": "Google launches Magenta RealTime 3 music generation model on",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yUdl5B0DomHA",
+"t": "Magenta RealTime 3: Google's AI plays a violin solo over my guitar riff",
+"au": "tonegrad",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=Udl5B0DomHA",
+"yt": "Udl5B0DomHA",
+"at": "2026-12-21T04:48+00:00",
+"e": 118,
+"lane": "made",
+"md": 1,
+"lt": "Magenta RealTime 3: Google's AI plays a violin solo over my guitar riff",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yhoeRvkZ2xhI",
+"t": "Magenta RealTime 3 \u30ea\u30a2\u30eb\u30bf\u30a4\u30e0\u4f34\u594fAI\u306e\u4ed5\u7d44\u307f\uff5c2.3B\u30fb40ms\u30d5\u30ec\u30fc\u30e0\u30fb320ms\u5148\u8aad\u307f\u4e88\u6e2c",
+"au": "\u30c6\u30c3\u30af\u30c8\u30ec\u30f3\u30c9\u307e\u3068\u3081",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=hoeRvkZ2xhI",
+"yt": "hoeRvkZ2xhI",
+"at": "2026-12-12T04:48+00:00",
+"e": 14,
+"lane": "made",
+"md": 1,
+"lt": "Magenta RealTime 3 \u30ea\u30a2\u30eb\u30bf\u30a4\u30e0\u4f34\u594fAI\u306e\u4ed5\u7d44\u307f\uff5c2.3B\u30fb40ms\u30d5\u30ec\u30fc\u30e0\u30fb320ms\u5148\u8aad\u307f\u4e88\u6e2c",
+"w": 0.0
 }
 ],
 "sid": "e3773e5db6a6",
 "u": "https://huggingface.co/google/magenta-realtime-3",
 "d": "2026-12-07T16:20+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/google/magenta-realtime-3.png",
-"score": 1.478
+"score": 1.676
 },
 "fable5.2": {
 "checked": "2026-12-24T00:48+00:00",
 "n": "Claude Fable 5.2",
 "org": "anthropic",
 "mo": "code",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -36367,7 +36509,7 @@
 "by": "X",
 "u": "https://x.com/AravSrinivas/status/2135875670882570513",
 "at": "2026-12-23T23:10+00:00",
-"e": 199,
+"e": 208,
 "img": "https://pbs.twimg.com/amplify_video_thumb/2135875269189873664/img/8o8zLwJsqyS_pZnD.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2135875269189873664/vid/avc1/1280x720/fSp94_weu0zzNmaj.mp4?tag=29",
@@ -36382,7 +36524,7 @@
 "lane": "made",
 "md": 1,
 "lt": "Perplexity Computer connected to cloud GPUs built a 90-second film of Brunelleschi\u2019s dome rising over Florence from 1418 to 1471. Fable 5.2 orchestrated a team of nine Astra 6.3 subagents. A research subagent ran more than 430 Perplexity web searches, read over 570 pages and cited 473 sources, nearly half of them entries in the cathedral\u2019s own 15th-century building accounts, to get each year right",
-"w": 2.526
+"w": 2.54
 },
 {
 "src": "story",
@@ -37528,14 +37670,14 @@
 "w": 1.093
 }
 ],
-"score": 35.481
+"score": 35.488
 },
 "gptimage2.5flare": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "GPT-Image-2.5 Flare",
 "org": "openai",
 "mo": "image",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -37588,7 +37730,7 @@
 "n": "GPT-Image-2.6 Sunburst",
 "org": "openai",
 "mo": "image",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -37926,14 +38068,14 @@
 "lt": "Nano Banana 2.1 vs GPT Image 2.6: Price, Features and the Fine Print"
 }
 ],
-"score": 4.561
+"score": 4.56
 },
 "websearchagent": {
 "checked": "2026-12-24T03:54+00:00",
 "n": "Amazon-Web-Search-Agent",
 "org": "amazon",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -37944,7 +38086,7 @@
 "by": "X",
 "u": "https://x.com/AravSrinivas/status/2135875670882570513",
 "at": "2026-12-23T23:10+00:00",
-"e": 199,
+"e": 208,
 "img": "https://pbs.twimg.com/amplify_video_thumb/2135875269189873664/img/8o8zLwJsqyS_pZnD.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2135875269189873664/vid/avc1/1280x720/fSp94_weu0zzNmaj.mp4?tag=29",
@@ -37959,7 +38101,7 @@
 "lane": "made",
 "md": 1,
 "lt": "Perplexity Computer connected to cloud GPUs built a 90-second film of Brunelleschi\u2019s dome rising over Florence from 1418 to 1471. Fable 5.2 orchestrated a team of nine Astra 6.3 subagents. A research subagent ran more than 430 Perplexity web searches, read over 570 pages and cited 473 sources, nearly half of them entries in the cathedral\u2019s own 15th-century building accounts, to get each year right",
-"w": 2.526
+"w": 2.54
 },
 {
 "src": "x",
@@ -38146,14 +38288,14 @@
 "w": 0.0
 }
 ],
-"score": 10.571
+"score": 10.583
 },
 "gpt5.5": {
 "checked": "2026-12-24T03:30+00:00",
 "n": "GPT-5.5",
 "org": "openai",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -39215,14 +39357,14 @@
 "w": 0.0
 }
 ],
-"score": 19.038
+"score": 19.035
 },
 "gpt6.1sol": {
-"checked": "2026-12-19T20:16+00:00",
+"checked": "2026-12-24T04:48+00:00",
 "n": "GPT-6.1 Sol",
 "org": "openai",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "gh",
@@ -39255,6 +39397,21 @@
 },
 {
 "src": "yt",
+"id": "yrgJd8jY_Pu8",
+"t": "GPT-6.1 Sol vs Claude Opus 5.5: build a 3D racing game in one hour",
+"au": "Genius or Glitch",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=rgJd8jY_Pu8",
+"yt": "rgJd8jY_Pu8",
+"at": "2026-12-19T04:48+00:00",
+"e": 371.0,
+"lane": "limits",
+"lk": 1,
+"lt": "GPT-6.1 Sol vs Claude Opus 5.5: build a 3D racing game in one hour",
+"w": 0.259
+},
+{
+"src": "yt",
 "id": "yoFxklgjBUIk",
 "t": "Stop Paying for OpenAI API: Get GPT-6 Astra & GPT-6.1 Sol",
 "au": "Smart Picks Daily",
@@ -39270,32 +39427,32 @@
 },
 {
 "src": "yt",
+"id": "yFnm1ZkvVi_g",
+"t": "MAI Code 2 vs Opus 5.5 vs GPT-6.1 Sol: Which GitHub Copilot Model Should You Use?",
+"au": "AI Agent Lab",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=Fnm1ZkvVi_g",
+"yt": "Fnm1ZkvVi_g",
+"at": "2026-12-03T04:48+00:00",
+"e": 167,
+"lane": "limits",
+"lk": 1,
+"lt": "MAI Code 2 vs Opus 5.5 vs GPT-6.1 Sol: Which GitHub Copilot Model Should You Use?",
+"w": 0.018
+},
+{
+"src": "yt",
 "id": "yCmQR2mQpnS8",
 "t": "Gunas | GPT-6.1 Sol | Apple silicon | 55,488 bytes",
 "au": "tiagusiruva \u2014 \u30c6\u30a3\u30a2\u30b0\u30fb\u30b9\u30a3\u30eb\u30f4\u30a1",
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=CmQR2mQpnS8",
 "yt": "CmQR2mQpnS8",
-"at": "2026-12-16T20:16+00:00",
-"e": 2,
+"at": "2026-12-17T04:48+00:00",
+"e": 2.0,
 "lane": "says",
 "lk": 1,
 "lt": "Gunas | GPT-6.1 Sol | Apple silicon | 55,488 bytes",
-"w": 0.0
-},
-{
-"src": "yt",
-"id": "yrgJd8jY_Pu8",
-"t": "GPT-6.1 Sol vs Claude Opus 5.5: build a 3D racing game in one hour",
-"au": "Genius or Glitch",
-"by": "YouTube",
-"u": "https://www.youtube.com/watch?v=rgJd8jY_Pu8",
-"yt": "rgJd8jY_Pu8",
-"at": "2026-12-18T20:16+00:00",
-"e": 131,
-"lane": "limits",
-"lk": 1,
-"lt": "GPT-6.1 Sol vs Claude Opus 5.5: build a 3D racing game in one hour",
 "w": 0.0
 },
 {
@@ -39306,8 +39463,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=WEjusQzo_ek",
 "yt": "WEjusQzo_ek",
-"at": "2026-12-17T20:16+00:00",
-"e": 36,
+"at": "2026-12-18T04:48+00:00",
+"e": 50.0,
 "lane": "says",
 "lk": 1,
 "lt": "GPT-6.1 Sol Beats Minecraft in 3h 49m",
@@ -39321,8 +39478,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=tKsYuD3xPIQ",
 "yt": "tKsYuD3xPIQ",
-"at": "2026-12-10T20:16+00:00",
-"e": 8,
+"at": "2026-12-10T04:48+00:00",
+"e": 8.0,
 "lane": "says",
 "lk": 1,
 "lt": "Running Root played by GPT-6.1 Sol code using a procedural loop instruction",
@@ -39336,8 +39493,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=gc6rKaELJEk",
 "yt": "gc6rKaELJEk",
-"at": "2026-12-13T20:16+00:00",
-"e": 2,
+"at": "2026-12-14T04:48+00:00",
+"e": 5.0,
 "lane": "limits",
 "lk": 1,
 "lt": "GPT 6 Sol vs GPT 6.1 Sol 3d modelling G 63 2026",
@@ -39351,8 +39508,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=zLQ6ZSUq8mw",
 "yt": "zLQ6ZSUq8mw",
-"at": "2026-12-05T20:16+00:00",
-"e": 2,
+"at": "2026-12-10T04:48+00:00",
+"e": 2.0,
 "lane": "says",
 "lk": 1,
 "lt": "GPT-6.1 Sol: 'Near Astra' at a Fifth of the Price \u2014 Real or Marketing?",
@@ -39366,8 +39523,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=wZfHg5koJiE",
 "yt": "wZfHg5koJiE",
-"at": "2026-12-17T20:16+00:00",
-"e": 3,
+"at": "2026-12-17T04:48+00:00",
+"e": 12.0,
 "lane": "says",
 "lk": 1,
 "lt": "How to Use GPT-6.3 Astra, GPT-6 Astra & GPT-6.1 Sol with APILLMS",
@@ -39381,8 +39538,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=C2dVgQkwJXM",
 "yt": "C2dVgQkwJXM",
-"at": "2026-12-05T20:16+00:00",
-"e": 16,
+"at": "2026-12-03T04:48+00:00",
+"e": 16.0,
 "lane": "limits",
 "lk": 1,
 "lt": "Testing AI Models on My Real Game (MexBattle) | GPT-6.1 Sol vs. GPT-6.2 Sol",
@@ -39396,8 +39553,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=996lf7xRWp8",
 "yt": "996lf7xRWp8",
-"at": "2026-12-05T20:16+00:00",
-"e": 105,
+"at": "2026-12-03T04:48+00:00",
+"e": 106.0,
 "lane": "limits",
 "lk": 1,
 "lt": "Testing AI Models on My Real Game (SpaceBattle) | GPT-6.2 Sol (High) vs. GPT-6.1 Terra (High) ",
@@ -39411,22 +39568,142 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=t_P2fR6Ley8",
 "yt": "t_P2fR6Ley8",
-"at": "2026-12-17T20:16+00:00",
-"e": 0,
+"at": "2026-12-18T04:48+00:00",
+"e": 2.0,
 "lane": "limits",
 "lk": 1,
 "lt": "GPT-6.1 Sol vs DraftSEO AI: Three Rounds, One Winner (Blind Test)",
 "w": 0.0
+},
+{
+"src": "yt",
+"id": "ynEc7njV5sCk",
+"t": "Claude Opus 5.5 vs GPT-6.1 Sol: they built fighting robots blind",
+"au": "Genius or Glitch",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=nEc7njV5sCk",
+"yt": "nEc7njV5sCk",
+"at": "2026-12-21T04:48+00:00",
+"e": 12,
+"lane": "limits",
+"lk": 1,
+"lt": "Claude Opus 5.5 vs GPT-6.1 Sol: they built fighting robots blind",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "y3V-ue_cH27s",
+"t": "GPT-6.1 Sol: Near-Astra Quality at One-Fifth the Price",
+"au": "AI Varsity",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=3V-ue_cH27s",
+"yt": "3V-ue_cH27s",
+"at": "2026-12-03T04:48+00:00",
+"e": 4,
+"lane": "says",
+"lk": 1,
+"lt": "GPT-6.1 Sol: Near-Astra Quality at One-Fifth the Price",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yff7iWkhlq98",
+"t": "GPT-6.1 Sol Is HERE! Near-Flagship AI at 1/5 the Price",
+"au": "Ai Tools&Website",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=ff7iWkhlq98",
+"yt": "ff7iWkhlq98",
+"at": "2026-12-03T04:48+00:00",
+"e": 13,
+"lane": "says",
+"lk": 1,
+"lt": "GPT-6.1 Sol Is HERE! Near-Flagship AI at 1/5 the Price",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yKk6eLny6CZA",
+"t": "GPT 6 Sol vs GPT 6.1 Sol 3d modelling Kia Forte GT 2026",
+"au": "AI Dev Arena",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=Kk6eLny6CZA",
+"yt": "Kk6eLny6CZA",
+"at": "2026-12-14T04:48+00:00",
+"e": 8,
+"lane": "limits",
+"lk": 1,
+"lt": "GPT 6 Sol vs GPT 6.1 Sol 3d modelling Kia Forte GT 2026",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yMLDlR8rPTzM",
+"t": "GPT Sol 6.1 vs Sol 6.2: same 3D island, plan vs steps",
+"au": "Hammry Tech",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=MLDlR8rPTzM",
+"yt": "MLDlR8rPTzM",
+"at": "2026-12-03T04:48+00:00",
+"e": 19,
+"lane": "limits",
+"lk": 1,
+"lt": "GPT Sol 6.1 vs Sol 6.2: same 3D island, plan vs steps",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "y0SZtXcLK8bE",
+"t": "How I Deploy Websites with GPT-6.1 Sol & Astra (Without Wasting Credits)",
+"au": "Code with Nevyan",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=0SZtXcLK8bE",
+"yt": "0SZtXcLK8bE",
+"at": "2026-12-03T04:48+00:00",
+"e": 42,
+"lane": "says",
+"lk": 1,
+"lt": "How I Deploy Websites with GPT-6.1 Sol & Astra (Without Wasting Credits)",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yt_abZwozuB8",
+"t": "Claude Opus 5.5 vs GPT-6.1 Sol vs Human Experts: The 12-Hour Science Test",
+"au": "Nexora Research",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=t_abZwozuB8",
+"yt": "t_abZwozuB8",
+"at": "2026-12-03T04:48+00:00",
+"e": 12,
+"lane": "limits",
+"lk": 1,
+"lt": "Claude Opus 5.5 vs GPT-6.1 Sol vs Human Experts: The 12-Hour Science Test",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yZQV0s6_H4h0",
+"t": "GPT-6.1 Sol vs Claude Opus 5.5 \u2014 Same Prompt, 4 Builds. You Pick the Winner",
+"au": "Apixo",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=ZQV0s6_H4h0",
+"yt": "ZQV0s6_H4h0",
+"at": "2026-12-14T04:48+00:00",
+"e": 61,
+"lane": "limits",
+"lk": 1,
+"lt": "GPT-6.1 Sol vs Claude Opus 5.5 \u2014 Same Prompt, 4 Builds. You Pick the Winner",
+"w": 0.0
 }
 ],
-"score": 1.945
+"score": 2.075
 },
 "gemini4carbon": {
 "checked": "2026-12-24T03:54+00:00",
 "n": "Gemini 4 Carbon",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -40023,14 +40300,14 @@
 "w": 0.0
 }
 ],
-"score": 9.283
+"score": 9.282
 },
 "gemini4neon": {
 "checked": "2026-12-24T03:30+00:00",
 "n": "Gemini 4 Neon",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -41057,30 +41334,57 @@
 "lt": "My context engineering changed for Gemini 4 Neon"
 }
 ],
-"score": 17.144
+"score": 17.141
 },
 "gemini4argon": {
-"checked": "2026-12-19T20:16+00:00",
+"checked": "2026-12-24T04:48+00:00",
 "n": "Gemini 4 Argon",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
+"src": "bsky",
+"id": "b3n54urqey4c2f",
+"x": "\u201cEven today, Google\u2019s Gemini 4 Argon can get away with simple sabotage tasks half the time when told to evade its monitor. I estimate that we have six to 12 months until chain of thought stops being a reliable source of safety.\u201d",
+"au": "pithypacky.bsky.social",
+"an": "\ud83c\uddfa\ud83c\uddf8 Pithy Packy \ud83c\uddf3\ud83c\uddf1",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/pithypacky.bsky.social/post/3n54urqey4c2f",
+"at": "2026-12-20T20:35+00:00",
+"e": 4,
+"lane": "says",
+"lt": "\u201cEven today, Google\u2019s Gemini 4 Argon can get away with simple sabotage tasks half the time when told to evade its monitor. I estimate that we have six to 12 months until chain of thought stops being a reliable source of safety.\u201d",
+"w": 0.629
+},
+{
+"src": "bsky",
+"id": "b3n4zdmmx4qs2h",
+"x": "\u201c[W]e observed Google\u2019s #Gemini 4 Argon deciding not to cheat because the #AI *feared* it was in a safety test and *thought* \u2018I will become a famous example of a deceptive AI in a research paper. *I* MUST NOT DO THAT.\u201d\u2019 (emphasis added). These people have really drunk the Kool-Aid, haven\u2019t they? \ud83e\udd26\u200d\u2642\ufe0f",
+"au": "keithwilson.eu",
+"an": "Dr Keith\ud83c\udf84Wilson",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/keithwilson.eu/post/3n4zdmmx4qs2h",
+"at": "2026-12-19T10:50+00:00",
+"e": 4,
+"lane": "says",
+"lt": "\u201c[W]e observed Google\u2019s #Gemini 4 Argon deciding not to cheat because the #AI *feared* it was in a safety test and *thought* \u2018I will become a famous example of a deceptive AI in a research paper. *I* MUST NOT DO THAT.\u201d\u2019 (emphasis added). These people have really drunk the Kool-Aid, haven\u2019t they? \ud83e\udd26\u200d\u2642\ufe0f",
+"w": 0.629
+},
+{
 "src": "yt",
-"id": "yXA1CygLwadA",
-"t": "NEW Gemini 4 Argon + Antigravity: Beyond Vibe Coding",
-"au": "Julian Goldie SEO",
+"id": "ywNXChEaRLOw",
+"t": "Google Just Dropped an Insane New AI Model: 'Gemini 4 Carbon' vs Argon (Performance, Price & /swarm)",
+"au": "Daniel Vision School",
 "by": "YouTube",
-"u": "https://www.youtube.com/watch?v=XA1CygLwadA",
-"yt": "XA1CygLwadA",
-"at": "2026-12-05T20:16+00:00",
-"e": 3300,
-"lane": "made",
+"u": "https://www.youtube.com/watch?v=wNXChEaRLOw",
+"yt": "wNXChEaRLOw",
+"at": "2026-12-22T04:48+00:00",
+"e": 313,
+"lane": "limits",
 "lk": 1,
-"md": 1,
-"lt": "NEW Gemini 4 Argon + Antigravity: Beyond Vibe Coding",
-"w": 0.923
+"lt": "Google Just Dropped an Insane New AI Model: 'Gemini 4 Carbon' vs Argon (Performance, Price & /swarm)",
+"w": 0.208
 },
 {
 "src": "yt",
@@ -41099,6 +41403,22 @@
 },
 {
 "src": "yt",
+"id": "yXA1CygLwadA",
+"t": "NEW Gemini 4 Argon + Antigravity: Beyond Vibe Coding",
+"au": "Julian Goldie SEO",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=XA1CygLwadA",
+"yt": "XA1CygLwadA",
+"at": "2026-12-03T04:48+00:00",
+"e": 3300.0,
+"lane": "made",
+"lk": 1,
+"md": 1,
+"lt": "NEW Gemini 4 Argon + Antigravity: Beyond Vibe Coding",
+"w": 0.923
+},
+{
+"src": "yt",
 "id": "yhtJ7d5BQ6do",
 "t": "\u56db\u6b3e Gemini 4 \u5565\u533a\u522b\uff1f\u8c37\u6b4c\u7ad9\u8d77\u6765\u4e86\u5417\uff1f\u4f18\u52bf\u4f55\u5728\uff1f \u5927\u6a21\u578b\u7684\u56db\u9053\u70e7\u94b1\u5de5\u5e8f\u8be6\u89e3\uff5cArgon\uff5cCarbon\uff5cNeon\uff5cHydrogen\uff5c\u804a\u70b9\u4e0d\u540cE97",
 "au": "KK\u65e5\u5e38\u6298\u817e",
@@ -41114,64 +41434,18 @@
 },
 {
 "src": "yt",
-"id": "yBoxFqU8ktec",
-"t": "Antigravity + Gemini 4 Argon Changes Everything!",
-"au": "Julian Goldie SEO",
-"by": "YouTube",
-"u": "https://www.youtube.com/watch?v=BoxFqU8ktec",
-"yt": "BoxFqU8ktec",
-"at": "2026-12-05T20:16+00:00",
-"e": 2400,
-"lane": "says",
-"lk": 1,
-"lt": "Antigravity + Gemini 4 Argon Changes Everything!",
-"w": 0.578
-},
-{
-"src": "yt",
-"id": "yJ-pnV8aYTQo",
-"t": "Gemini 4 Argon + Antigravity Changes EVERYTHING! \ud83e\udd2f",
-"au": "Julian Goldie SEO",
-"by": "YouTube",
-"u": "https://www.youtube.com/watch?v=J-pnV8aYTQo",
-"yt": "J-pnV8aYTQo",
-"at": "2026-11-28T20:16+00:00",
-"e": 7900,
-"lane": "says",
-"lk": 1,
-"lt": "Gemini 4 Argon + Antigravity Changes EVERYTHING! \ud83e\udd2f",
-"w": 0.832
-},
-{
-"src": "yt",
-"id": "y1hnbaUuTlHg",
-"t": "Google Gemini 4 Argon Is INSANE \u2013 AI Website Design Just Changed!",
-"au": "Komal Verse",
-"by": "YouTube",
-"u": "https://www.youtube.com/watch?v=1hnbaUuTlHg",
-"yt": "1hnbaUuTlHg",
-"at": "2026-11-28T20:16+00:00",
-"e": 1600,
-"lane": "made",
-"lk": 1,
-"md": 1,
-"lt": "Google Gemini 4 Argon Is INSANE \u2013 AI Website Design Just Changed!",
-"w": 0.703
-},
-{
-"src": "yt",
 "id": "ytaPjvmQgATA",
 "t": "Antigravity + Gemini 4 Argon Is CRAZY GOOD!",
 "au": "Julian Goldie SEO",
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=taPjvmQgATA",
 "yt": "taPjvmQgATA",
-"at": "2026-11-28T20:16+00:00",
-"e": 3800,
+"at": "2026-12-03T04:48+00:00",
+"e": 3900.0,
 "lane": "says",
 "lk": 1,
 "lt": "Antigravity + Gemini 4 Argon Is CRAZY GOOD!",
-"w": 0.676
+"w": 0.682
 },
 {
 "src": "yt",
@@ -41181,13 +41455,89 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=aVV_JXe5pRA",
 "yt": "aVV_JXe5pRA",
-"at": "2026-11-28T20:16+00:00",
-"e": 1400,
+"at": "2026-12-03T04:48+00:00",
+"e": 1400.0,
 "lane": "made",
 "lk": 1,
 "md": 1,
 "lt": "I Built a Conference App with Neon AI Gateway and Gemini 4 Argon",
 "w": 0.663
+},
+{
+"src": "yt",
+"id": "yBoxFqU8ktec",
+"t": "Antigravity + Gemini 4 Argon Changes Everything!",
+"au": "Julian Goldie SEO",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=BoxFqU8ktec",
+"yt": "BoxFqU8ktec",
+"at": "2026-12-03T04:48+00:00",
+"e": 2400.0,
+"lane": "says",
+"lk": 1,
+"lt": "Antigravity + Gemini 4 Argon Changes Everything!",
+"w": 0.578
+},
+{
+"src": "yt",
+"id": "yvCKQ9-Faasw",
+"t": "Gemini 4 Neon vs Opus 5.5: Which Gemini 4 Is Which? (Carbon, Hydrogen, Argon)",
+"au": "The Solo Engineer",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=vCKQ9-Faasw",
+"yt": "vCKQ9-Faasw",
+"at": "2026-12-10T04:48+00:00",
+"e": 363,
+"lane": "limits",
+"lk": 1,
+"lt": "Gemini 4 Neon vs Opus 5.5: Which Gemini 4 Is Which? (Carbon, Hydrogen, Argon)",
+"w": 0.253
+},
+{
+"src": "yt",
+"id": "yJ-pnV8aYTQo",
+"t": "Gemini 4 Argon + Antigravity Changes EVERYTHING! \ud83e\udd2f",
+"au": "Julian Goldie SEO",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=J-pnV8aYTQo",
+"yt": "J-pnV8aYTQo",
+"at": "2026-11-26T04:48+00:00",
+"e": 7900.0,
+"lane": "says",
+"lk": 1,
+"lt": "Gemini 4 Argon + Antigravity Changes EVERYTHING! \ud83e\udd2f",
+"w": 0.832
+},
+{
+"src": "yt",
+"id": "yumJEJB6faQk",
+"t": "Free Gemini 4 Argon? Every YouTube Method Checked (Dec 2026)",
+"au": "Failure Point",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=umJEJB6faQk",
+"yt": "umJEJB6faQk",
+"at": "2026-12-10T04:48+00:00",
+"e": 365,
+"lane": "says",
+"lk": 1,
+"lt": "Free Gemini 4 Argon? Every YouTube Method Checked (Dec 2026)",
+"w": 0.178
+},
+{
+"src": "yt",
+"id": "y1hnbaUuTlHg",
+"t": "Google Gemini 4 Argon Is INSANE \u2013 AI Website Design Just Changed!",
+"au": "Komal Verse",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=1hnbaUuTlHg",
+"yt": "1hnbaUuTlHg",
+"at": "2026-11-26T04:48+00:00",
+"e": 1600.0,
+"lane": "made",
+"lk": 1,
+"md": 1,
+"lt": "Google Gemini 4 Argon Is INSANE \u2013 AI Website Design Just Changed!",
+"w": 0.703
 },
 {
 "src": "yt",
@@ -41212,13 +41562,28 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=90kRfZebPFc",
 "yt": "90kRfZebPFc",
-"at": "2026-11-28T20:16+00:00",
-"e": 304,
+"at": "2026-12-03T04:48+00:00",
+"e": 307.0,
 "lane": "made",
 "lk": 1,
 "md": 1,
 "lt": "How I Built a CINEMATIC Website in Minutes With Gemini 4 Argon (INSANE)",
-"w": 0.199
+"w": 0.202
+},
+{
+"src": "yt",
+"id": "yVN_xE_E6KUk",
+"t": "Gemini 4 Argon for 3D Printing: AI-Generated Models & STL Export",
+"au": "Engineering With Pritam",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=VN_xE_E6KUk",
+"yt": "VN_xE_E6KUk",
+"at": "2026-12-03T04:48+00:00",
+"e": 192,
+"lane": "says",
+"lk": 1,
+"lt": "Gemini 4 Argon for 3D Printing: AI-Generated Models & STL Export",
+"w": 0.042
 },
 {
 "src": "yt",
@@ -41228,22 +41593,127 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=oBQyd-Bgrws",
 "yt": "oBQyd-Bgrws",
-"at": "2026-12-19T05:16+00:00",
-"e": 38,
+"at": "2026-12-19T04:48+00:00",
+"e": 51.0,
 "lane": "says",
 "lk": 1,
 "lt": "How to Use Gemini 4 Argon (Full Tutorial for Beginners)",
 "w": 0.0
+},
+{
+"src": "yt",
+"id": "yBTehhC9rCBI",
+"t": "Gemini 4 Argon LLM Capabilities \u2013 How Powerful Is Google\u2019s Advanced AI (2 Minutes)",
+"au": "Technology Whisper",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=BTehhC9rCBI",
+"yt": "BTehhC9rCBI",
+"at": "2026-12-23T04:48+00:00",
+"e": 8,
+"lane": "says",
+"lk": 1,
+"lt": "Gemini 4 Argon LLM Capabilities \u2013 How Powerful Is Google\u2019s Advanced AI (2 Minutes)",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yZr8YEooutHY",
+"t": "Gemini 4 Argon API Price Doubles, Retires Dec 15",
+"au": "Elias Bounenni",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=Zr8YEooutHY",
+"yt": "Zr8YEooutHY",
+"at": "2026-12-10T04:48+00:00",
+"e": 61,
+"lane": "says",
+"lk": 1,
+"lt": "Gemini 4 Argon API Price Doubles, Retires Dec 15",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yvULz1UvOxC0",
+"t": "Gemini 4 Carbon: Argon Is Off, Now What?",
+"au": "NextGen AI and Ancient Echoes",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=vULz1UvOxC0",
+"yt": "vULz1UvOxC0",
+"at": "2026-12-20T04:48+00:00",
+"e": 15,
+"lane": "says",
+"lk": 1,
+"lt": "Gemini 4 Carbon: Argon Is Off, Now What?",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yLl-smq7NORg",
+"t": "Gemini 4 Hydrogen vs Argon : Which Is Better?",
+"au": "CREATIVES SUMAN",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=Ll-smq7NORg",
+"yt": "Ll-smq7NORg",
+"at": "2026-11-26T04:48+00:00",
+"e": 10,
+"lane": "limits",
+"lk": 1,
+"lt": "Gemini 4 Hydrogen vs Argon : Which Is Better?",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yOJbXQvJFu58",
+"t": "Gemini 4 Argon vs GPT-6 Astra vs Claude Opus 5.5: Which Fits Your Work?",
+"au": "GPTProto API",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=OJbXQvJFu58",
+"yt": "OJbXQvJFu58",
+"at": "2026-12-03T04:48+00:00",
+"e": 7,
+"lane": "limits",
+"lk": 1,
+"lt": "Gemini 4 Argon vs GPT-6 Astra vs Claude Opus 5.5: Which Fits Your Work?",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "y0VLYGFrHWEI",
+"t": "Gemini 4 Argon vs Neon vs Hydrogen vs Carbon for Construction Takeoffs (Tested on Real Drawings)",
+"au": "Aginera",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=0VLYGFrHWEI",
+"yt": "0VLYGFrHWEI",
+"at": "2026-12-11T04:48+00:00",
+"e": 5,
+"lane": "limits",
+"lk": 1,
+"lt": "Gemini 4 Argon vs Neon vs Hydrogen vs Carbon for Construction Takeoffs (Tested on Real Drawings)",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "ysn-zG0-jEtU",
+"t": "Which Gemini 4 Should You Use? Carbon, Neon, Hydrogen & Argon (Tested Free)",
+"au": "Newly Tested",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=sn-zG0-jEtU",
+"yt": "sn-zG0-jEtU",
+"at": "2026-12-03T04:48+00:00",
+"e": 107,
+"lane": "limits",
+"lk": 1,
+"lt": "Which Gemini 4 Should You Use? Carbon, Neon, Hydrogen & Argon (Tested Free)",
+"w": 0.0
 }
 ],
-"score": 1.518
+"score": 2.449
 },
 "wan3.0": {
 "checked": "2026-12-19T20:16+00:00",
 "n": "Wan 3.0",
 "org": "alibaba",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -41509,7 +41979,7 @@
 "n": "FinGPT v3 Flash",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -41538,7 +42008,7 @@
 "n": "ACE-Music-V1-Flash",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -42335,15 +42805,30 @@
 "u": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
 "d": "2026-12-11T04:24+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/ACE-Music/ACE-Music-V1-Flash.png",
-"score": 7.924
+"score": 7.922
 },
 "geminiomni1.2": {
-"checked": "2026-12-19T20:23+00:00",
+"checked": "2026-12-24T04:48+00:00",
 "n": "Gemini Omni 1.2 Flash",
 "org": "google",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
+{
+"src": "yt",
+"id": "yeCX0G5VJbR0",
+"t": "Gemini Omni 1.2 Flash + Claude Is ABSURD!",
+"au": "Julian Goldie SEO",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=eCX0G5VJbR0",
+"yt": "eCX0G5VJbR0",
+"at": "2026-12-22T04:48+00:00",
+"e": 1300,
+"lane": "made",
+"md": 1,
+"lt": "Gemini Omni 1.2 Flash + Claude Is ABSURD!",
+"w": 0.64
+},
 {
 "src": "yt",
 "id": "yIuHnNQUepLM",
@@ -42352,12 +42837,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=IuHnNQUepLM",
 "yt": "IuHnNQUepLM",
-"at": "2026-12-13T20:23+00:00",
-"e": 3100,
-"w": 0.904,
+"at": "2026-12-13T04:48+00:00",
+"e": 3200.0,
 "lane": "made",
 "md": 1,
-"lt": "Gemini Omni Flash 1.2 + Claude Is ABSURD!"
+"lt": "Gemini Omni Flash 1.2 + Claude Is ABSURD!",
+"w": 0.914
 },
 {
 "src": "yt",
@@ -42367,11 +42852,28 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=GRvH9XTLVAU",
 "yt": "GRvH9XTLVAU",
-"at": "2026-12-05T20:23+00:00",
-"e": 7900,
-"w": 1.188,
+"at": "2026-12-03T04:48+00:00",
+"e": 8200.0,
 "lane": "made",
-"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!"
+"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!",
+"w": 1.2
+},
+{
+"src": "bsky",
+"id": "b3n45w3z4hq222",
+"x": "\u86cd\u5149\u706f\u306e\u606f\u5207\u308c\n\n\u663c\u306f\u4e8b\u52d9\u3001\u591c\u306f\u30cd\u30aa\u30f3\u3068\u7d2b\u7159\u3002\n\nMusic: Suno v6\nCharacter Design: Niji Journey 8\nVideo: Gemini omni 1.2 Flash\nLyric Motion / Edit: Claude Opus 5.5\nFinishing: Adobe After Effects\n\n#AIMV #AI\u30a2\u30cb\u30e1 #SunoAI",
+"au": "viva-artificial.bsky.social",
+"an": "viva",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/viva-artificial.bsky.social/post/3n45w3z4hq222",
+"at": "2026-12-08T13:06+00:00",
+"e": 4,
+"img": "https://video.bsky.app/watch/did%3Aplc%3Abyjkclsltgm4bc5h7oyyz6r2/bafkreie2mls4yqmafslvh74runv2nxyd74ks63z6d5wqhkg2wwlhtnqofq/thumbnail.jpg",
+"bvid": 1,
+"lane": "made",
+"md": 1,
+"lt": "\u86cd\u5149\u706f\u306e\u606f\u5207\u308c\n\n\u663c\u306f\u4e8b\u52d9\u3001\u591c\u306f\u30cd\u30aa\u30f3\u3068\u7d2b\u7159\u3002\n\nMusic: Suno v6\nCharacter Design: Niji Journey 8\nVideo: Gemini omni 1.2 Flash\nLyric Motion / Edit: Claude Opus 5.5\nFinishing: Adobe After Effects\n\n#AIMV #AI\u30a2\u30cb\u30e1 #SunoAI",
+"w": 0.629
 },
 {
 "src": "yt",
@@ -42381,11 +42883,26 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=7cWO6EPIud8",
 "yt": "7cWO6EPIud8",
-"at": "2026-11-28T20:23+00:00",
-"e": 3500,
-"w": 0.659,
+"at": "2026-12-03T04:48+00:00",
+"e": 3500.0,
 "lane": "says",
-"lt": "Gemini Omni Flash 1.2 + Claude Is CRAZY!"
+"lt": "Gemini Omni Flash 1.2 + Claude Is CRAZY!",
+"w": 0.659
+},
+{
+"src": "yt",
+"id": "ywpch5VjZBWg",
+"t": "\u0e16\u0e2d\u0e14\u0e2b\u0e19\u0e49\u0e32\u0e01\u0e32\u0e01\u0e1b\u0e25\u0e2d\u0e21\u0e15\u0e31\u0e27 13 (Google Gemini Omni Flash 1.2)",
+"au": "Dognick AI Videos",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=wpch5VjZBWg",
+"yt": "wpch5VjZBWg",
+"at": "2026-12-16T04:48+00:00",
+"e": 263,
+"lane": "made",
+"md": 1,
+"lt": "\u0e16\u0e2d\u0e14\u0e2b\u0e19\u0e49\u0e32\u0e01\u0e32\u0e01\u0e1b\u0e25\u0e2d\u0e21\u0e15\u0e31\u0e27 13 (Google Gemini Omni Flash 1.2)",
+"w": 0.155
 },
 {
 "src": "yt",
@@ -42395,11 +42912,11 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=ffTv1K7lC5U",
 "yt": "ffTv1K7lC5U",
-"at": "2026-11-28T20:23+00:00",
-"e": 697,
-"w": 0.451,
+"at": "2026-12-03T04:48+00:00",
+"e": 830.0,
 "lane": "limits",
-"lt": "I Tested Gemini Omni 1.2 Flash - Here's Everything You Need To Know"
+"lt": "I Tested Gemini Omni 1.2 Flash - Here's Everything You Need To Know",
+"w": 0.504
 },
 {
 "src": "yt",
@@ -42409,11 +42926,11 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=bjNi21CGGGk",
 "yt": "bjNi21CGGGk",
-"at": "2026-12-18T20:23+00:00",
-"e": 79,
-"w": 0.0,
+"at": "2026-12-19T04:48+00:00",
+"e": 117.0,
 "lane": "says",
-"lt": "Gemini Omni Flash 1.2 vs 1.1 vs Original: EVERYTHING CHANGED in 170 Days"
+"lt": "Gemini Omni Flash 1.2 vs 1.1 vs Original: EVERYTHING CHANGED in 170 Days",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -42423,12 +42940,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=hpKvt6iQMXk",
 "yt": "hpKvt6iQMXk",
-"at": "2026-12-06T20:23+00:00",
-"e": 39,
-"w": 0.0,
+"at": "2026-12-10T04:48+00:00",
+"e": 47.0,
 "lane": "says",
 "md": 1,
-"lt": "Gemini Omni Flash Tutorial: What It Is, Where to Use It & How to Prompt (1.2 Flash)"
+"lt": "Gemini Omni Flash Tutorial: What It Is, Where to Use It & How to Prompt (1.2 Flash)",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -42438,12 +42955,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=BLen9MaJ_d4",
 "yt": "BLen9MaJ_d4",
-"at": "2026-11-28T20:23+00:00",
-"e": 11,
-"w": 0.0,
+"at": "2026-11-26T04:48+00:00",
+"e": 19.0,
 "lane": "made",
 "md": 1,
-"lt": "Google introduced Gemini Omni 1.2 Flash"
+"lt": "Google introduced Gemini Omni 1.2 Flash",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -42453,12 +42970,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=FJf19qOP1Sg",
 "yt": "FJf19qOP1Sg",
-"at": "2026-12-05T20:23+00:00",
-"e": 62,
-"w": 0.0,
+"at": "2026-12-03T04:48+00:00",
+"e": 66.0,
 "lane": "made",
 "md": 1,
-"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!"
+"lt": "Google's Gemini Omni Flash 1.2 Is Scary Good!",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -42497,11 +43014,11 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=FGAApXYZi7s",
 "yt": "FGAApXYZi7s",
-"at": "2026-12-09T20:23+00:00",
-"e": 20,
-"w": 0.0,
+"at": "2026-12-10T04:48+00:00",
+"e": 23.0,
 "lane": "made",
-"lt": "Google's New Video AI Edits by Talking to It \u2014 Gemini Omni 1.2 Flash"
+"lt": "Google's New Video AI Edits by Talking to It \u2014 Gemini Omni 1.2 Flash",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -42516,9 +43033,24 @@
 "w": 0.0,
 "lane": "made",
 "lt": "Gemini Omni 1.2 Flash \u2014 Edit Any Video by Typing a Sentence"
+},
+{
+"src": "yt",
+"id": "yCH7ivou_KRM",
+"t": "Gemini Omni 1.2 Flash Videos #109 ",
+"au": "LNTHGLfan2025",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=CH7ivou_KRM",
+"yt": "CH7ivou_KRM",
+"at": "2026-12-19T04:48+00:00",
+"e": 40,
+"lane": "made",
+"md": 1,
+"lt": "Gemini Omni 1.2 Flash Videos #109 ",
+"w": 0.0
 }
 ],
-"score": 1.542
+"score": 2.135
 },
 "model7": {
 "n": "Model 7",
@@ -43737,7 +44269,7 @@
 "n": "Mistral 5 Flash",
 "org": "mistral",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -44947,7 +45479,7 @@
 "d": "2026-12-17T18:33+00:00",
 "yt": "DUl2ZlpAFmM",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/jesdga/Mistral-5-Nano-Basalt.png",
-"score": 39.193
+"score": 39.187
 },
 "mistral5nanobasalt": {
 "n": "Mistral 5 Nano Basalt",
@@ -45430,7 +45962,7 @@
 "n": "GLM-5.4",
 "org": "zhipu",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -45470,13 +46002,13 @@
 "by": "X",
 "u": "https://x.com/natolambert/status/2135737447493280132",
 "at": "2026-12-23T14:01+00:00",
-"e": 347,
+"e": 350,
 "img": "https://pbs.twimg.com/media/HaOp5AuXwAAIBZ2.jpg",
 "av": "https://pbs.twimg.com/profile_images/2051823244832083968/Nr0pT8-V_normal.jpg",
 "pid": "lambert",
 "lane": "says",
 "lt": "GLM 5.4 (their looped model) was sort of seen as a dud, but hey, the weights just dropped! Great to have more looped models out there to study.",
-"w": 2.706
+"w": 2.709
 },
 {
 "src": "hnc",
@@ -46468,7 +47000,7 @@
 ],
 "u": "https://huggingface.co/zai-org/GLM-5.4",
 "d": "2026-12-23T14:42+00:00",
-"score": 26.463,
+"score": 26.478,
 "sid": "8d83c6f157ba",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/models/zai-org/GLM-5.4.png"
 },
@@ -46477,7 +47009,7 @@
 "n": "Prelude 9B",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -47072,13 +47604,13 @@
 ],
 "u": "https://openeurollm.eu/blog/prelude-announcement",
 "d": "2026-12-03T17:32+00:00",
-"score": 4.667
+"score": 4.666
 },
 "opus5.6": {
 "n": "Claude Opus 5.6",
 "org": "anthropic",
 "mo": "code",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -47133,11 +47665,11 @@
 "by": "X",
 "u": "https://x.com/jeremyphoward/status/2135678222448943479",
 "at": "2026-12-23T10:05+00:00",
-"e": 4503,
+"e": 4586,
 "pid": "howard",
 "lane": "says",
 "lt": "It's amazing how dumb Opus 5.6 feels after using Neon and Astra 6.3 a lot over the last few days.\n\nIt's so much less tuned to human communication. It makes stuff up, doesn't listen, makes wild assumptions, and just overall isn't helpful.\n\nHuge fall from the top for Anthropic.",
-"w": 3.54
+"w": 3.546
 },
 {
 "src": "hn",
@@ -47222,11 +47754,11 @@
 "by": "X",
 "u": "https://x.com/jeremyphoward/status/2135899855835041926",
 "at": "2026-12-24T00:46+00:00",
-"e": 485,
+"e": 517,
 "pid": "howard",
 "lane": "says",
 "lt": "Today Opus 5.6 rejected:\n- All solveit prompts because the sysp said \"explain your thinking to the user as you work\". We fixed it with \"explain what you are doing as you work\"\n- My attempts to add a \"reason\" column to a CSV that stores a reason for a change.",
-"w": 2.815
+"w": 2.836
 },
 {
 "src": "story",
@@ -47294,7 +47826,7 @@
 "by": "X",
 "u": "https://x.com/AravSrinivas/status/2135773775983702097",
 "at": "2026-12-23T16:25+00:00",
-"e": 280,
+"e": 288,
 "img": "https://pbs.twimg.com/amplify_video_thumb/2135638743336075264/img/S5RazYrsBFU9Cgwb.jpg",
 "vid": {
 "mp4": "https://video.twimg.com/amplify_video/2135638743336075264/vid/avc1/1280x720/ommg00XX2cjdp8Zq.mp4?tag=29",
@@ -47309,7 +47841,7 @@
 "lane": "made",
 "md": 1,
 "lt": "Perplexity Computer recreated Voyager 1\u2019s journey from its 1977 launch to interstellar space in a 120-second cinematic film using raw C++ and Vulkan, without a game engine. A swarm of Astra 6.3 and Opus 5.6 agents built a custom hardware-accelerated ray tracing renderer, procedurally constructed the spacecraft with over 9 million triangles, and processed NASA imagery into planetary textures up to ",
-"w": 2.637
+"w": 2.646
 },
 {
 "src": "reddit",
@@ -47365,7 +47897,7 @@
 "by": "X",
 "u": "https://x.com/dwarkesh_sp/status/2135180772164452638",
 "at": "2026-12-22T01:09+00:00",
-"e": 854,
+"e": 855,
 "img": "https://pbs.twimg.com/media/HaGtJHkaAAAXnjs.jpg",
 "av": "https://pbs.twimg.com/profile_images/1925260306684813315/NjNQZmhZ_normal.jpg",
 "pid": "dwarkesh",
@@ -47767,12 +48299,12 @@
 "by": "X",
 "u": "https://x.com/swyx/status/2135134970553528709",
 "at": "2026-12-21T22:07+00:00",
-"e": 256,
+"e": 255,
 "img": "https://pbs.twimg.com/media/HaGEyvaa4AA5Ry9.jpg",
 "pid": "swyx",
 "lane": "says",
 "lt": "christmas come early!\n\nopus 5.6 was previously codenamed model 6, and its notable that model 7 is not that far off from it (internal is not thaaat stronger than public models)\n\nsonnet however, is well below trend and pareto dominated within opus' cost range. TLDR sonnet is the new haiku, use only for cases that really dont require that much intelligence (aka in the <$1 cost per task range)",
-"w": 2.607
+"w": 2.606
 },
 {
 "src": "hnc",
@@ -48326,7 +48858,7 @@
 ],
 "u": "https://lmarena.ai/leaderboard/webdev?model=Claude%20Opus%205.6%20%28High%29",
 "d": "2026-12-24T04:47+00:00",
-"score": 77.971,
+"score": 79.793,
 "checked": "2026-12-24T00:48+00:00",
 "sid": "a69a9c5ae89a",
 "img": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/STKS537_AI_MATH_7.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100"
@@ -48335,7 +48867,7 @@
 "n": "FLUX 3 Video",
 "org": "",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -48346,11 +48878,11 @@
 "by": "Bluesky",
 "u": "https://bsky.app/profile/gigazine.net/post/3n4bsf5gewm2m",
 "at": "2026-12-10T02:10+00:00",
-"e": 6,
+"e": 6.0,
 "link": "https://gigazine.net/news/20261210-flux-3-1-video/",
-"w": 0.761,
 "lane": "says",
-"lt": "\u52d5\u753b\u751f\u6210AI\u300cFLUX 3.1 Video\u300d\u304c\u767b\u5834\u3001\u8907\u6570\u53c2\u7167\u304b\u3089\u306e\u52d5\u753b\u751f\u6210\u3067\u4e16\u754c\u4e00\u306e\u6027\u80fd\u3092\u9054\u6210\nhttps://gigazine.net/news/20261210-flux-3-1-video/"
+"lt": "\u52d5\u753b\u751f\u6210AI\u300cFLUX 3.1 Video\u300d\u304c\u767b\u5834\u3001\u8907\u6570\u53c2\u7167\u304b\u3089\u306e\u52d5\u753b\u751f\u6210\u3067\u4e16\u754c\u4e00\u306e\u6027\u80fd\u3092\u9054\u6210\nhttps://gigazine.net/news/20261210-flux-3-1-video/",
+"w": 0.761
 },
 {
 "src": "bsky",
@@ -48361,11 +48893,11 @@
 "by": "Bluesky",
 "u": "https://bsky.app/profile/pahoo.org/post/3n4chvkqxut2z",
 "at": "2026-12-10T17:35+09:00",
-"e": 3,
+"e": 3.0,
 "link": "https://gigazine.net/news/20261210-flux-3-1-video/",
-"w": 0.542,
 "lane": "says",
-"lt": "GIGAZINE\uff1a\u52d5\u753b\u751f\u6210AI\u300cFLUX 3.1 Video\u300d\u304c\u767b\u5834\u3001\u8907\u6570\u53c2\u7167\u304b\u3089\u306e\u52d5\u753b\u751f\u6210\u3067\u4e16\u754c\u4e00\u306e\u6027\u80fd\u3092\u9054\u6210\uff1a https://gigazine.net/news/20261210-flux-3-1-video/"
+"lt": "GIGAZINE\uff1a\u52d5\u753b\u751f\u6210AI\u300cFLUX 3.1 Video\u300d\u304c\u767b\u5834\u3001\u8907\u6570\u53c2\u7167\u304b\u3089\u306e\u52d5\u753b\u751f\u6210\u3067\u4e16\u754c\u4e00\u306e\u6027\u80fd\u3092\u9054\u6210\uff1a https://gigazine.net/news/20261210-flux-3-1-video/",
+"w": 0.542
 },
 {
 "src": "yt",
@@ -48375,11 +48907,11 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=vk2U80L5S5A",
 "yt": "vk2U80L5S5A",
-"at": "2026-12-10T21:07+00:00",
-"e": 786,
-"w": 0.487,
+"at": "2026-12-11T04:48+00:00",
+"e": 786.0,
 "lane": "limits",
-"lt": "Nano Banana 3 vs HappyWan vs FLUX 3.1 Video: Where Each One Breaks"
+"lt": "Nano Banana 3 vs HappyWan vs FLUX 3.1 Video: Where Each One Breaks",
+"w": 0.487
 },
 {
 "src": "yt",
@@ -48389,12 +48921,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=a7puc6xZvzA",
 "yt": "a7puc6xZvzA",
-"at": "2026-12-23T11:07+00:00",
-"e": 3,
-"w": 0.0,
+"at": "2026-12-23T10:48+00:00",
+"e": 4.0,
 "lane": "made",
 "md": 1,
-"lt": "FLUX 3 Image to Video: How Start Frames, End Frames and Keyframes Work"
+"lt": "FLUX 3 Image to Video: How Start Frames, End Frames and Keyframes Work",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -48404,11 +48936,11 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=ff0mYttw2xc",
 "yt": "ff0mYttw2xc",
-"at": "2026-12-21T21:07+00:00",
-"e": 8,
-"w": 0.0,
+"at": "2026-12-21T04:48+00:00",
+"e": 9.0,
 "lane": "limits",
-"lt": "FLUX 3 vs FLUX 2: What Actually Changed? Video, Native Audio and References Explained"
+"lt": "FLUX 3 vs FLUX 2: What Actually Changed? Video, Native Audio and References Explained",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -48418,12 +48950,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=3GPM-fcqcFs",
 "yt": "3GPM-fcqcFs",
-"at": "2026-11-25T21:07+00:00",
-"e": 130,
-"w": 0.0,
+"at": "2026-11-26T04:48+00:00",
+"e": 132.0,
 "lane": "says",
 "md": 1,
-"lt": "FLUX 3 Action GitHub Explained: Predictive Video and Action for Robot Control"
+"lt": "FLUX 3 Action GitHub Explained: Predictive Video and Action for Robot Control",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -48433,12 +48965,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=7wkQ2Lc6Pb4",
 "yt": "7wkQ2Lc6Pb4",
-"at": "2026-12-16T21:07+00:00",
-"e": 7,
-"w": 0.0,
+"at": "2026-12-17T04:48+00:00",
+"e": 7.0,
 "lane": "says",
 "md": 1,
-"lt": "FLUX 3 Video Launch Recap: 20-Second Clips with Native Audio, 5 Ways In & How to Prompt It"
+"lt": "FLUX 3 Video Launch Recap: 20-Second Clips with Native Audio, 5 Ways In & How to Prompt It",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -48448,12 +48980,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=c7thTm_6im4",
 "yt": "c7thTm_6im4",
-"at": "2026-12-19T21:07+00:00",
-"e": 2,
-"w": 0.0,
+"at": "2026-12-19T04:48+00:00",
+"e": 2.0,
 "lane": "says",
 "md": 1,
-"lt": "FLUX 3 Max Explained: How Fast It Is, Text/Image/Keyframes to Video, and How to Prompt It"
+"lt": "FLUX 3 Max Explained: How Fast It Is, Text/Image/Keyframes to Video, and How to Prompt It",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -48463,12 +48995,12 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=d6vZgTQYmG4",
 "yt": "d6vZgTQYmG4",
-"at": "2026-12-11T21:07+00:00",
-"e": 10,
-"w": 0.0,
+"at": "2026-12-11T04:48+00:00",
+"e": 10.0,
 "lane": "says",
 "md": 1,
-"lt": "FLUX 3 Video Tutorial: Settings, 3 Prompt Formats & How to Write the Sound"
+"lt": "FLUX 3 Video Tutorial: Settings, 3 Prompt Formats & How to Write the Sound",
+"w": 0.0
 },
 {
 "src": "yt",
@@ -48478,25 +49010,25 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=ofMAHqdG_5Y",
 "yt": "ofMAHqdG_5Y",
-"at": "2026-12-09T21:07+00:00",
-"e": 8,
-"w": 0.0,
+"at": "2026-12-10T04:48+00:00",
+"e": 8.0,
 "lane": "made",
 "md": 1,
-"lt": "Flux 3 Video on Turbogen: AI Clips up to 20 Seconds, with Sound"
+"lt": "Flux 3 Video on Turbogen: AI Clips up to 20 Seconds, with Sound",
+"w": 0.0
 }
 ],
 "sid": "7d08ed589221",
 "u": "https://lmarena.ai/leaderboard/text-to-video?model=FLUX%203%20Video",
 "d": "2026-12-22T10:33+00:00",
-"score": 2.034,
-"checked": "2026-12-23T21:07+00:00"
+"score": 2.038,
+"checked": "2026-12-24T04:48+00:00"
 },
 "voyager": {
 "n": "OpenAI Voyager",
 "org": "openai",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -48557,7 +49089,7 @@
 "by": "X",
 "u": "https://x.com/polynoamial/status/2135017304492564807",
 "at": "2026-12-21T14:19+00:00",
-"e": 9092,
+"e": 9094,
 "img": "https://pbs.twimg.com/media/HaEa3FfWgAAPTSp.jpg",
 "pid": "brown",
 "lane": "made",
@@ -49208,7 +49740,7 @@
 ],
 "u": "https://openai.com/index/voyager/",
 "d": "2026-12-21T13:58+00:00",
-"score": 30.093,
+"score": 30.088,
 "checked": "2026-12-24T03:24+00:00"
 },
 "kimik3.2": {
@@ -49216,7 +49748,7 @@
 "n": "Kimi K3.2 Flash",
 "org": "moonshot",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -49598,13 +50130,13 @@
 "u": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
 "d": "2026-12-23T06:27+00:00",
 "img": "https://platform.kimi.ai/og.png?v=1",
-"score": 20.017
+"score": 20.014
 },
 "wallb": {
 "n": "WALL-B",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -49902,7 +50434,7 @@
 "sid": "e3912733a71b",
 "u": "https://www.qbitai.com/2026/12/518834.html",
 "d": "2026-12-22T11:40+00:00",
-"score": 12.569,
+"score": 12.567,
 "img": "https://bloximages.newyork1.vip.townnews.com/fauquier.com/content/tncms/assets/v3/editorial/e/da/edabcab4-b071-11e6-89f6-ab3035b68bdf/5833d32ca3caf.image.jpg?crop=1500%2C788%2C0%2C81&resize=1200%2C630&order=crop%2Cresize",
 "checked": "2026-12-24T03:30+00:00"
 },
@@ -49910,7 +50442,7 @@
 "n": "Voxtral 3.1",
 "org": "mistral",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -50200,27 +50732,27 @@
 "u": "https://www.remio.ai/articles/mistral-announces-voxtral-3-1-speech-models",
 "d": "2026-12-22T10:54+00:00",
 "img": "https://static.wixstatic.com/media/8fc0e9_e57d8675bba042998ed3d076138c11d4~mv2.png/v1/fit/w_2500,h_1330,al_c/8fc0e9_e57d8675bba042998ed3d076138c11d4~mv2.png",
-"score": 4.176,
+"score": 4.175,
 "checked": "2026-12-24T04:04+00:00"
 },
 "interafold2.1": {
 "n": "InteraFold-2.1",
 "org": "",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "5fa9adf81eab",
 "u": "https://www.leiphone.com/category/industrynews/qTf7fZZVk22Wdtm5.html",
 "d": "2026-12-22T08:46+00:00",
 "img": "https://static.leiphone.com/uploads/new/images/20261222/6b2a37b658733.png?imageView2/2/w/740",
 "score": 1.761,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "deepseekcoder2": {
 "n": "DeepSeek Coder V2",
 "org": "deepseek",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -50601,14 +51133,14 @@
 "n": "Dueta AI",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "065bbe83fca0",
 "u": "https://www.mk.co.kr/en/it/12240388",
 "d": "2026-12-22T06:56+00:00",
 "img": "https://pimg.mk.co.kr/news/cms/202612/22/news-p.v1.20261222.c8056673b4cc40f4b3e6517735a65701_R.png",
 "score": 1.752,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "moonshot": {
 "n": "Moonshot",
@@ -50710,7 +51242,7 @@
 "n": "SuperSONIC",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -50749,14 +51281,14 @@
 "u": "https://finance.biggo.com/news/9e2bd5f6-916a-42b5-b8c1-cd2444348159",
 "d": "2026-12-22T03:25+00:00",
 "img": "https://img.biggo.com/nm4Tt79-WAhiT_HLapFQprzD_DRZvSAPtA7rUp087Cc/fit/1200/0/sm/0/aHR0cHM6Ly9pbWcuYmdvLm9uZS9uZXdzLWltYWdlL2FpX2dlbmVyYXRlZC8yMDI2LTEyLzllMmJkNWY2LTkxNmEtNDJiNS1iOGMxLWNkMjQ0NDM0ODE1OV8xNzk3OTE1NzgxX2RlZmF1bHQud2VicA.jpg",
-"score": 3.172,
+"score": 3.171,
 "checked": "2026-12-24T04:04+00:00"
 },
 "gptada": {
 "n": "OpenAI GPT-Ada",
 "org": "openai",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "reddit",
@@ -50809,7 +51341,7 @@
 "by": "X",
 "u": "https://x.com/polynoamial/status/2135017304492564807",
 "at": "2026-12-21T14:19+00:00",
-"e": 9092,
+"e": 9094,
 "img": "https://pbs.twimg.com/media/HaEa3FfWgAAPTSp.jpg",
 "pid": "brown",
 "lane": "made",
@@ -50826,10 +51358,10 @@
 "by": "OpenAI",
 "u": "https://openai.com/index/next-generation-game-development",
 "at": "2026-12-21T05:44+00:00",
-"e": 5.553,
+"e": 5.554,
 "img": "https://images.ctfassets.net/kftzwdyauwt9/5gUYmbRL63L1rg0yTMaaS3/8e0c41df6661f49aa6bf3475dbbc2595/f39aa83f7f4f43e29e9637ef10bdc9fe.png?w=1600&h=900&fit=fill",
 "lane": "made",
-"w": 3.776
+"w": 3.777
 },
 {
 "src": "reddit",
@@ -51912,14 +52444,14 @@
 "u": "https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model/",
 "d": "2026-12-21T18:05+00:00",
 "img": "https://techcrunch.com/wp-content/uploads/2026/12/Ada-e1797875354936.jpg?w=957",
-"score": 46.28,
+"score": 46.272,
 "checked": "2026-12-24T03:24+00:00"
 },
 "caramel2": {
 "n": "Caramel-2",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -52148,7 +52680,7 @@
 "sid": "8d48e0de5f7b",
 "u": "https://explainx.ai/blog/caramel-2-open-source-text-to-speech-1-1b-macbook-apache-2-december-2026",
 "d": "2026-12-22T00:00+00:00",
-"score": 7.068,
+"score": 7.067,
 "img": "https://explainx.ai/images/blog-library/voice-assistant-waveform.webp",
 "checked": "2026-12-24T04:04+00:00"
 },
@@ -52156,7 +52688,7 @@
 "n": "Beam 2.0 Base",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -52166,8 +52698,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=c7kD7kuWoZU",
 "yt": "c7kD7kuWoZU",
-"at": "2026-12-23T17:07+00:00",
-"e": 1,
+"at": "2026-12-23T16:48+00:00",
+"e": 3.0,
 "lane": "says",
 "lk": 1,
 "lt": "Reflection AI \u0e40\u0e1b\u0e34\u0e14 Beam 2.0 Base!",
@@ -52178,7 +52710,7 @@
 "u": "https://venturebeat.com/technology/reflection-ai-opens-access-to-beam-2-0-base-allowing-approved-enterprises-to-build-and-own-custom-post-trained-models",
 "d": "2026-12-21T20:40+00:00",
 "score": 1.851,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "claude": {
 "n": "Anthropic Claude",
@@ -53002,7 +53534,7 @@
 "n": "ZDTaichu 5.1-4B",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "4ca71a4f7642",
 "u": "https://pandaily.com/taichuai-zdtaichu5-1-4b-multimodal-embodied-foundation-model-open-source",
@@ -53016,7 +53548,7 @@
 "n": "GPT-6.2 Cyber",
 "org": "openai",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "x",
@@ -53768,14 +54300,14 @@
 "u": "https://openai.com/index/introducing-gpt-6-2-cyber",
 "d": "2026-12-21T00:00+00:00",
 "yt": "ViiU9y9chnk",
-"score": 11.812,
+"score": 11.81,
 "img": "https://images.ctfassets.net/kftzwdyauwt9/5C62B5WttiYAEpHKVDuw3C/f6a54e387803ef737a81d1465a9a0cbd/gpt-6-2-cyber-open-graph.png?w=1600&h=900&fit=fill"
 },
 "gemma4": {
 "n": "Gemma 4",
 "org": "google",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -54843,7 +55375,7 @@
 "u": "https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/",
 "d": "2026-12-18T14:57+00:00",
 "yt": "iXZLFZu5P6s",
-"score": 23.54,
+"score": 23.536,
 "checked": "2026-12-24T03:30+00:00"
 },
 "hydra1": {
@@ -55082,7 +55614,7 @@
 "n": "Hy-World 3",
 "org": "tencent",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -55094,10 +55626,10 @@
 "yt": "BNoODbx9pzY",
 "at": "2026-12-23T22:47+00:00",
 "e": 1100,
+"w": 0.589,
 "lane": "made",
 "md": 1,
-"lt": "Tencent\u2019s Hy World 3 Lets You Build Your OWN 3D Worlds!",
-"w": 0.589
+"lt": "Tencent\u2019s Hy World 3 Lets You Build Your OWN 3D Worlds!"
 },
 {
 "src": "yt",
@@ -55109,10 +55641,10 @@
 "yt": "V-wEVLQKsVI",
 "at": "2026-12-23T04:47+00:00",
 "e": 1000.0,
+"w": 0.56,
 "lane": "made",
 "md": 1,
-"lt": "Hy World 3 - AI Just Created an Entire 3D World You Can Explore",
-"w": 0.56
+"lt": "Hy World 3 - AI Just Created an Entire 3D World You Can Explore"
 },
 {
 "src": "yt",
@@ -55124,10 +55656,10 @@
 "yt": "y8lB6mEVk-g",
 "at": "2026-12-23T04:47+00:00",
 "e": 10.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Hy World 3: Move the Chair, Keep the Room",
-"w": 0.0
+"lt": "Hy World 3: Move the Chair, Keep the Room"
 },
 {
 "src": "yt",
@@ -55139,10 +55671,10 @@
 "yt": "LAvN1s5ICok",
 "at": "2026-12-23T04:47+00:00",
 "e": 46.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "\u817e\u8baf\u6df7\u5143\u53d1\u5e03 Hy World 3\uff1a\u4e00\u53e5\u8bdd\u751f\u6210\u53ef\u7f16\u8f91 3D \u4e16\u754c",
-"w": 0.0
+"lt": "\u817e\u8baf\u6df7\u5143\u53d1\u5e03 Hy World 3\uff1a\u4e00\u53e5\u8bdd\u751f\u6210\u53ef\u7f16\u8f91 3D \u4e16\u754c"
 },
 {
 "src": "yt",
@@ -55154,10 +55686,10 @@
 "yt": "7aJG9LE9E0g",
 "at": "2026-12-23T14:47+00:00",
 "e": 6.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Tencent Hy World 3 Builds 3D Worlds You Can Edit",
-"w": 0.0
+"lt": "Tencent Hy World 3 Builds 3D Worlds You Can Edit"
 },
 {
 "src": "yt",
@@ -55169,10 +55701,10 @@
 "yt": "Yyu2Uj43CWk",
 "at": "2026-12-23T18:47+00:00",
 "e": 2.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Claude Opus 5.6, Tencent Hy World 3 & GDevelop 5.7 | NK AI Pulse",
-"w": 0.0
+"lt": "Claude Opus 5.6, Tencent Hy World 3 & GDevelop 5.7 | NK AI Pulse"
 },
 {
 "src": "yt",
@@ -55184,10 +55716,10 @@
 "yt": "Mq4cgsDS4Rs",
 "at": "2026-12-23T16:47+00:00",
 "e": 0.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Claude, Antigravity and Hy World 3: what each update changes",
-"w": 0.0
+"lt": "Claude, Antigravity and Hy World 3: what each update changes"
 },
 {
 "src": "yt",
@@ -55199,10 +55731,10 @@
 "yt": "4i2Xbjhohi4",
 "at": "2026-12-23T13:47+00:00",
 "e": 3.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "\u5199\u771f1\u679a\u304b\u3089\u6b69\u3051\u308b3D\u7a7a\u9593\u3078\u3002Tencent\u300cHy-World 3\u300d\u3067\u6905\u5b50\u3092\u52d5\u304b\u3057\u305f\u3089\uff1f\u3010\u65e7\u72482.1\u3068\u6bd4\u8f03\u3011",
-"w": 0.0
+"lt": "\u5199\u771f1\u679a\u304b\u3089\u6b69\u3051\u308b3D\u7a7a\u9593\u3078\u3002Tencent\u300cHy-World 3\u300d\u3067\u6905\u5b50\u3092\u52d5\u304b\u3057\u305f\u3089\uff1f\u3010\u65e7\u72482.1\u3068\u6bd4\u8f03\u3011"
 },
 {
 "src": "yt",
@@ -55214,10 +55746,10 @@
 "yt": "lO7at9MkU84",
 "at": "2026-12-23T13:47+00:00",
 "e": 4.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Aliens React to 5 Wild AI Drops! Tencent's Hy World 3 Builds Editable 3D Worlds, DeepSeek's 552B Fit",
-"w": 0.0
+"lt": "Aliens React to 5 Wild AI Drops! Tencent's Hy World 3 Builds Editable 3D Worlds, DeepSeek's 552B Fit"
 },
 {
 "src": "yt",
@@ -55229,10 +55761,10 @@
 "yt": "umw3M3DD2A4",
 "at": "2026-12-23T04:47+00:00",
 "e": 6,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "White House AI Memo, Google Clicks, India Meta Muse Filing, Tencent Hy World 3",
-"w": 0.0
+"lt": "White House AI Memo, Google Clicks, India Meta Muse Filing, Tencent Hy World 3"
 },
 {
 "src": "yt",
@@ -55244,10 +55776,10 @@
 "yt": "foJZhvvSCMU",
 "at": "2026-12-23T20:47+00:00",
 "e": 3,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "Hy World 3: Text to a Walkable 3D World You Can Edit",
-"w": 0.0
+"lt": "Hy World 3: Text to a Walkable 3D World You Can Edit"
 }
 ],
 "sid": "aaa21ed377fa",
@@ -58621,7 +59153,7 @@
 "n": "Intellect-4",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -59228,14 +59760,14 @@
 "u": "https://huggingface.co/papers/2612.35428",
 "d": "2026-12-20T19:00+00:00",
 "img": "https://cdn-thumbnails.huggingface.co/social-thumbnails/papers/2612.35428/gradient.png",
-"score": 9.938,
+"score": 9.937,
 "checked": "2026-12-24T03:54+00:00"
 },
 "awakenhi": {
 "n": "Awaken-HI",
 "org": "",
 "mo": "robotics",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -59246,10 +59778,10 @@
 "by": "Bluesky",
 "u": "https://bsky.app/profile/ivyphorny.bsky.social/post/3n565ce42l226",
 "at": "2026-12-21T08:40+00:00",
-"e": 3,
-"w": 0.542,
+"e": 3.0,
 "lane": "says",
-"lt": "I awaken until the allergy pills make me sleep again hi"
+"lt": "I awaken until the allergy pills make me sleep again hi",
+"w": 0.542
 },
 {
 "src": "bsky",
@@ -59260,12 +59792,12 @@
 "by": "Bluesky",
 "u": "https://bsky.app/profile/dearmatto.bsky.social/post/3n3abtw3gu22v",
 "at": "2026-11-26T18:17+00:00",
-"e": 8,
+"e": 8.0,
 "img": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:p43dvivqvbqqjjcmon2x6aca/bafkreie3n5vg7x4l3wzneq3pw47pcd24pj7ng7czzrvnmzk6oegsttq5za",
-"w": 0.859,
 "lane": "made",
 "md": 1,
-"lt": "\u2728 DAY 5 of the RELOCATE-A-THON \u2728\n\nI slept WAY too long but I awaken and I'm LIVE!\n\nI'm (cave) diving into Cave Crave VR with some Hungry Horrors later! Come say hi if you like tight spaces \ud83d\udd73\ufe0f\n\n\ud83e\udd8c twitch.tv/dearmatto\n\n\ud83d\udfca #VSky \ud83d\udfca #ENVtuber \ud83d\udfca #Furry"
+"lt": "\u2728 DAY 5 of the RELOCATE-A-THON \u2728\n\nI slept WAY too long but I awaken and I'm LIVE!\n\nI'm (cave) diving into Cave Crave VR with some Hungry Horrors later! Come say hi if you like tight spaces \ud83d\udd73\ufe0f\n\n\ud83e\udd8c twitch.tv/dearmatto\n\n\ud83d\udfca #VSky \ud83d\udfca #ENVtuber \ud83d\udfca #Furry",
+"w": 0.859
 },
 {
 "src": "yt",
@@ -59275,8 +59807,8 @@
 "by": "YouTube",
 "u": "https://www.youtube.com/watch?v=mxQkSLqYd4A",
 "yt": "mxQkSLqYd4A",
-"at": "2026-12-02T21:07+00:00",
-"e": 6,
+"at": "2026-12-03T04:48+00:00",
+"e": 6.0,
 "lane": "made",
 "lk": 1,
 "md": 1,
@@ -59289,25 +59821,25 @@
 "d": "2026-12-20T01:46+00:00",
 "img": "https://cms-image.pandaily.com/1/hero2_engineai_awaken_sim_e61e9dc0c1.png",
 "score": 1.887,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "taan.ai1": {
 "n": "Taan.ai V1",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "153240570c5b",
 "u": "https://app.dealroom.co/news/note/taan-ai-launches-v1-music-model-that-lands-beats-on-command",
 "d": "2026-12-19T22:54+00:00",
 "score": 1.49,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "realtimestt1.5": {
 "n": "Realtime STT-1.5",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -59336,7 +59868,7 @@
 "n": "Mistral Discovery",
 "org": "mistral",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "hn",
@@ -59376,7 +59908,7 @@
 "by": "X",
 "u": "https://x.com/arthurmensch/status/2135444083057242302",
 "at": "2026-12-22T18:35+00:00",
-"e": 4098,
+"e": 4106,
 "pid": "mensch",
 "lane": "says",
 "lt": "AI should accelerate science in the open, and become a shared platform where scientists from across the world make independent discoveries. We\u2019re expanding Mistral Discovery for this purpose",
@@ -59799,14 +60331,14 @@
 ],
 "u": "https://mistral.ai/news/mistral-discovery/",
 "d": "2026-12-22T15:58+00:00",
-"score": 25.517,
+"score": 25.513,
 "checked": "2026-12-24T03:30+00:00"
 },
 "sonnet5.6": {
 "n": "Claude Sonnet 5.6",
 "org": "anthropic",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "story",
@@ -59817,10 +60349,10 @@
 "by": "Hacker News",
 "u": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
 "at": "2026-12-21T19:36+00:00",
-"e": 13.237,
+"e": 14.437,
 "img": null,
 "lane": "news",
-"w": 7.619
+"w": 8.218
 },
 {
 "src": "story",
@@ -59845,10 +60377,10 @@
 "by": "The Verge",
 "u": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
 "at": "2026-12-23T15:13+00:00",
-"e": 6.625,
+"e": 7.825,
 "img": null,
 "lane": "limits",
-"w": 4.312
+"w": 4.912
 },
 {
 "src": "hn",
@@ -60032,12 +60564,12 @@
 "by": "X",
 "u": "https://x.com/swyx/status/2135134970553528709",
 "at": "2026-12-21T22:07+00:00",
-"e": 256,
+"e": 255,
 "img": "https://pbs.twimg.com/media/HaGEyvaa4AA5Ry9.jpg",
 "pid": "swyx",
 "lane": "says",
 "lt": "christmas come early!\n\nopus 5.6 was previously codenamed model 6, and its notable that model 7 is not that far off from it (internal is not thaaat stronger than public models)\n\nsonnet however, is well below trend and pareto dominated within opus' cost range. TLDR sonnet is the new haiku, use only for cases that really dont require that much intelligence (aka in the <$1 cost per task range)",
-"w": 2.607
+"w": 2.606
 },
 {
 "src": "hnc",
@@ -60926,40 +61458,40 @@
 "u": "https://lmarena.ai/leaderboard/agent?model=Claude%20Sonnet%205.6%20%28Max%29",
 "d": "2026-12-23T06:33+00:00",
 "img": "https://cdn.prod.website-files.com/6a0f028de6df6a6fd88c3f89/6b2a656ce5d4b2cbd5dbcf4a_AIpPl2CfS0JgBYlYifvcCIeuXVH-yqN-DxaIAtJCWMXIdEjjWQq1OhHD7Kdkh-uvenhC7i41Fik86YUFoyRjRatPLeRsgZQp6qd1nJdKz1XFr01UxE8cYrO72-gFTi639uXimUShzrzg2Jk8pTDaOjiamGaqQ-F_MHPdq3thmVZNrCE3UaxyE8s%3Ds2048.png",
-"score": 55.999,
+"score": 56.481,
 "checked": "2026-12-24T00:48+00:00"
 },
 "dreaminaseedance2.6": {
 "n": "Dreamina Seedance 2.6",
 "org": "bytedance",
 "mo": "video",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "d5345fae56ec",
 "u": "https://lmarena.ai/leaderboard/image-to-video?model=Dreamina%20Seedance%202.6%20%28720p%29",
 "d": "2026-12-23T06:33+00:00",
 "img": "https://felloai.com/wp-content/uploads/2026/12/seedance-2-6-hero.webp",
-"score": 3.676,
+"score": 3.675,
 "checked": "2026-12-24T04:04+00:00"
 },
 "chinese125blifesciencemodel": {
 "n": "Chinese 125B life-science model",
 "org": "",
 "mo": "text",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [],
 "sid": "ae92eadcf0f3",
 "u": "https://www.qbitai.com/2026/12/518952.html",
 "d": "2026-12-23T05:21+00:00",
 "img": "https://i.qbitai.com/wp-content/uploads/2026/12/a517c051eea45a6bbfa23bc832277296.webp",
 "score": 1.869,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "unison": {
 "n": "Unison",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -60981,13 +61513,13 @@
 "d": "2026-12-23T01:30+00:00",
 "img": "https://panafricanvisions.com/wp-content/uploads/2026/12/855857-final-benchmark-png-400x0-2.png",
 "score": 1.848,
-"checked": "2026-12-23T21:07+00:00"
+"checked": "2026-12-24T04:48+00:00"
 },
 "chibiasr": {
 "n": "Chibi-asr",
 "org": "",
 "mo": "audio",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "bsky",
@@ -61000,9 +61532,9 @@
 "at": "2026-12-22T07:57+00:00",
 "e": 9.0,
 "link": "https://gigazine.net/news/20261222-chibi-asr-llm/",
+"w": 0.9,
 "lane": "says",
-"lt": "\u30d6\u30e9\u30a6\u30b6\u3067\u30ed\u30fc\u30ab\u30eb\u52d5\u4f5c\u3059\u308b\u6587\u5b57\u8d77\u3053\u3057AI\u300cchibi-asr\u300d\u304c\u767b\u5834\u3001\u8aad\u307f\u4e0a\u3052\u30e2\u30c7\u30eb\u3068\u7d44\u307f\u5408\u308f\u305b\u3066\u30ed\u30fc\u30ab\u30eb\u52d5\u4f5c\u3059\u308b\u97f3\u58f0\u4f1a\u8a71AI\u30ad\u30e3\u30e9\u3092\u30a6\u30a7\u30d6\u30b5\u30a4\u30c8\u306b\u5b9f\u88c5\u53ef\u80fd\nhttps://gigazine.net/news/20261222-chibi-asr-llm/",
-"w": 0.9
+"lt": "\u30d6\u30e9\u30a6\u30b6\u3067\u30ed\u30fc\u30ab\u30eb\u52d5\u4f5c\u3059\u308b\u6587\u5b57\u8d77\u3053\u3057AI\u300cchibi-asr\u300d\u304c\u767b\u5834\u3001\u8aad\u307f\u4e0a\u3052\u30e2\u30c7\u30eb\u3068\u7d44\u307f\u5408\u308f\u305b\u3066\u30ed\u30fc\u30ab\u30eb\u52d5\u4f5c\u3059\u308b\u97f3\u58f0\u4f1a\u8a71AI\u30ad\u30e3\u30e9\u3092\u30a6\u30a7\u30d6\u30b5\u30a4\u30c8\u306b\u5b9f\u88c5\u53ef\u80fd\nhttps://gigazine.net/news/20261222-chibi-asr-llm/"
 },
 {
 "src": "yt",
@@ -61014,9 +61546,9 @@
 "yt": "p8AyoDvzIQo",
 "at": "2026-12-23T04:47+00:00",
 "e": 172.0,
+"w": 0.027,
 "lane": "limits",
-"lt": "Testing transcription with \"chibi-asr,\" a speech recognition model that runs in the browser",
-"w": 0.027
+"lt": "Testing transcription with \"chibi-asr,\" a speech recognition model that runs in the browser"
 },
 {
 "src": "yt",
@@ -61028,10 +61560,10 @@
 "yt": "Tx7GoJbwrY8",
 "at": "2026-12-23T04:47+00:00",
 "e": 9.0,
+"w": 0.0,
 "lane": "made",
 "md": 1,
-"lt": "30MB\u3067\u30d6\u30e9\u30a6\u30b6\u5b8c\u7d50\u306e\u65e5\u672c\u8a9e\u97f3\u58f0\u8a8d\u8b58\u300cchibi-asr\u300d\u516c\u958b\u3001\u5b9f\u6642\u959329.7\u500d\u901f\uff5c30MB\u3067\u3069\u3053\u307e\u3067\u805e\u304d\u53d6\u308c\u308b\u3010\u305a\u3093\u3060\u3082\u3093IT\u30cb\u30e5\u30fc\u30b9 12/22\u3011",
-"w": 0.0
+"lt": "30MB\u3067\u30d6\u30e9\u30a6\u30b6\u5b8c\u7d50\u306e\u65e5\u672c\u8a9e\u97f3\u58f0\u8a8d\u8b58\u300cchibi-asr\u300d\u516c\u958b\u3001\u5b9f\u6642\u959329.7\u500d\u901f\uff5c30MB\u3067\u3069\u3053\u307e\u3067\u805e\u304d\u53d6\u308c\u308b\u3010\u305a\u3093\u3060\u3082\u3093IT\u30cb\u30e5\u30fc\u30b9 12/22\u3011"
 }
 ],
 "sid": "657fbe3390e4",
@@ -61042,12 +61574,28 @@
 "checked": "2026-12-24T04:47+00:00"
 },
 "tensoraxiom": {
-"checked": "2026-12-23T21:07+00:00",
+"checked": "2026-12-24T04:48+00:00",
 "n": "TensorAxiom",
 "org": "",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
-"posts": [],
+"seen": "2026-12-24T04:48+00:00",
+"posts": [
+{
+"src": "yt",
+"id": "yX9qjy09sctA",
+"t": "AI Daily (2026-12-24): Wuyuan Technology releases TensorAxiom to promote industrial",
+"au": "Blade AI Daily",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=X9qjy09sctA",
+"yt": "X9qjy09sctA",
+"at": "2026-12-24T02:48+00:00",
+"e": 1,
+"lane": "made",
+"md": 1,
+"lt": "AI Daily (2026-12-24): Wuyuan Technology releases TensorAxiom to promote industrial",
+"w": 0.0
+}
+],
 "sid": "10d74331d3eb",
 "u": "https://www.leiphone.com/category/industrynews/SnglVzdmhInusNy0.html",
 "d": "2026-12-23T07:49+00:00",
@@ -61059,7 +61607,7 @@
 "n": "Hi3D AI V3.0 Flash",
 "org": "",
 "mo": "3d",
-"seen": "2026-12-24T04:47+00:00",
+"seen": "2026-12-24T04:48+00:00",
 "posts": [
 {
 "src": "yt",
@@ -61110,11 +61658,360 @@
 "sid": "0a20f2f0df51",
 "u": "https://www.voxelmatters.com/hi3d-ai-v3-0-flash-generates-3d-models-in-18-seconds/",
 "d": "2026-12-21T15:32+00:00",
-"score": 1.93
+"score": 1.93,
+"img": "https://hi3dai.pro/og-image.jpg"
+},
+"martel": {
+"checked": "2026-12-24T04:48+00:00",
+"n": "Martel",
+"org": "",
+"mo": "3d",
+"seen": "2026-12-24T04:48+00:00",
+"posts": [
+{
+"src": "yt",
+"id": "yRuu78_XjEm4",
+"t": "How AI Turns One Image Into a 3D World [Martel]",
+"au": "Jia-Bin Huang",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=Ruu78_XjEm4",
+"yt": "Ruu78_XjEm4",
+"at": "2026-12-23T21:48+00:00",
+"e": 2100,
+"lane": "made",
+"lt": "How AI Turns One Image Into a 3D World [Martel]",
+"w": 0.786
+},
+{
+"src": "yt",
+"id": "yj35Rmbqws0M",
+"t": "The Single Skill You Need Before AI Will Work For You | Dan Martell",
+"au": "Natalie Dawson and Dan Martell",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=j35Rmbqws0M",
+"yt": "j35Rmbqws0M",
+"at": "2026-12-15T04:48+00:00",
+"e": 52000,
+"lane": "made",
+"lt": "The Single Skill You Need Before AI Will Work For You | Dan Martell",
+"w": 1.761
+},
+{
+"src": "bsky",
+"id": "b3n5cya4gy222v",
+"x": "1\u679a\u306e\u753b\u50cf\u304b\u30893D\u4e16\u754c\u3092\u751f\u6210\u3059\u308bAI\u300cMartel\u300d\u304c\u767b\u5834\u3001\u52d5\u753b\u3067\u306f\u306a\u304f\u7acb\u65b9\u4f53\u306e\u96c6\u307e\u308a\u3068\u3057\u3066\u4e16\u754c\u3092\u8868\u73fe\nhttps://gigazine.net/news/20261223-martel/",
+"au": "gigazine.net",
+"an": "GIGAZINE",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/gigazine.net/post/3n5cya4gy222v",
+"at": "2026-12-23T06:53+00:00",
+"e": 6,
+"link": "https://gigazine.net/news/20261223-martel/",
+"lane": "says",
+"lt": "1\u679a\u306e\u753b\u50cf\u304b\u30893D\u4e16\u754c\u3092\u751f\u6210\u3059\u308bAI\u300cMartel\u300d\u304c\u767b\u5834\u3001\u52d5\u753b\u3067\u306f\u306a\u304f\u7acb\u65b9\u4f53\u306e\u96c6\u307e\u308a\u3068\u3057\u3066\u4e16\u754c\u3092\u8868\u73fe\nhttps://gigazine.net/news/20261223-martel/",
+"w": 0.761
+}
+],
+"sid": "a7b8b9adad0b",
+"u": "https://gigazine.net/gsc_news/en/20261223-martel",
+"d": "2026-12-23T06:51+00:00",
+"img": "https://i.gzn.jp/img/2026/12/23/martel/00.png",
+"score": 3.808
+},
+"musewonder": {
+"checked": "2026-12-24T04:48+00:00",
+"n": "Muse Wonder",
+"org": "meta",
+"mo": "vision",
+"seen": "2026-12-24T04:48+00:00",
+"posts": [
+{
+"src": "bsky",
+"id": "b3n5ercpyoks2t",
+"x": "I spent time on a flight working on the PRD and design of a wardrobe tracking app that can act as my style database for Muse which scours the web for cool T-shirts and also helps with identifying stuff I no longer wear for resale.\n\nI plan to have Claude + Codex review but wonder if time to try Neon?",
+"au": "carnage4life.bsky.social",
+"an": "Dare Obasanjo",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/carnage4life.bsky.social/post/3n5ercpyoks2t",
+"at": "2026-12-23T23:54+00:00",
+"e": 10,
+"img": "https://video.bsky.app/watch/did%3Aplc%3A57vlzz2egy6eqr4nksacmbht/bafkreid7a42t2ewofskj6tbpgysjkwfs2dy6f7tmfkvhzq7qmtngauq2o4/thumbnail.jpg",
+"bvid": 1,
+"lane": "made",
+"md": 1,
+"lt": "I spent time on a flight working on the PRD and design of a wardrobe tracking app that can act as my style database for Muse which scours the web for cool T-shirts and also helps with identifying stuff I no longer wear for resale.\n\nI plan to have Claude + Codex review but wonder if time to try Neon?",
+"w": 0.937
+},
+{
+"src": "bsky",
+"id": "b3n57p47qoyk2z",
+"x": "Granted, that's bad\n\nBut I gotta wonder what kinda person uses both signal and muse.",
+"au": "abyssalmusings.bsky.social",
+"an": "\u262d \u212d\ud835\udd2c\ud835\udd2a\ud835\udd2a\ud835\udd26\ud835\udd22 \ud835\udd30\ud835\udd28\ud835\udd32\ud835\udd2a \u262d",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/abyssalmusings.bsky.social/post/3n57p47qoyk2z",
+"at": "2026-12-21T23:32+00:00",
+"e": 6,
+"lane": "says",
+"lt": "Granted, that's bad\n\nBut I gotta wonder what kinda person uses both signal and muse.",
+"w": 0.761
+},
+{
+"src": "bsky",
+"id": "b3n54du7byvk2u",
+"x": "fully agree.\n\nWonder we will see related repercussions in the balance sheets of US corporations:\n\nWho wants to rely on Starlink when it is switched off?\n\nWho wants to use Palantir when the owner sympathizes with Putin?\n\nWho wants to use Meta Muse for shopping when Zuck manipulates elections?",
+"au": "tilmane.bsky.social",
+"an": "Tilman",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/tilmane.bsky.social/post/3n54du7byvk2u",
+"at": "2026-12-20T15:32+00:00",
+"e": 8,
+"lane": "says",
+"lt": "fully agree.\n\nWonder we will see related repercussions in the balance sheets of US corporations:\n\nWho wants to rely on Starlink when it is switched off?\n\nWho wants to use Palantir when the owner sympathizes with Putin?\n\nWho wants to use Meta Muse for shopping when Zuck manipulates elections?",
+"w": 0.859
+},
+{
+"src": "bsky",
+"id": "b3n4o7imapzk2c",
+"x": "I wonder how popular Sol Ring would be if we made it a game changer and increased the number of game changers each bracket has by 1. You can still play it in every bracket if you want, but is it better for your deck than Seedborn Muse or Jeska's Will or Enlightened Tutor?",
+"au": "steelcitybrad.bsky.social",
+"an": "Brad, Partying for the Holidays",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/steelcitybrad.bsky.social/post/3n4o7imapzk2c",
+"at": "2026-12-15T00:37+00:00",
+"e": 40,
+"lane": "says",
+"lt": "I wonder how popular Sol Ring would be if we made it a game changer and increased the number of game changers each bracket has by 1. You can still play it in every bracket if you want, but is it better for your deck than Seedborn Muse or Jeska's Will or Enlightened Tutor?",
+"w": 1.452
+},
+{
+"src": "bsky",
+"id": "b3n4sc7fqpps2w",
+"x": "Morning dears. I wonder how everyone sleeps. Pics of muse only",
+"au": "bloodina.bsky.social",
+"an": "Arch Goddess Bloodina \ud83d\udca4",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/bloodina.bsky.social/post/3n4sc7fqpps2w",
+"at": "2026-12-16T15:36+00:00",
+"e": 11,
+"img": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:vnxa2gic67ji7p6lh6ddrect/bafkreihnyuwketfmd5dt7fm4qcdz3g2cafcydfd5juuapfxc6nexpp4hqa",
+"lane": "says",
+"lt": "Morning dears. I wonder how everyone sleeps. Pics of muse only",
+"w": 0.971
+},
+{
+"src": "yt",
+"id": "yYmTUy12N70o",
+"t": "Paid Meta Muse Wonder vs ChatGPT dots ($20/mo Rematch): 5x Faster\u2014Then I Changed 1 Number",
+"au": "Claude Code\u696d\u52d9\u81ea\u52d5\u5316\u306e\u6559\u79d1\u66f8",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=YmTUy12N70o",
+"yt": "YmTUy12N70o",
+"at": "2026-12-10T04:48+00:00",
+"e": 54000,
+"lane": "limits",
+"lk": 1,
+"lt": "Paid Meta Muse Wonder vs ChatGPT dots ($20/mo Rematch): 5x Faster\u2014Then I Changed 1 Number",
+"w": 1.773
+},
+{
+"src": "bsky",
+"id": "b3n4vt7pb3ts2d",
+"x": "This year was pretty Jakub-heavy, huh. Can't argue with a muse, though. Wonder what I'll land on next year?\n\n#ArtVsArtist | #ArtVsArtist2026 | #24crowsart",
+"au": "kai-the-spiral.bsky.social",
+"an": "24Crows",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/kai-the-spiral.bsky.social/post/3n4vt7pb3ts2d",
+"at": "2026-12-18T01:19+00:00",
+"e": 6,
+"img": "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:4ya5rp3tgfvzyx6z27rm2f66/bafkreid5svyoclamvl2bfx7hpsgeznhvc43qfxt3sdpw24rh6k2jowoxz4",
+"lane": "limits",
+"lt": "This year was pretty Jakub-heavy, huh. Can't argue with a muse, though. Wonder what I'll land on next year?\n\n#ArtVsArtist | #ArtVsArtist2026 | #24crowsart",
+"w": 0.761
+},
+{
+"src": "bsky",
+"id": "b3n4pjwxwffc2u",
+"x": "Good take on AI and the holidays...\nAs we busy ourselves for the Christmas season, I stop to muse if the wonder of Christmas will simply disappear into a fake plastic, and AI-generated sickly-sweet-world, exacerbating our holiday over-consumption addiction (so many bad ads!).",
+"au": "gabbylepage.bsky.social",
+"an": "Gabrielle Lepage",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/gabbylepage.bsky.social/post/3n4pjwxwffc2u",
+"at": "2026-12-15T13:17+00:00",
+"e": 11,
+"lane": "says",
+"lt": "Good take on AI and the holidays...\nAs we busy ourselves for the Christmas season, I stop to muse if the wonder of Christmas will simply disappear into a fake plastic, and AI-generated sickly-sweet-world, exacerbating our holiday over-consumption addiction (so many bad ads!).",
+"w": 0.971
+},
+{
+"src": "bsky",
+"id": "b3n4yfc5nkkr2g",
+"x": "So Meta's working on Muse for Enterprise for early 2027...\n\nLast time Meta built for enterprise was Workplace. Good product, but never gained momentum. Wonder if Muse will have a different story?",
+"au": "nearestnabors.com",
+"an": "R \"Nearest\" Nabors",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/nearestnabors.com/post/3n4yfc5nkkr2g",
+"at": "2026-12-19T01:47+00:00",
+"e": 3,
+"lane": "says",
+"lt": "So Meta's working on Muse for Enterprise for early 2027...\n\nLast time Meta built for enterprise was Workplace. Good product, but never gained momentum. Wonder if Muse will have a different story?",
+"w": 0.542
+},
+{
+"src": "bsky",
+"id": "b3n4q7d75pb32f",
+"x": "Nobody replied, but the muse went \"Huh, I wonder how I\"d pattern that paint/dustbin part?\" and now I'm sewing a mini plush bucket. No logos, but it'll have googly eyes and be blue.",
+"au": "sparkblade.bsky.social",
+"an": "Aidan aka. S. Park",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/sparkblade.bsky.social/post/3n4q7d75pb32f",
+"at": "2026-12-15T19:39+00:00",
+"e": 5,
+"lane": "says",
+"lt": "Nobody replied, but the muse went \"Huh, I wonder how I\"d pattern that paint/dustbin part?\" and now I'm sewing a mini plush bucket. No logos, but it'll have googly eyes and be blue.",
+"w": 0.7
+},
+{
+"src": "bsky",
+"id": "b3n4kpbuozqk2c",
+"x": "youtu.be/G_sBOsh-vyI?...\nAfternoon B\nApparently my mates wife if the cousin of one of Muse!\n\nWonder if I'm close enough to the front of the queue for tickets...\n\nMuse - Knights Of Cydonia",
+"au": "bassistsinsticts.bsky.social",
+"an": "Tallish, Darkish & Average",
+"by": "Bluesky",
+"u": "https://bsky.app/profile/bassistsinsticts.bsky.social/post/3n4kpbuozqk2c",
+"at": "2026-12-13T15:09+00:00",
+"e": 6,
+"link": "https://youtu.be/G_sBOsh-vyI?is=uJswiQ8KlP-yGhYC",
+"lane": "says",
+"lt": "youtu.be/G_sBOsh-vyI?...\nAfternoon B\nApparently my mates wife if the cousin of one of Muse!\n\nWonder if I'm close enough to the front of the queue for tickets...\n\nMuse - Knights Of Cydonia",
+"w": 0.761
+},
+{
+"src": "yt",
+"id": "yuPy9wT6EtL0",
+"t": "Muse Wonder: Your Muse AI Just Got a Brain Upgrade (What Changes for You)",
+"au": "Setup Your AI Assistant",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=uPy9wT6EtL0",
+"yt": "uPy9wT6EtL0",
+"at": "2026-12-03T04:48+00:00",
+"e": 15000,
+"lane": "says",
+"lk": 1,
+"lt": "Muse Wonder: Your Muse AI Just Got a Brain Upgrade (What Changes for You)",
+"w": 0.968
+},
+{
+"src": "yt",
+"id": "yJ-8MPSUrQU0",
+"t": "Muse Wonder for Beginners: 5 Things It Can Do",
+"au": "ToolSteps USA",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=J-8MPSUrQU0",
+"yt": "J-8MPSUrQU0",
+"at": "2026-12-23T14:48+00:00",
+"e": 2,
+"lane": "says",
+"lk": 1,
+"lt": "Muse Wonder for Beginners: 5 Things It Can Do",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yiAPCathGlx0",
+"t": "Meta's New AI Keeps Working: Muse Wonder Explained | ELN Daily Briefing Day 13",
+"au": "Empowered Lifestyle Network",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=iAPCathGlx0",
+"yt": "iAPCathGlx0",
+"at": "2026-12-21T04:48+00:00",
+"e": 13,
+"lane": "says",
+"lk": 1,
+"lt": "Meta's New AI Keeps Working: Muse Wonder Explained | ELN Daily Briefing Day 13",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yN7gKgbZyKpk",
+"t": "How to Use Muse Wonder for Coding Quick & Easy",
+"au": "Tutoriales X",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=N7gKgbZyKpk",
+"yt": "N7gKgbZyKpk",
+"at": "2026-12-23T09:48+00:00",
+"e": 1,
+"lane": "says",
+"lk": 1,
+"lt": "How to Use Muse Wonder for Coding Quick & Easy",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yuEFDfyKYrzI",
+"t": "Muse Wonder Explained: What the Paid Plans Unlock",
+"au": "Muse Explained",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=uEFDfyKYrzI",
+"yt": "uEFDfyKYrzI",
+"at": "2026-12-10T04:48+00:00",
+"e": 54,
+"lane": "says",
+"lk": 1,
+"lt": "Muse Wonder Explained: What the Paid Plans Unlock",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yy4Nya3EITOA",
+"t": "Muse Ember 1.1 and Muse Wonder Are Now Available on Risphai",
+"au": "Risphai",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=y4Nya3EITOA",
+"yt": "y4Nya3EITOA",
+"at": "2026-12-18T04:48+00:00",
+"e": 43,
+"lane": "says",
+"lk": 1,
+"lt": "Muse Ember 1.1 and Muse Wonder Are Now Available on Risphai",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "ykKSbRg3z0zo",
+"t": "Muse Wonder vs Gemini 4 Argon: WHICH IS BETTER (Step by Step)",
+"au": "WorldWide Tutorials",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=kKSbRg3z0zo",
+"yt": "kKSbRg3z0zo",
+"at": "2026-12-23T23:48+00:00",
+"e": 0,
+"lane": "limits",
+"lk": 1,
+"lt": "Muse Wonder vs Gemini 4 Argon: WHICH IS BETTER (Step by Step)",
+"w": 0.0
+},
+{
+"src": "yt",
+"id": "yfLOrch_rNIo",
+"t": "Muse Wonder vs Claude Opus 5.5: WHICH IS BETTER (Quick Guide)",
+"au": "WorldWide Tutorials",
+"by": "YouTube",
+"u": "https://www.youtube.com/watch?v=fLOrch_rNIo",
+"yt": "fLOrch_rNIo",
+"at": "2026-12-24T00:48+00:00",
+"e": 1,
+"lane": "limits",
+"lk": 1,
+"lt": "Muse Wonder vs Claude Opus 5.5: WHICH IS BETTER (Quick Guide)",
+"w": 0.0
+}
+],
+"score": 5.529
 }
 },
 "solving": {
-"turn": 11,
+"turn": 18,
 "items": {
 "sbd58f4e957a8": {
 "src": "story",
@@ -61188,17 +62085,17 @@
 "f": "cs",
 "ai": true
 },
-"s6e7e27660bad": {
+"s5f40bf8275d7": {
 "src": "story",
-"id": "s6e7e27660bad",
-"sid": "6e7e27660bad",
-"t": "DeepRoute.ai Starts Shenzhen Demonstration Operations for New-Generation Production-Vehicle Robotaxi",
-"x": "DeepRoute.ai has started demonstration operations in Shenzhen for its next-generation Robotaxi, which is built on production vehicles, according to a company statement republished by QbitAI on December 22.",
-"by": "Pandaily",
-"u": "https://pandaily.com/deeproute-ai-next-generation-robotaxi-shenzhen-demonstration-operations",
-"at": "2026-12-23T06:58+00:00",
+"id": "s5f40bf8275d7",
+"sid": "5f40bf8275d7",
+"t": "Lingdi upgrades Newton solver for robot soft-object simulation",
+"x": "Lingdi Technology's physics engine now couples rigid and soft body simulation, letting robots train on cloth and deformable objects.",
+"by": "Leiphone \u96f7\u5cf0\u7f51",
+"u": "https://www.leiphone.com/category/industrynews/J1mJ1VcyYEcJftVh.html",
+"at": "2026-12-23T06:37+00:00",
 "e": 0.0,
-"img": "https://cms-image.pandaily.com/1/hero7_robotaxi_shenzhen_city_7622c22531.png",
+"img": "https://static.leiphone.com/uploads/new/images/20261223/6b2b6c2d8c91a.jpg?imageMogr2/quality/90",
 "yt": null,
 "_hn": null,
 "hn": null,
@@ -61227,7 +62124,7 @@
 {
 "by": "Sam Altman",
 "u": "https://x.com/sama/status/2134459705598894566",
-"e": 19057,
+"e": 19059,
 "src": "x"
 },
 {
@@ -62384,7 +63281,13 @@
 "se73662f8cc69",
 "s40dbea536277",
 "sbc9ec1249cab",
+"sfb9ba942e81c",
+"x2133965782585377042",
 "x2135195945151471724",
+"x2134033431164039289",
+"r1ynzupz",
+"x2133966950648643796",
+"r1ynzx2u",
 "yKsMDj_Mppoc",
 "yyLB2utGpC_o",
 "y37t96UhiqY0"
@@ -62434,6 +63337,20 @@
 "b3n5cujflqkd2h"
 ]
 },
+"9540a92c1d": {
+"ids": [
+"s281fc84c30bc",
+"s78227ba9ce8c",
+"x2134459705598894566",
+"r1yp37am",
+"r1yp32ui",
+"r1yp3hed",
+"r1ypt0bi",
+"r1yp2vn9",
+"x2134533624510709928",
+"x2134463393884967064"
+]
+},
 "made-opus5.6": {
 "ids": [
 "s0fbbc8b649a3",
@@ -62453,18 +63370,6 @@
 "yUIxp3CRx1JY",
 "ygzdRa9EctSg",
 "yKa7Yk50Pg7Y"
-]
-},
-"9540a92c1d": {
-"ids": [
-"s281fc84c30bc",
-"s78227ba9ce8c",
-"x2134459705598894566",
-"r1yp37am",
-"r1yp32ui",
-"r1yp3hed",
-"r1yp2vn9",
-"x2134463393884967064"
 ]
 },
 "dd3e934caa": {
@@ -62505,6 +63410,14 @@
 "se46ef8631444"
 ]
 },
+"3baf3f5db9": {
+"ids": [
+"s6c04f1d75921",
+"s0fb05fe4c4ec",
+"x2135950184710574230",
+"x2135107362432143592"
+]
+},
 "7420459493": {
 "ids": [
 "s0816861803a3",
@@ -62534,14 +63447,6 @@
 "yZH6XdXoZdec"
 ]
 },
-"3baf3f5db9": {
-"ids": [
-"s6c04f1d75921",
-"s0fb05fe4c4ec",
-"x2135950184710574230",
-"x2135107362432143592"
-]
-},
 "2b56fe5164": {
 "ids": [
 "s6c6bf9729b70",
@@ -62552,15 +63457,15 @@
 "b3n5apz527hl2p"
 ]
 },
-"a2c2f36877": {
-"ids": [
-"sa2b4d40c2b16"
-]
-},
 "ee59b7c4a8": {
 "ids": [
 "sa1fa4feb96a2",
 "sb3e3f3daaa88"
+]
+},
+"0ac375c69a": {
+"ids": [
+"x2135897554567184725"
 ]
 },
 "8b720e4d1d": {
@@ -62568,36 +63473,6 @@
 "sf5da5bada0b8",
 "x2135388336135315630",
 "x2135133722320232757"
-]
-},
-"made-geminihelium": {
-"ids": [
-"x2133963958016999919",
-"x2133963942745776573",
-"r1ynzwv4",
-"x2133973655617150994",
-"b3n4xizh5p5s2t",
-"yf0yVzhj2AWo",
-"g1503956344",
-"yqM0GuVUsSL0",
-"yii_gprQCp2c",
-"yypX9HrCLO1U",
-"yDOezrsYtWcg",
-"yuBoKm029PR0"
-]
-},
-"be9d01cd75": {
-"ids": [
-"s60ed14e7205b",
-"s7d08ed589221",
-"sc3327b041e2e",
-"sfe4eb70ba2be",
-"s803bf0d603e9"
-]
-},
-"0ac375c69a": {
-"ids": [
-"x2135897554567184725"
 ]
 },
 "cc6f165723": {
@@ -62608,12 +63483,40 @@
 "vb0ab801a7b36f",
 "vb36f9c5d3a1ce",
 "vbd1d09a2cb41d",
-"vbb34e890b7dde"
+"vbb34e890b7dde",
+"vbf3a3fa97a48c",
+"vb2865f0bf5356",
+"vbe8be404c71f0",
+"vbacb691f532d0",
+"vbe73420fba4ba"
+]
+},
+"made-nanobanana3": {
+"ids": [
+"yoLBNYCGCdiU",
+"yrMXT79iNkjk",
+"yl521Aq036xU",
+"yL2wzI8qx54k",
+"yqDZEPz6oLoY",
+"b3n5cl7ke5su25",
+"b3n54pun2xec27"
 ]
 },
 "321350330f": {
 "ids": [
 "x2135889975313125710"
+]
+},
+"7a22bb39c4": {
+"ids": [
+"sbb2d5c4740c8",
+"sb8a8e816a84c"
+]
+},
+"6e69e91526": {
+"ids": [
+"s7b32a380e1a4",
+"sf73cadd1f18e"
 ]
 }
 },
@@ -62633,10 +63536,10 @@
 "against": "x2135073845379756179"
 },
 "f59d99b27f": {
-"t": "Moonshot AI releases Kimi K3.2 Flash model",
-"why": "A new low-cost language model with 1M context and native image/video inputs expands options for affordable AI work.",
-"n": 7,
-"for": "yKsMDj_Mppoc",
+"t": "Moonshot AI launches low-cost model to challenge DeepSeek",
+"why": "It shows new low-cost language models are entering the market to compete on price with established players like DeepSeek.",
+"n": 13,
+"for": "s40dbea536277",
 "against": ""
 },
 "f855d8de27": {
@@ -62729,6 +63632,13 @@
 "n": 4,
 "for": "",
 "against": "ylwSdyKBRDFs"
+},
+"3baf3f5db9": {
+"t": "Meta's Muse agents can now communicate and collaborate via Muse Network",
+"why": "It demonstrates AI agents being used to coordinate personal tasks between people, expanding what AI can do in social networking.",
+"n": 4,
+"for": "s0fb05fe4c4ec",
+"against": ""
 }
 },
 "size": {
@@ -62776,6 +63686,10 @@
 [
 "2026-12-24T04:48+00:00",
 31.53
+],
+[
+"2026-12-24T04:48+00:00",
+31.34
 ]
 ],
 "1a89fa2ce6": [
@@ -62852,6 +63766,10 @@
 [
 "2026-12-24T04:48+00:00",
 13.43
+],
+[
+"2026-12-24T04:48+00:00",
+13.61
 ]
 ],
 "made-gptada": [
@@ -62898,6 +63816,10 @@
 [
 "2026-12-24T04:48+00:00",
 16.13
+],
+[
+"2026-12-24T04:48+00:00",
+16.29
 ]
 ],
 "c328ff9102": [
@@ -62944,6 +63866,10 @@
 [
 "2026-12-24T04:48+00:00",
 7.56
+],
+[
+"2026-12-24T04:48+00:00",
+7.55
 ]
 ],
 "e2f7303fb5": [
@@ -62990,52 +63916,60 @@
 [
 "2026-12-24T04:48+00:00",
 12.49
+],
+[
+"2026-12-24T04:48+00:00",
+12.48
 ]
 ],
 "9540a92c1d": [
 [
 "2026-12-23T21:05+00:00",
-13.35
+14.75
 ],
 [
 "2026-12-23T21:07+00:00",
-13.44
+14.85
 ],
 [
 "2026-12-24T00:48+00:00",
-13.46
+14.87
 ],
 [
 "2026-12-24T03:24+00:00",
-13.44
+14.85
 ],
 [
 "2026-12-24T03:26+00:00",
-13.44
+14.85
 ],
 [
 "2026-12-24T03:30+00:00",
-13.43
+14.84
 ],
 [
 "2026-12-24T03:54+00:00",
-13.48
+14.89
 ],
 [
 "2026-12-24T03:56+00:00",
-13.48
+14.89
 ],
 [
 "2026-12-24T04:04+00:00",
-13.48
+14.89
 ],
 [
 "2026-12-24T04:47+00:00",
-13.48
+14.89
 ],
 [
 "2026-12-24T04:48+00:00",
-13.48
+14.89
+],
+[
+"2026-12-24T04:48+00:00",
+14.88
 ]
 ],
 "35f7ae74b0": [
@@ -63082,6 +64016,10 @@
 [
 "2026-12-24T04:48+00:00",
 13.64
+],
+[
+"2026-12-24T04:48+00:00",
+13.51
 ]
 ],
 "578b08cdc0": [
@@ -63158,52 +64096,60 @@
 [
 "2026-12-24T04:48+00:00",
 11.25
+],
+[
+"2026-12-24T04:48+00:00",
+11.26
 ]
 ],
 "f59d99b27f": [
 [
 "2026-12-23T21:05+00:00",
-9.03
+13.59
 ],
 [
 "2026-12-23T21:07+00:00",
-9.11
+13.71
 ],
 [
 "2026-12-24T00:48+00:00",
-9.08
+13.67
 ],
 [
 "2026-12-24T03:24+00:00",
-16.16
+24.33
 ],
 [
 "2026-12-24T03:26+00:00",
-16.16
+24.33
 ],
 [
 "2026-12-24T03:30+00:00",
-15.96
+24.03
 ],
 [
 "2026-12-24T03:54+00:00",
-16.0
+24.09
 ],
 [
 "2026-12-24T03:56+00:00",
-16.0
+24.09
 ],
 [
 "2026-12-24T04:04+00:00",
-16.0
+24.09
 ],
 [
 "2026-12-24T04:47+00:00",
-16.02
+24.12
 ],
 [
 "2026-12-24T04:48+00:00",
-16.02
+24.12
+],
+[
+"2026-12-24T04:48+00:00",
+24.17
 ]
 ],
 "7420459493": [
@@ -63245,6 +64191,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.51
+],
+[
+"2026-12-24T04:48+00:00",
 4.51
 ],
 [
@@ -63297,6 +64247,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+14.82
+],
+[
+"2026-12-24T04:48+00:00",
 14.82
 ],
 [
@@ -63388,6 +64342,10 @@
 [
 "2026-12-24T04:48+00:00",
 7.09
+],
+[
+"2026-12-24T04:48+00:00",
+7.09
 ]
 ],
 "limits-opus5.6": [
@@ -63434,6 +64392,10 @@
 [
 "2026-12-24T04:48+00:00",
 6.95
+],
+[
+"2026-12-24T04:48+00:00",
+6.96
 ]
 ],
 "7a22bb39c4": [
@@ -63475,6 +64437,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+5.39
+],
+[
+"2026-12-24T04:48+00:00",
 5.39
 ],
 [
@@ -63526,6 +64492,10 @@
 [
 "2026-12-24T04:48+00:00",
 11.32
+],
+[
+"2026-12-24T04:48+00:00",
+11.32
 ]
 ],
 "3baf3f5db9": [
@@ -63572,6 +64542,10 @@
 [
 "2026-12-24T04:48+00:00",
 7.5
+],
+[
+"2026-12-24T04:48+00:00",
+7.79
 ]
 ],
 "8b720e4d1d": [
@@ -63613,6 +64587,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+5.83
+],
+[
+"2026-12-24T04:48+00:00",
 5.83
 ],
 [
@@ -63660,6 +64638,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.19
+],
+[
+"2026-12-24T04:48+00:00",
+4.2
 ]
 ],
 "0494f25578": [
@@ -63706,6 +64688,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.04
+],
+[
+"2026-12-24T04:48+00:00",
+4.04
 ]
 ],
 "6528a5bccb": [
@@ -63744,6 +64730,10 @@
 [
 "2026-12-24T04:04+00:00",
 10.48
+],
+[
+"2026-12-24T04:48+00:00",
+10.63
 ]
 ],
 "1c4c493b22": [
@@ -63777,6 +64767,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+6.48
+],
+[
+"2026-12-24T04:48+00:00",
 6.48
 ],
 [
@@ -63828,6 +64822,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.51
+],
+[
+"2026-12-24T04:48+00:00",
+4.51
 ]
 ],
 "5ebc3b73c6": [
@@ -63874,6 +64872,10 @@
 [
 "2026-12-24T04:48+00:00",
 8.84
+],
+[
+"2026-12-24T04:48+00:00",
+8.86
 ]
 ],
 "7c077da9b5": [
@@ -63912,6 +64914,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.08
+],
+[
+"2026-12-24T04:48+00:00",
+4.15
 ]
 ],
 "61dd8ea6b3": [
@@ -63953,6 +64959,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.78
+],
+[
+"2026-12-24T04:48+00:00",
 2.78
 ],
 [
@@ -64004,6 +65014,10 @@
 [
 "2026-12-24T04:48+00:00",
 2.88
+],
+[
+"2026-12-24T04:48+00:00",
+2.88
 ]
 ],
 "f855d8de27": [
@@ -64046,6 +65060,10 @@
 [
 "2026-12-24T04:48+00:00",
 8.77
+],
+[
+"2026-12-24T04:48+00:00",
+8.89
 ]
 ],
 "bff7536d61": [
@@ -64144,6 +65162,10 @@
 [
 "2026-12-24T04:48+00:00",
 3.93
+],
+[
+"2026-12-24T04:48+00:00",
+3.93
 ]
 ],
 "38bd002686": [
@@ -64199,6 +65221,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.88
+],
+[
+"2026-12-24T04:48+00:00",
 2.88
 ],
 [
@@ -64302,6 +65328,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.77
+],
+[
+"2026-12-24T04:48+00:00",
+4.77
 ]
 ],
 "d670cf9f43": [
@@ -64339,6 +65369,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+5.74
+],
+[
+"2026-12-24T04:48+00:00",
 5.74
 ],
 [
@@ -64418,6 +65452,10 @@
 [
 "2026-12-24T04:04+00:00",
 2.2
+],
+[
+"2026-12-24T04:48+00:00",
+2.2
 ]
 ],
 "da31d9811f": [
@@ -64482,6 +65520,10 @@
 [
 "2026-12-24T04:04+00:00",
 2.55
+],
+[
+"2026-12-24T04:48+00:00",
+2.69
 ]
 ],
 "054d045e5b": [
@@ -64523,6 +65565,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.81
+],
+[
+"2026-12-24T04:48+00:00",
 4.81
 ],
 [
@@ -64614,6 +65660,10 @@
 [
 "2026-12-24T04:48+00:00",
 12.75
+],
+[
+"2026-12-24T04:48+00:00",
+13.01
 ]
 ],
 "a68d9b286f": [
@@ -64684,6 +65734,10 @@
 [
 "2026-12-24T04:48+00:00",
 3.15
+],
+[
+"2026-12-24T04:48+00:00",
+3.16
 ]
 ],
 "3baa27eca2": [
@@ -64732,6 +65786,10 @@
 [
 "2026-12-24T04:48+00:00",
 5.71
+],
+[
+"2026-12-24T04:48+00:00",
+5.75
 ]
 ],
 "797dbf0967": [
@@ -64750,6 +65808,10 @@
 [
 "2026-12-24T04:48+00:00",
 23.09
+],
+[
+"2026-12-24T04:48+00:00",
+22.98
 ]
 ],
 "8645bff597": [
@@ -64792,6 +65854,10 @@
 [
 "2026-12-24T04:48+00:00",
 3.66
+],
+[
+"2026-12-24T04:48+00:00",
+3.67
 ]
 ],
 "6e69e91526": [
@@ -64834,6 +65900,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.99
+],
+[
+"2026-12-24T04:48+00:00",
+5.1
 ]
 ],
 "5b91727807": [
@@ -64868,6 +65938,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.68
+],
+[
+"2026-12-24T04:48+00:00",
+4.76
 ]
 ],
 "c26aa61ae3": [
@@ -64920,6 +65994,10 @@
 [
 "2026-12-24T04:48+00:00",
 2.76
+],
+[
+"2026-12-24T04:48+00:00",
+2.78
 ]
 ],
 "c4f0fb34c5": [
@@ -64962,6 +66040,10 @@
 [
 "2026-12-24T04:48+00:00",
 2.75
+],
+[
+"2026-12-24T04:48+00:00",
+2.77
 ]
 ],
 "d2db4178cc": [
@@ -65020,6 +66102,10 @@
 [
 "2026-12-24T04:04+00:00",
 2.44
+],
+[
+"2026-12-24T04:48+00:00",
+2.45
 ]
 ],
 "2f619ebfe8": [
@@ -65046,6 +66132,10 @@
 [
 "2026-12-24T04:04+00:00",
 1.92
+],
+[
+"2026-12-24T04:48+00:00",
+1.93
 ]
 ],
 "177de1c686": [
@@ -65094,6 +66184,10 @@
 [
 "2026-12-24T04:48+00:00",
 6.14
+],
+[
+"2026-12-24T04:48+00:00",
+6.16
 ]
 ],
 "a2c2f36877": [
@@ -65196,6 +66290,10 @@
 [
 "2026-12-24T04:48+00:00",
 2.88
+],
+[
+"2026-12-24T04:48+00:00",
+2.88
 ]
 ],
 "0ac375c69a": [
@@ -65234,6 +66332,10 @@
 [
 "2026-12-24T04:48+00:00",
 2.52
+],
+[
+"2026-12-24T04:48+00:00",
+2.56
 ]
 ],
 "2107bfcaa6": [
@@ -65272,6 +66374,10 @@
 [
 "2026-12-24T04:48+00:00",
 1.87
+],
+[
+"2026-12-24T04:48+00:00",
+1.88
 ]
 ],
 "321350330f": [
@@ -65310,12 +66416,20 @@
 [
 "2026-12-24T04:48+00:00",
 2.85
+],
+[
+"2026-12-24T04:48+00:00",
+2.89
 ]
 ],
 "e83204ccd3": [
 [
 "2026-12-24T00:48+00:00",
 1.67
+],
+[
+"2026-12-24T04:48+00:00",
+2.41
 ]
 ],
 "2cc3274051": [
@@ -65379,6 +66493,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+3.86
+],
+[
+"2026-12-24T04:48+00:00",
 3.86
 ],
 [
@@ -65458,6 +66576,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.0
+],
+[
+"2026-12-24T04:48+00:00",
+4.0
 ]
 ],
 "d1c2dedfc2": [
@@ -65480,6 +66602,10 @@
 [
 "2026-12-24T04:48+00:00",
 2.29
+],
+[
+"2026-12-24T04:48+00:00",
+2.33
 ]
 ],
 "8d86c29744": [
@@ -65504,6 +66630,10 @@
 [
 "2026-12-24T04:48+00:00",
 4.54
+],
+[
+"2026-12-24T04:48+00:00",
+4.54
 ]
 ],
 "cc6f165723": [
@@ -65518,6 +66648,10 @@
 [
 "2026-12-24T04:48+00:00",
 6.52
+],
+[
+"2026-12-24T04:48+00:00",
+7.27
 ]
 ],
 "ee59b7c4a8": [
@@ -65528,6 +66662,10 @@
 [
 "2026-12-24T04:48+00:00",
 5.28
+],
+[
+"2026-12-24T04:48+00:00",
+5.31
 ]
 ],
 "made-musevideo2": [
@@ -65538,11 +66676,19 @@
 [
 "2026-12-24T04:48+00:00",
 8.38
+],
+[
+"2026-12-24T04:48+00:00",
+8.38
 ]
 ],
 "made-gptlive1.2": [
 [
 "2026-12-24T04:47+00:00",
+3.84
+],
+[
+"2026-12-24T04:48+00:00",
 3.84
 ],
 [
@@ -65559,9 +66705,9 @@
 "gptada": "2026-12-21T18:05+00:00",
 "mistral5": "2026-12-17T18:33+00:00",
 "musevideo2": "2026-12-18T17:53+00:00",
+"museglimmer1.5": "2026-12-18T21:07+00:00",
 "kling4.5": "2026-12-19T02:51+00:00",
 "geminihelium": "2026-12-18T16:33+00:00",
-"museglimmer1.5": "2026-12-18T21:07+00:00",
 "deepseek4.1": "2026-12-22T08:00+00:00",
 "voyager": "2026-12-21T13:58+00:00",
 "glm5.4": "2026-12-23T14:42+00:00",
@@ -65573,7 +66719,18 @@
 "geminititanium": "2026-12-16T16:00+00:00",
 "seedance2.6": "2026-12-16T14:44+00:00"
 },
-"joined": []
+"joined": [
+[
+"s40dbea536277",
+"r1ynzx2u",
+"2026-12-24T04:48+00:00"
+],
+[
+"x2134459705598894566",
+"x2134533624510709928",
+"2026-12-24T04:48+00:00"
+]
+]
 },
-"written_up": "2026-12-24T04:04+00:00"
+"written_up": "2026-12-24T04:48+00:00"
 }
