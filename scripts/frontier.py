@@ -269,6 +269,30 @@ class Officials:
 
 # ---------------------------------------------------------------- sources
 
+MEDIA = ("video", "image", "audio", "3d")
+GUIDE_RE = re.compile(r"\bhow (?:to|i make)\b|here.?s how|workflow|tutorial|\bguide\b|explain\w*|breakdown|prompts?\b|step by step|\bmaster it\b|"
+                      r"\bis (?:here|now|insane|crazy|the best|a game)|game.?changer|dropped|launch\w*|what.?s new|introducing|changed|need to know|"
+                      r"changes everything|has mastered|you can build|must try|should you|news\b|can now|presenta\b|\breviews?\b|\?\s*$", re.I)
+WORK_RE = re.compile(r"\b(?:i|we) (?:made|turned|created|animated|recreated)\b|\bmade (?:with|using|in|by)\b|\bmy (?:first|new)\b|compilation|"
+                     r"short film|music video|\bfilm\b|fan animation|trailer|episode|\bbattle\b|\bfights?\b|absolute cinema|showcase|\bdemos?\b", re.I)
+TRIAL_RE = re.compile(r"\btest(?:s|ed|ing)?\b|\btried\b|compar\w+|same (?:prompt|\w+ story)|side[- ]by[- ]side|blind", re.I)
+
+
+def media_lane(title, name):
+    """A video about a video, picture or sound model. 'Sailor Mars vs Sailor Mercury | Kling 4.5' is a film somebody
+    made, not a comparison; 'Kling 4.5 is here' and 'How to make anime' are talk, not work."""
+    versus = re.search(r"\bvs\.?\b|\bversus\b", title, re.I)
+    models = versus and re.search(re.escape(name) + r"\s*(?:vs|versus)\b|\b(?:vs\.?|versus)\s+(?:\w+\s+){0,2}" + re.escape(name)
+                                  + r"|\b(?:vs\.?|versus)\s+(?:gpt|google|veo|kling|seedance|sora|muse|nano|gemini|wan|runway|midjourney|flux|grok)", title, re.I)
+    if models or TRIAL_RE.search(title):
+        return "limits"
+    if GUIDE_RE.search(title):
+        return "says"
+    if versus or WORK_RE.search(title):
+        return "made"
+    return "limits" if LIMIT_RE.search(title) else "says" if U.TALK_RE.search(title) else "made"
+
+
 def post(src, m_or_none, lane_text, has_media, **kw):
     """One collected post, with its lane. For a text, code or vision model a picture alone is not a project (it is
     usually a screenshot), so the words have to say something was made."""
@@ -283,6 +307,9 @@ def post(src, m_or_none, lane_text, has_media, **kw):
         lane = "made"
     else:
         lane = "says"
+    if src == "yt" and (m_or_none or {}).get("mo") in MEDIA:
+        lane = media_lane(p.get("t") or "", clean_name(m_or_none["n"]))
+        kw.pop("lane", None)
     p["lane"] = kw.get("lane") or lane
     if kw.get("lane"):
         p["lk"] = 1  # the lane was set on purpose (a Show HN, a repo); later runs keep it
@@ -305,7 +332,7 @@ def recheck(p, m, offs=None):
     under = re.search(r"under “(.{1,69})”$", str(p.get("by") or "")) if p.get("src") == "hnc" else None
     if under and not about(under.group(1), m) and not about(text, m):
         return None
-    if p.get("src") in ("story", "voice") or p.get("lk"):
+    if p.get("src") in ("story", "voice") or p.get("lk") and not (p["src"] == "yt" and m.get("mo") in MEDIA):
         return p
     q = post(p["src"], m, p.get("lt") or text, bool(p.get("md")),
              **{k: v for k, v in p.items() if k not in ("src", "lane", "md", "lt", "lk")})

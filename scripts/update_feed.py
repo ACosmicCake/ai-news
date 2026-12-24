@@ -1218,6 +1218,24 @@ def post_with_deadline(url, seconds=170, **kw):
     return r
 
 
+REASON = {}  # model -> how it thinks, from OpenRouter's own list
+
+
+def set_thinking(body, think, max_tokens, more=False):
+    """A model that reasons can spend its whole answer on it. Each takes a different setting: off, only less, or none."""
+    body.pop("reasoning", None)
+    body["max_tokens"] = max_tokens * (2 if more else 1)
+    if not (think or more):
+        return
+    r = REASON.get(body["model"]) or {}
+    if r.get("mandatory"):  # it always thinks: as little as it allows, with room left for the answer
+        if "low" in (r.get("supported_efforts") or []):
+            body["reasoning"] = {"effort": "low"}
+        body["max_tokens"] = max_tokens * (4 if more else 3)
+    else:
+        body["reasoning"] = {"enabled": False} if think == "off" else {"effort": "low"}
+
+
 def chat(system, user, max_tokens=6000, images=None, think=None):
     """images: data URLs of pictures for the model to look at (benchmark charts)."""
     if os.environ.get("AI_FAKE"):  # offline testing
@@ -1243,8 +1261,6 @@ def chat(system, user, max_tokens=6000, images=None, think=None):
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
-    if think:  # a short task: a model that reasons should not spend its whole answer on it
-        body["reasoning"] = {"effort": think}
     kind = "vision" if images else "text"
     order = [m for m in FALLBACK[kind] if m not in DOWN] or [body["model"]]
 
@@ -1259,17 +1275,19 @@ def chat(system, user, max_tokens=6000, images=None, think=None):
                     order.append(bad)
                 FALLBACK[kind] = order[:]
                 body["model"] = order[0]
+                set_thinking(body, think, max_tokens)
                 return True
         return False
 
     if order:
         body["model"] = order[0]
-    busy = 0
+    set_thinking(body, think, max_tokens)
+    busy, longer = 0, set()
     for attempt in range(max(8, 2 * len(order))):  # twice round all of them: free models are often all busy for a minute
         if attempt and time.monotonic() - START > (AI_MINUTES + 1) * 60:
             break
         try:
-            r = post_with_deadline(f"{API_BASE}/chat/completions", json=body, seconds=80 if think else 170,
+            r = post_with_deadline(f"{API_BASE}/chat/completions", json=body, seconds=110 if think else 170,
                                    headers={"Authorization": f"Bearer {API_KEY}"})
         except requests.RequestException as e:
             if time.monotonic() - START > (AI_MINUTES + 1) * 60:
@@ -1322,10 +1340,10 @@ def chat(system, user, max_tokens=6000, images=None, think=None):
         if not text:  # an empty answer: out of tokens while thinking, or an error inside a 200 reply
             why = choice.get("finish_reason") or str((j.get("error") or {}).get("message") or "no content")[:80]
             log(f"  {body['model']} answered nothing ({why})")
-            if why == "length" and "reasoning" not in body:  # it thought until it ran out: once more, thinking less
-                body["reasoning"] = {"effort": "low"}
+            if why == "length" and body["model"] not in longer:  # it thought until it ran out: once more, thinking less
+                longer.add(body["model"])
+                set_thinking(body, think, max_tokens, more=True)
                 continue
-            body.pop("reasoning", None)
             if not next_model("answers nothing") and attempt >= 2:
                 break
             continue
@@ -1388,6 +1406,7 @@ def check_model():
         rows, ids = [], []
     if not MODEL:
         text = free_models(rows)
+        REASON.update({m["id"]: m["reasoning"] for m in rows if isinstance(m.get("reasoning"), dict) and m.get("id")})
         if not text:
             sys.exit("Could not find a free model on OpenRouter. Set the AI_MODEL repository variable to one.")
         MODEL = text[0]

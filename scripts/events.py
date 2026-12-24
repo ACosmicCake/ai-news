@@ -49,6 +49,8 @@ FAILS = re.compile(r"\b(fail(?:s|ed|ure)?|can.?t|cannot|won.?t|refus\w*|block(?:
 SOLVED = re.compile(r"\b(conjecture|theorem|proofs?|proved?|proves|disprove[ds]?|solved?|solves|breakthrough|discover(?:s|ed|y|ies)|cures?|"
                     r"open problem|counterexample|first[- ]ever|clinical trial)\b", re.I)
 RELEASE = re.compile(r"\b(introduc\w+|announc\w+|releas\w+|launch\w*|unveil\w*|now available|is (?:here|out)|weights|meet|preview)\b", re.I)
+COMMON = re.compile(r"openai|anthropic|google|deepmind|meta|mistral|deepseek|moonshot|microsoft|nvidia|claude|gemini|chatgpt|opus|sonnet|model|models|"
+                    r"agents?|release[sd]?|launch(?:es|ed)?|announce[sd]?|introduc\w+|preview\w*|using|access|training|company|safety|users?|today|here|better")
 NOT_LATIN = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]")
 ANNOUNCE = re.compile(r"\b(introducing|announcing|meet|(?:is|are) (?:here|out)|we.re (?:launching|releasing))\b", re.I)
 PRODUCT = re.compile(r"\b(pricing|price|tier|plans?|subscription|app for|beta|integrat\w*|partner\w*|now (?:in|on)|rolls? out|rolling out|"
@@ -686,22 +688,35 @@ WHY_PROMPT = """You receive events in AI as JSON, each with its posts. For each 
 Write in English. Reply with only JSON: {"events": {"e1": {"t": "", "why": "", "for": "", "against": ""}}}"""
 
 
+def alike(a, b):
+    """The model's word is not enough to join two groups: they must be the same kind of event (a launch is not the
+    complaints about it) and share at least three telling words, names of makers and common AI words aside."""
+    if a["kind"] != b["kind"] and {a["kind"], b["kind"]} & {"release", "limits", "solved"}:
+        return False
+    def telling(r):
+        top = sorted(r["ev"], key=lambda p: -max(p["h"].values(), default=0))[:4]
+        return {w for p in top for w in words(p, ()) if len(w) > 3 and not COMMON.fullmatch(w)}
+    return len(telling(a) & telling(b)) >= 3
+
+
 def ask_model(u, rows, state, now):
     """Which of the biggest groups are one event. The answer is kept, so runs without the model group the same way."""
     memo = state.setdefault("events", {})
     top = [r for r in rows if not r.get("pool")][:45]
     ask = {f"g{n}": [text_line(p, 130) for p in sorted(r["ev"], key=lambda p: -max(p["h"].values(), default=0))[:3]] for n, r in enumerate(top)}
-    got = u.parse_json(u.chat(MERGE_PROMPT, json.dumps(ask, ensure_ascii=False), 4000, think="low"))
+    got = u.parse_json(u.chat(MERGE_PROMPT, json.dumps(ask, ensure_ascii=False), 4000, think="off"))
     if not isinstance(got, dict):
         raise ValueError("the reply was not an object")
     pairs, day = [], now.isoformat(timespec="minutes")
     for g in got.get("same") or []:
         g = list(dict.fromkeys(x for x in g if isinstance(x, str) and x in ask)) if isinstance(g, list) else []
         if 2 <= len(g) <= 5:
+            g = [g[0]] + [x for x in g[1:] if alike(top[int(g[0][1:])], top[int(x[1:])])]
             ids = [max(top[int(x[1:])]["ev"], key=lambda p: max(p["h"].values(), default=0))["id"] for x in g]
             pairs += [[ids[0], b, day] for b in ids[1:]]
-    old = [q for q in memo.get("same") or [] if (when(q[2]) or now) > now - timedelta(days=DAYS)]
-    memo["same"] = old + [q for q in pairs if q[:2] not in [o[:2] for o in old]]
+    old = [q for q in memo.get("joined") or [] if (when(q[2]) or now) > now - timedelta(days=DAYS)]
+    memo.pop("same", None)  # joined without the check above
+    memo["joined"] = old + [q for q in pairs if q[:2] not in [o[:2] for o in old]]
     return bool(pairs)
 
 
@@ -711,12 +726,12 @@ def write_reasons(u, events, by_id, notes):
         ask = {e["id"]: {"kind": e["kind"], "posts": [{"id": p["id"], "by": p.get("an") or p["au"] or p.get("by") or "", "maker": bool(p["maker"]),
                                                        "text": text_line({**p, "t": f"{p['t']} {p['x']}".strip()}, 260)} for p in by_id[e["id"]][:7]]} for e in part}
         try:
-            return part, u.parse_json(u.chat(WHY_PROMPT, json.dumps(ask, ensure_ascii=False), 5000, think="low"))["events"]
+            return part, u.parse_json(u.chat(WHY_PROMPT, json.dumps(ask, ensure_ascii=False), 3000, think="off"))["events"]
         except (RuntimeError, ValueError, KeyError, TypeError) as e:
             u.log(f"  Event reasons failed: {e}")
             return part, {}
     with ThreadPoolExecutor(max_workers=2) as pool_:
-        done = list(pool_.map(one, [todo[k:k + 4] for k in range(0, len(todo), 4)]))
+        done = list(pool_.map(one, [todo[k:k + 2] for k in range(0, len(todo), 2)]))
     for part, got in done:
         for e in part:
             g = got.get(e["id"]) if isinstance(got, dict) else None
@@ -743,7 +758,7 @@ def build(u, feed, state, model=False):
 
     def ranked():
         rows = []
-        for ev in group(P, fr, [q[:2] for q in memo.get("same") or []]):
+        for ev in group(P, fr, [q[:2] for q in memo.get("joined") or []]):
             if not about_ai(ev):
                 continue
             total, pts, voices = score(ev, now)
