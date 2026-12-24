@@ -2,7 +2,8 @@ name: Update AI news
 
 on:
   schedule:
-    # GitHub starts only some of these, so it is asked often; scripts/plan_run.py decides what each run does:
+    # GitHub starts only some of these, so each run also books the next one (the job "next" below) and these are the
+    # backup that gets it going again. scripts/plan_run.py decides what each run does:
     # a write-up by the AI model (every 6 hours or so), new stories and ranking (every 2 hours or so), or nothing
     - cron: "11,41 * * * *"
   workflow_dispatch:          # lets you run it by hand from the Actions tab
@@ -10,6 +11,9 @@ on:
       mode:
         description: "normal, fresh (new stories, Reddit, X and ranking without the AI model), frontier (only the frontier models and What AI is solving), voices (only What AI leaders say), notes (fill in Built with AI notes and release showcases for stories already on the site), daily (Reddit and X posts), reddit (only the Reddit posts), x (only the X posts), images, collect or apply"
         default: normal
+      by:
+        description: "leave empty (set when a run was booked by the one before: scripts/plan_run.py then picks the mode)"
+        default: ""
       probe:
         description: "only for mode probe or release_probe: model names to check, comma separated"
         default: ""
@@ -17,14 +21,13 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: update-feed
-  cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 65
+    concurrency:   # one update at a time; a booked next run that is only waiting does not hold the others up
+      group: update-feed
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +35,7 @@ jobs:
       - name: What is due
         id: plan
         env:
-          ASKED: ${{ inputs.mode }}
+          ASKED: ${{ !inputs.by && inputs.mode || '' }}
         run: |
           if [ -n "$ASKED" ]; then echo "mode=$ASKED" >> "$GITHUB_OUTPUT"
           else python3 scripts/plan_run.py | tee -a "$GITHUB_OUTPUT"; fi
@@ -94,3 +97,46 @@ jobs:
       - name: Check and publish
         if: steps.plan.outputs.mode != 'skip'
         run: bash scripts/publish.sh
+
+  # Is a next run booked already? Then this one leaves it at that, so there is only ever one waiting.
+  book:
+    needs: update
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      free: ${{ steps.look.outputs.free }}
+      at: ${{ steps.look.outputs.at }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/runs?status=waiting" --jq '[.workflow_runs[]|select(.id != '"$GITHUB_RUN_ID"')]|length')
+          echo "$n waiting"
+          echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          [ "$n" = 0 ] && echo "free=yes" >> "$GITHUB_OUTPUT" || true
+
+  # The environment "pause" (repository settings) has a wait timer: GitHub holds this job that long, on no machine,
+  # and then it starts the next update.
+  next:
+    needs: book
+    if: ${{ !cancelled() && needs.book.outputs.free == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: pause
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BOOKED: ${{ needs.book.outputs.at }}
+        run: |
+          waited=$(( $(date +%s) - ${BOOKED:-0} ))
+          if [ -z "$BOOKED" ] || [ "$waited" -lt 1800 ]; then  # never a loop without a pause
+            echo "::warning::The environment 'pause' has no wait timer, so the next update is left to the schedule."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/dispatches" -f ref=main -f "inputs[by]=timer"

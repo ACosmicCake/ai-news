@@ -419,6 +419,8 @@ details.wd summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sof
 .nxt{margin-top:22px}
 #fresh{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;min-height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);box-shadow:0 4px 16px rgba(0,0,0,.28);cursor:pointer}#fresh[hidden]{display:none}
 .pos{white-space:nowrap}
+.cps.pj{flex-wrap:wrap;overflow:visible;margin:0 0 18px}
+.lst .evl small b{display:inline;font:inherit;font-weight:600;color:inherit;margin:0}
 </style>
 </head>
 <body>
@@ -1288,6 +1290,8 @@ function todayView(){
  h+=`<div class="done"${n?'':' style="margin-top:0;border-top:0;padding-top:0"'}><b>${n?'You’re caught up':'Nothing big '+esc(sinceText())}</b><span>News updated ${esc(ago(td.generated))}.</span></div>`;
  if(old.length)h+=hd('Still going')+`<ul class="lst ev">${old.map(evLine).join('')}</ul>`;
  if(low.length)h+=hd('Smaller news')+`<ul class="lst ev">${low.map(evLine).join('')}</ul>`;
+ const pj=td.events.filter(e=>e.pool&&e.kind==='made'&&!on.includes(e)&&!low.includes(e)).slice(0,8);
+ if(pj.length)h+=hd('More projects, by model')+`<div class="cps pj">${pj.map(e=>{const k=list0(e.m)[0];return `<a class="cp" href="${evHref(e)}" style="--c:${fr.by[k]?mCol(fr.by[k]):`var(--m${(td.models[k]||{}).mo||'text'})`}">${esc(mName({n:(td.models[k]||fr.by[k]||{n:e.t0||k}).n}))} · ${e.n}</a>`}).join('')}</div>`;
  return h+`<div class="go4"><a href="#/models"><b>Models</b>What each can do, and where it breaks</a><a href="#/solved"><b>Solved</b>Problems AI is solving</a><a href="#/people"><b>People</b>What AI leaders say</a><a href="#/feed"><b>Feed</b>Everything, newest too</a></div>`;
 }
 const quote=(id,label,c)=>{const o=id&&evPost(id);if(!o)return '';const who=whoOf(o)||siteOf(o);

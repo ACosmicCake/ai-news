@@ -25,7 +25,7 @@
   {"id": "srinivas", "n": "Aravind Srinivas", "r": "CEO, Perplexity", "group": "labs", "x": "AravSrinivas"},
   {"id": "wang", "n": "Alexandr Wang", "r": "Chief AI Officer, Meta", "group": "labs", "x": "alexandr_wang", "names": ["Alexandr Wang"]},
   {"id": "liang", "n": "Liang Wenfeng", "r": "CEO, DeepSeek", "group": "labs", "names": ["Liang Wenfeng"]},
-  {"id": "clark", "n": "Jack Clark", "r": "Co-founder, Anthropic (Import AI)", "group": "labs", "x": "jackclarkSF", "feeds": ["https://importai.substack.com/feed"], "names": ["Jack Clark"]},
+  {"id": "clark", "n": "Jack Clark", "r": "Co-founder, Anthropic (Import AI)", "group": "labs", "x": "jackclarkSF", "feeds": ["https://jack-clark.net/feed/"], "names": ["Jack Clark"]},
 
   {"id": "karpathy", "n": "Andrej Karpathy", "r": "Eureka Labs, ex-OpenAI and Tesla", "group": "research", "x": "karpathy", "feeds": ["https://karpathy.bearblog.dev/feed/"]},
   {"id": "hinton", "n": "Geoffrey Hinton", "r": "Nobel laureate, University of Toronto", "group": "research", "x": "geoffreyhinton"},
@@ -46,7 +46,7 @@
   {"id": "marcus", "n": "Gary Marcus", "r": "Author, AI skeptic", "group": "safety", "x": "GaryMarcus", "feeds": ["https://garymarcus.substack.com/feed"], "names": ["Gary Marcus"]},
   {"id": "yudkowsky", "n": "Eliezer Yudkowsky", "r": "MIRI", "group": "safety", "x": "ESYudkowsky"},
   {"id": "toner", "n": "Helen Toner", "r": "CSET, Georgetown", "group": "safety", "x": "hlntnr", "feeds": ["https://helentoner.substack.com/feed"], "names": ["Helen Toner"]},
-  {"id": "zvi", "n": "Zvi Mowshowitz", "r": "Don't Worry About the Vase", "group": "safety", "x": "TheZvi", "feeds": ["https://thezvi.substack.com/feed"], "names": ["Zvi"]},
+  {"id": "zvi", "n": "Zvi Mowshowitz", "r": "Don't Worry About the Vase", "group": "safety", "x": "TheZvi", "feeds": ["https://thezvi.wordpress.com/feed/"], "names": ["Zvi"]},
   {"id": "leike", "n": "Jan Leike", "r": "Alignment, Anthropic", "group": "safety", "x": "janleike", "names": ["Jan Leike"]},
   {"id": "mitchell", "n": "Melanie Mitchell", "r": "Santa Fe Institute", "group": "safety", "x": "MelMitchell1", "names": ["Melanie Mitchell"]},
   {"id": "gebru", "n": "Timnit Gebru", "r": "DAIR Institute", "group": "safety", "x": "timnitGebru", "names": ["Gebru"]},

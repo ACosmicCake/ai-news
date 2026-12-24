@@ -227,7 +227,8 @@ another computer needs the old app uninstalled first. `assembleDebug` makes a te
   `AI_API_BASE` to its URL.
 - **Sources:** edit `config/sources.json`. Sources that fail are skipped and listed under
   "Sources and status" at the bottom of the website.
-- **How often:** edit the `cron` lines in `.github/workflows/update.yml`.
+- **How often:** each run books the next one through the environment `pause` (repository Settings → Environments), whose
+  wait timer is the time between updates in minutes. The `cron` line in `.github/workflows/update.yml` is the backup.
 - **People on Voices:** edit `config/people.json` (see its `_help`).
 - **Frontier models and What AI is solving:** edit `config/frontier.json` (see its `_help`): models to
   always follow or never follow, the makers' and resellers' account names, subreddits per kind of model,

@@ -9,6 +9,7 @@ Environment:
 """
 import base64
 import hashlib
+import html
 import io
 import json
 import math
@@ -195,6 +196,36 @@ def get(url, name, **kw):
         return None
 
 
+RELAY = {"n": 0, "off": False}
+
+
+def relayed(url, name):
+    """A feed whose site turns away GitHub's servers (Substack does, by address), read through rss2json instead.
+    The Reddit feeds need that service more, so this asks at most 12 times a run and stops at the first refusal."""
+    if RELAY["off"] or RELAY["n"] >= 12:
+        return None
+    RELAY["n"] += 1
+    try:
+        r = HTTP.get("https://api.rss2json.com/v1/api.json", params={"rss_url": url}, timeout=25)
+        j = r.json()
+    except (requests.RequestException, ValueError):
+        return None
+    if not isinstance(j, dict) or j.get("status") != "ok":
+        RELAY["off"] = r.status_code == 429
+        return None
+    out = feedparser.FeedParserDict(feed=feedparser.FeedParserDict(title=(j.get("feed") or {}).get("title") or ""), entries=[])
+    for i in j.get("items") or []:
+        at = parse_time(i.get("pubDate"))
+        if at and i.get("link"):
+            out.entries.append(feedparser.FeedParserDict(
+                title=html.unescape(str(i.get("title") or "")), link=i["link"], published_parsed=at.timetuple(),
+                summary=i.get("description") or "", content=[{"value": i.get("content") or ""}] if i.get("content") else []))
+    if out.entries:
+        status.pop(name, None)
+        return out
+    return None
+
+
 def ok(name, n):
     status[name] = f"ok: {n} new"
 
@@ -209,9 +240,9 @@ def cand(url, title, text, source, hint, date, **extra):
 def from_feed(cfg, since):
     name = cfg["name"]
     r = get(cfg["url"], name)
-    if r is None:
+    parsed = feedparser.parse(r.content) if r is not None else relayed(cfg["url"], name) if "403" in status.get(name, "") else None
+    if parsed is None:
         return []
-    parsed = feedparser.parse(r.content)
     if not parsed.entries:
         status[name] = "failed: no entries"
         return []
@@ -340,7 +371,51 @@ def youtube(cfg, since, cache):
         cid = cache[handle] = m.group(1)
     items = from_feed({"name": name, "url": f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}",
                        "hint": cfg.get("hint", ""), "talk": cfg.get("talk")}, since)
+    if status.get(name, "").startswith("failed"):  # YouTube often refuses its feeds to GitHub's servers, not its pages
+        items = youtube_page(cfg, name, since, cid)
     return [c for c in items if "/shorts/" not in c["url"] and "#short" not in c["title"].lower()]  # no Shorts
+
+
+def youtube_page(cfg, name, since, cid=""):
+    """A channel's newest videos, read from its page. The page gives ages ('1d ago'), not dates."""
+    r = get(f"https://www.youtube.com/{'channel/' + cid if cid else '@' + cfg['handle']}/videos", name, cookies={"CONSENT": "YES+1"}, headers={"Accept-Language": "en"})
+    m = YT_DATA_RE.search(r.text) if r is not None else None
+    try:
+        data = json.loads(m.group(1)) if m else None
+    except ValueError:
+        data = None
+    if data is None:
+        if r is not None:
+            status[name] = "failed: channel page changed"
+        return []
+    found = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            v = o.get("lockupViewModel")
+            if isinstance(v, dict) and re.fullmatch(r"[\w-]{11}", str(v.get("contentId") or "")):
+                meta = json.dumps(v.get("metadata") or {})
+                title = (((v.get("metadata") or {}).get("lockupMetadataViewModel") or {}).get("title") or {}).get("content")
+                ago = re.search(r'"(\d+) (minute|hour|day|week)s? ago"', meta)
+                if title and ago:
+                    found.append((v["contentId"], title, int(ago.group(1)), ago.group(2)))
+            for x in o.values():
+                walk(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    walk(data)
+    out = []
+    for vid, title, n, unit in found[:15]:
+        at = NOW - n * {"minute": timedelta(minutes=1), "hour": timedelta(hours=1), "day": timedelta(days=1), "week": timedelta(days=7)}[unit]
+        if at >= since:
+            out.append(cand(f"https://www.youtube.com/watch?v={vid}", title, "", name, cfg.get("hint", ""), at, yt=vid, img=None,
+                            talk=bool(cfg.get("talk"))))
+    if "lockupViewModel" in m.group(1):  # none new is fine; no list at all means the page changed
+        ok(name, len(out))
+    else:
+        status[name] = "failed: no videos on the channel page"
+    return out
 
 
 def bluesky(handle, since):
@@ -3680,9 +3755,9 @@ def voice_feed(p, url, since):
     """A person's blog or podcast posts since 'since'."""
     name = f"Voices · {p['n']}"
     r = get(url, name, timeout=20, headers={"User-Agent": "Mozilla/5.0 (ai-news voices)"})
-    if r is None:
+    d = feedparser.parse(r.content) if r is not None else relayed(url, name) if "403" in status.get(name, "") else None
+    if d is None:
         return []
-    d = feedparser.parse(r.content)
     out = []
     for e in d.entries[:20]:
         when = entry_time(e)

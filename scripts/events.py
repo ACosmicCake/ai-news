@@ -288,6 +288,17 @@ def maker_of(p, fr_by):
     return hits.pop() if len(hits) == 1 else ""
 
 
+def other_company(p, q):
+    """Two headlines that open with different names, neither of which the other text mentions: "LG to deploy training
+    robots" is not "Figure's 400 robots share lessons"."""
+    def who(r):
+        m = re.match(r"([A-Z][\w&.-]+?)(?:['’]s)?(?= )", r["t"]) if r["src"] == "news" else None
+        w = m.group(1) if m else ""
+        return "" if w.lower() in STOP or w.lower() in ("ai", "new", "the", "how", "why", "open", "chinese", "robot", "robots", "humanoid", "researchers", "user", "users") else w
+    a, b = who(p), who(q)
+    return bool(a and b and a.lower() != b.lower() and a.lower() not in q["text"].lower() and b.lower() not in p["text"].lower())
+
+
 class Groups:
     def __init__(self):
         self.up = {}
@@ -383,7 +394,7 @@ def group(P, fr, same):
                 G.join(launch[ks[0]][0], launch[b][0])
     for p in P.values():  # "Moonshot AI launches cheaper, faster AI model" names only the maker
         if p["src"] == "news" and len(p["m"]) <= 1 and not p["launch"] and re.search(r"\b(?:launch|releas|unveil|introduc)\w*\b.*\bmodels?\b", p["t"], re.I):
-            near = [k for k in launch if (org := (fr_by[k].get("org") or "").lower()) and org in re.split(r"\b(?:launch|releas|unveil|introduc)", p["t"].lower())[0]
+            near = [] if re.search(r"\bmodels? (?:access|plans?|tiers?|subscriptions?|platforms?|apis?|marketplace)\b|\bpaid\b", p["t"], re.I) else [k for k in launch if (org := (fr_by[k].get("org") or "").lower()) and org in re.split(r"\b(?:launch|releas|unveil|introduc)", p["t"].lower())[0]
                     and abs((p["at"] - (when(fr_by[k].get("d")) or p["at"])).total_seconds()) < 1.5 * 86400]
             if near and len({family(k) for k in near}) == 1 and p["m"] <= set(near):
                 p["launch"] = near[0]
@@ -423,6 +434,8 @@ def group(P, fr, same):
                 continue
             if p["m"] and q["m"] and not p["m"] & q["m"]:
                 continue
+            if c < .6 and other_company(p, q):
+                continue
             if c >= .34 and sum(1 for w in v if w in V[o]) >= 3:
                 pairs.append((c, id_, o))
     # the closest pairs first; a group only grows by posts that are close to it on average, so chains don't run away
@@ -439,11 +452,13 @@ def group(P, fr, same):
             continue
         if c < .5 and close(members[a], members[b]) < .2:
             continue
+        if c < .6 and any(other_company(P[i], P[j]) for i in list(members[a])[:20] for j in list(members[b])[:20]):
+            continue
         G.join(a, b)
         r = G.find(a)
         members[r] = members.pop(a, set()) | members.pop(b, set()) | members.get(r, set())
     for a, b in same:
-        if a in P and b in P:
+        if a in P and b in P and not (P[a]["m"] and P[b]["m"] and not P[a]["m"] & P[b]["m"]):
             G.join(a, b)
     # one problem AI solved, by its name (two rare capitalised words: "Birch", "Swinnerton")
     named = defaultdict(list)
@@ -481,6 +496,14 @@ def group(P, fr, same):
 
 # ---------------------------------------------------------------- scoring
 
+ROBOT = re.compile(r"\b(?:robot(?:s|ics)?|humanoids?)\b", re.I)
+
+
+def on_robots(ev):
+    """Clearly about robots, and noticed: robotics is one of the fields the site follows, whoever filed the story."""
+    return len(ev) >= 2 and sum(bool(ROBOT.search(p["text"])) for p in ev) * 4 >= len(ev) * 3 and max(v for p in ev for v in [0, *p["h"].values()]) >= 1.2
+
+
 def kind_of(ev, fr_by):
     """What sort of event it is, from fixed rules on its strongest posts."""
     posts = sorted(ev, key=lambda p: -max(p["h"].values(), default=0))[:6]
@@ -490,7 +513,7 @@ def kind_of(ev, fr_by):
         return "release"
     if top.get("mn") and top.get("c") == "models" and RELEASE.search(top["t"]) and not FAILS.search(top["t"]):
         return "release" if (top.get("cov") or 1) >= 2 or top["m"] else "product"
-    if not FAILS.search(top["t"]) and (any(p["f"] for p in posts[:3]) or len(SOLVED.findall(head)) >= 2 and AI.search(head)
+    if not FAILS.search(top["t"] or top["x"][:200]) and (any(p["f"] for p in posts[:3]) or on_robots(ev) or len(SOLVED.findall(head)) >= 2 and AI.search(head)
                                        and re.search(r"conjecture|theorem|open problem|clinical trial|prize problem", head, re.I)):
         return "solved"
     votes = Counter(l for p in posts if not p["maker"] for l in p["lanes"].values() if l in ("made", "limits"))
@@ -571,6 +594,14 @@ def about_ai(ev):
     return any(p["m"] or p["f"] or p["src"] == "news" or AI.search(p["text"]) for p in ev)
 
 
+def shows_work(p):
+    """Something made with the model, not the news that it exists."""
+    if p["src"] == "news":
+        return p.get("c") == "uses" or bool(MADE.search(p["t"]))
+    lanes = {p["lanes"].get(k) for k in p["m"]} - {None}
+    return "made" in lanes or "limits" in lanes and p["src"] == "yt" or bool(MADE.search(p["t"] or p["x"][:300]))
+
+
 def showcases(rows, now, fr_by):
     """Projects too small to be an event of their own are shown together, one entry per model; so are complaints."""
     out, pools = [], defaultdict(list)
@@ -593,6 +624,9 @@ def showcases(rows, now, fr_by):
         if len(rs) < 3 or kind == "limits" and len({p["src"] for p in ev}) < 2:
             out += rs
             continue
+        same = {j for j, m in fr_by.items() if j == k or m.get("org") and m["org"] == fr_by[k].get("org") and re.findall(r"[\d.]+", j) == re.findall(r"[\d.]+", k)}
+        fit = [p for p in ev if (not p["m"] and p["src"] != "yt" or p["m"] & same) and (kind != "made" or shows_work(p))]
+        ev = fit if len(fit) >= 3 else ev  # not the tutorials and the films of another model that came along
         total, pts, voices = score(ev, now)
         out.append({"ev": ev, "kind": kind, "pts": pts, "voices": voices, "score": total * KIND_W[kind], "pool": k})
     return out
@@ -691,12 +725,15 @@ Write in English. Reply with only JSON: {"events": {"e1": {"t": "", "why": "", "
 def alike(a, b):
     """The model's word is not enough to join two groups: they must be the same kind of event (a launch is not the
     complaints about it) and share at least three telling words, names of makers and common AI words aside."""
+    ma, mb = ({k for p in r["ev"] for k in p["m"]} for r in (a, b))
+    if ma and mb and not ma & mb:
+        return False  # a launch of Gemini is not a launch of Kimi, however alike the words are
     if a["kind"] != b["kind"] and {a["kind"], b["kind"]} & {"release", "limits", "solved"}:
         return False
     def telling(r):
         top = sorted(r["ev"], key=lambda p: -max(p["h"].values(), default=0))[:4]
         return {w for p in top for w in words(p, ()) if len(w) > 3 and not COMMON.fullmatch(w)}
-    return len(telling(a) & telling(b)) >= 3
+    return len(telling(a) & telling(b)) >= 4
 
 
 def ask_model(u, rows, state, now):
@@ -714,9 +751,9 @@ def ask_model(u, rows, state, now):
             g = [g[0]] + [x for x in g[1:] if alike(top[int(g[0][1:])], top[int(x[1:])])]
             ids = [max(top[int(x[1:])]["ev"], key=lambda p: max(p["h"].values(), default=0))["id"] for x in g]
             pairs += [[ids[0], b, day] for b in ids[1:]]
-    old = [q for q in memo.get("joined") or [] if (when(q[2]) or now) > now - timedelta(days=DAYS)]
+    old = [q for q in memo.get("joins") or [] if (when(q[2]) or now) > now - timedelta(days=DAYS)]
     memo.pop("same", None)  # joined without the check above
-    memo["joined"] = old + [q for q in pairs if q[:2] not in [o[:2] for o in old]]
+    memo["joins"] = old + [q for q in pairs if q[:2] not in [o[:2] for o in old]]
     return bool(pairs)
 
 
@@ -758,7 +795,7 @@ def build(u, feed, state, model=False):
 
     def ranked():
         rows = []
-        for ev in group(P, fr, [q[:2] for q in memo.get("joined") or []]):
+        for ev in group(P, fr, [q[:2] for q in memo.get("joins") or []]):
             if not about_ai(ev):
                 continue
             total, pts, voices = score(ev, now)
@@ -777,7 +814,7 @@ def build(u, feed, state, model=False):
 
     old, notes, past = memo.get("known") or {}, memo.get("notes") or {}, memo.get("size") or {}
     used, out, by_id = set(), [], {}
-    for r in rows[:60]:
+    for r in rows[:60] + [r for r in rows[60:] if r.get("pool")]:
         ev, kind = r["ev"], r["kind"]
         id_ = f"{kind}-{r['pool']}" if r.get("pool") else ident(ev, {k: o for k, o in old.items() if k not in used and "-" not in k})
         if id_ in used:
@@ -791,8 +828,12 @@ def build(u, feed, state, model=False):
             was = score(same, now, 1e9)[0] if same else 0
             if was and size > was * 1.1:
                 hist = [[t, round(v * size / was, 2)] for t, v in hist]
-        before = [h[1] for h in hist if now - (when(h[0]) or now) >= timedelta(hours=4)]
-        grow = round(size / max(.5, before[0]), 2) if before else 0
+        before = [h for h in hist if now - (when(h[0]) or now) >= timedelta(hours=4)]
+        grow = size / max(.5, before[0][1]) if before else 0
+        if before:  # posts that were a day old by then no longer take off: a jump they'd explain is a regrouping
+            aged = [p for p in ev if p["at"] < (when(before[0][0]) or now) - timedelta(hours=24)]
+            grow = min(grow, 1.3 * size / max(.5, score(aged, now, 1e9)[0])) if aged else grow
+        grow = round(grow, 2)
         past[id_] = (hist + [[now.isoformat(timespec="minutes"), round(size, 2)]])[-14:]
         r.update(id=id_, grow=grow, size=size, score=r["score"] * (1 + min(.3, max(0, grow - 1) * .3)) if grow else r["score"])
         out.append(r)
@@ -812,6 +853,9 @@ def build(u, feed, state, model=False):
         for m in best["ms"]:
             mods[m] += 1
         picked.append(best)
+    for r in [r for r in rest if r.get("pool") and r["kind"] == "made"][:8]:  # Today links every model's projects, big or not
+        r["rank"], r["ms"] = r["score"], [r["pool"]]
+        picked.append(r)
 
     events, posts = [], {}
     for r in picked:
@@ -838,7 +882,7 @@ def build(u, feed, state, model=False):
              "from": min(p["at"] for p in ev).isoformat(timespec="minutes"), "lead": lead["id"], "demo": demo["id"] if demo else "",
              "for": good["id"] if good else "", "against": bad["id"] if bad else "", "m": list(dict.fromkeys(([r["pool"]] if name else sorted(lead["m"]) if len(lead["m"]) <= 2 else [])
                                        + [k for k, c in models.most_common(3) if c >= max(1, len(ev) * .3)]))[:3],
-             "p": [k for k, _ in Counter(p["pid"] for p in ev if p["pid"]).most_common(3)], "f": fields.most_common(1)[0][0] if fields else "",
+             "p": [k for k, _ in Counter(p["pid"] for p in ev if p["pid"]).most_common(3)], "f": fields.most_common(1)[0][0] if fields else "robots" if r["kind"] == "solved" and on_robots(ev) else "",
              "posts": [p["id"] for p in show], "pool": bool(name), "written": lead["src"] in ("news", "reddit", "hn")}
         if r["grow"] >= 1.4:
             e["grow"] = r["grow"]

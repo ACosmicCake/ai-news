@@ -278,7 +278,11 @@ WORK_RE = re.compile(r"\b(?:i|we) (?:made|turned|created|animated|recreated)\b|\
 TRIAL_RE = re.compile(r"\btest(?:s|ed|ing)?\b|\btried\b|compar\w+|same (?:prompt|\w+ story)|side[- ]by[- ]side|blind", re.I)
 
 
-def media_lane(title, name):
+INTRO_RE = re.compile(r"\b(?:just|finally) (?:shipped|dropped|launched|released)|need to know|tutorial|explained|\bin \d+ min|\bis here\b|"
+                      r"\breleased?\b|full course|step by step|\breviews?\b", re.I)
+
+
+def media_lane(title, name, mo="video"):
     """A video about a video, picture or sound model. 'Sailor Mars vs Sailor Mercury | Kling 4.5' is a film somebody
     made, not a comparison; 'Kling 4.5 is here' and 'How to make anime' are talk, not work."""
     versus = re.search(r"\bvs\.?\b|\bversus\b", title, re.I)
@@ -288,6 +292,8 @@ def media_lane(title, name):
         return "limits"
     if GUIDE_RE.search(title):
         return "says"
+    if mo == "audio" and not re.search(r"\b(?:song|cover|music|album|sings?|i (?:made|played|built)|we (?:made|built)|demos?)\b", title, re.I):
+        return "limits" if LIMIT_RE.search(title) else "says"  # a voice model: most videos describe it
     if versus or WORK_RE.search(title):
         return "made"
     return "limits" if LIMIT_RE.search(title) else "says" if U.TALK_RE.search(title) else "made"
@@ -308,8 +314,10 @@ def post(src, m_or_none, lane_text, has_media, **kw):
     else:
         lane = "says"
     if src == "yt" and (m_or_none or {}).get("mo") in MEDIA:
-        lane = media_lane(p.get("t") or "", clean_name(m_or_none["n"]))
+        lane = media_lane(p.get("t") or "", clean_name(m_or_none["n"]), m_or_none["mo"])
         kw.pop("lane", None)
+    elif src == "yt" and (kw.get("lane") or lane) == "made" and INTRO_RE.search(p.get("t") or ""):
+        kw["lane"] = "says"  # "Anthropic just shipped Opus 5.6" is about the launch, not something made with it
     p["lane"] = kw.get("lane") or lane
     if kw.get("lane"):
         p["lk"] = 1  # the lane was set on purpose (a Show HN, a repo); later runs keep it
@@ -332,7 +340,7 @@ def recheck(p, m, offs=None):
     under = re.search(r"under “(.{1,69})”$", str(p.get("by") or "")) if p.get("src") == "hnc" else None
     if under and not about(under.group(1), m) and not about(text, m):
         return None
-    if p.get("src") in ("story", "voice") or p.get("lk") and not (p["src"] == "yt" and m.get("mo") in MEDIA):
+    if p.get("src") in ("story", "voice") or p.get("lk") and p["src"] != "yt":
         return p
     q = post(p["src"], m, p.get("lt") or text, bool(p.get("md")),
              **{k: v for k, v in p.items() if k not in ("src", "lane", "md", "lt", "lk")})
@@ -1261,6 +1269,8 @@ def build(u, feed, state):
             for p in got:
                 if p["id"] in posts:  # keep the higher count and the lane rules of today
                     p["e"] = max(float(p.get("e") or 0), float(posts[p["id"]].get("e") or 0))
+                    if p.get("src") == "yt" and posts[p["id"]].get("at"):  # "1 day ago" is rounded: the first reading is the closest
+                        p["at"] = min(str(p["at"]), str(posts[p["id"]]["at"]))
                 posts[p["id"]] = p
             if okn:
                 s["checked"] = U.NOW.isoformat(timespec="minutes")
