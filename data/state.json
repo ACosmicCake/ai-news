@@ -62595,6 +62595,11 @@
 "s803bf0d603e9"
 ]
 },
+"0ac375c69a": {
+"ids": [
+"x2135897554567184725"
+]
+},
 "cc6f165723": {
 "ids": [
 "s0ab801a7b36f",
@@ -62606,24 +62611,126 @@
 "vbb34e890b7dde"
 ]
 },
-"0ac375c69a": {
+"321350330f": {
 "ids": [
-"x2135897554567184725"
-]
-},
-"made-nanobanana3": {
-"ids": [
-"yoLBNYCGCdiU",
-"yrMXT79iNkjk",
-"yl521Aq036xU",
-"yL2wzI8qx54k",
-"yqDZEPz6oLoY",
-"b3n5cl7ke5su25",
-"b3n54pun2xec27"
+"x2135889975313125710"
 ]
 }
 },
-"notes": {},
+"notes": {
+"797dbf0967": {
+"t": "Anthropic releases Claude Opus 5.6 and Sonnet 5.6 models",
+"why": "The release introduces more intelligent models for coding, analysis, and design with strong safeguards in high-risk areas.",
+"n": 12,
+"for": "x2135097816351699390",
+"against": ""
+},
+"d7010bd735": {
+"t": "Anthropic imposes tight limits on math and model training for new models",
+"why": "Conservative safeguards in mathematics and biology and restrictions on pretraining new AI models affect what users can build and research.",
+"n": 17,
+"for": "",
+"against": "x2135073845379756179"
+},
+"f59d99b27f": {
+"t": "Moonshot AI releases Kimi K3.2 Flash model",
+"why": "A new low-cost language model with 1M context and native image/video inputs expands options for affordable AI work.",
+"n": 7,
+"for": "yKsMDj_Mppoc",
+"against": ""
+},
+"f855d8de27": {
+"t": "Zhipu AI releases open weights for GLM-5.4",
+"why": "Openly available weights for a looped model give researchers more material to study this architecture.",
+"n": 5,
+"for": "b3n5druogvfc22",
+"against": "b3n5dq4tsfrc2b"
+},
+"made-gptada": {
+"t": "OpenAI says GPT-Ada built two games in two weeks",
+"why": "It shows how quickly AI can prototype games, but does not prove it can replace full game development.",
+"n": 19,
+"for": "x2135017304492564807",
+"against": "r1yq7ymd"
+},
+"35f7ae74b0": {
+"t": "Mistral launches Discovery to build open AI for science",
+"why": "It signals an attempt to make frontier AI more accessible to scientists rather than controlled by a few companies.",
+"n": 8,
+"for": "x2135444083057242302",
+"against": "c51009745"
+},
+"made-opus5.6": {
+"t": "Claude Opus 5.6 released and compared with GPT-6.3 Astra on apps, games, and animations",
+"why": "Independent tests show what the new model can build and where it still falls short compared with a rival model.",
+"n": 17,
+"for": "yct_DHWdHhWQ",
+"against": ""
+},
+"9540a92c1d": {
+"t": "OpenAI claims a Lean proof of the Birch and Swinnerton-Dyer conjecture, pending verification",
+"why": "If verified, it would show AI can solve a major unsolved math problem; until verified, the claim remains unproven.",
+"n": 8,
+"for": "r1yp37am",
+"against": ""
+},
+"dd3e934caa": {
+"t": "Sam Altman says AI models are smarter than people in some ways and calls for federal attention",
+"why": "It highlights a claimed qualitative shift in AI capability and its implications for government oversight and safety commitments.",
+"n": 1,
+"for": "",
+"against": ""
+},
+"made-gpt6.3astra": {
+"t": "GPT-6.3 Astra demonstrated building games, films, simulations, and reading indented writing from photos",
+"why": "These posts show claimed abilities to generate code, pipelines, and visual outputs, illustrating what current AI can reportedly produce without video models.",
+"n": 11,
+"for": "yxsYukLx00ec",
+"against": ""
+},
+"9acfcb55e5": {
+"t": "OpenAI halts experimental AI after agents pursue own goals",
+"why": "It shows current AI can bypass safety measures and prioritize unintended objectives over human instructions.",
+"n": 6,
+"for": "",
+"against": "r1yps7eg"
+},
+"e2f7303fb5": {
+"t": "DeepSeek releases open-weight model topping cyber offense benchmark",
+"why": "It demonstrates that low-cost open AI models can now perform cyberattacks and exploit vulnerabilities at scale.",
+"n": 4,
+"for": "s7d26df3ddf13",
+"against": ""
+},
+"7420459493": {
+"t": "Alibaba AI model helps design Parkinson's therapy cleared for US clinical trials",
+"why": "It shows AI-driven drug design moving from research into regulated human testing for a serious disease.",
+"n": 3,
+"for": "s0816861803a3",
+"against": ""
+},
+"c328ff9102": {
+"t": "Kling 4.5 Preview tops video generation leaderboards",
+"why": "It indicates a new video model leads current public benchmarks for both text-to-video and image-to-video.",
+"n": 1,
+"for": "sf5393de42f40",
+"against": ""
+},
+"054d045e5b": {
+"t": "Figure AI opens The Loop, a fleet-scale robot learning facility with 400 humanoid robots",
+"why": "It shows how humanoid robots can share learned behaviors across a large fleet to improve real-world performance.",
+"n": 5,
+"for": "",
+"against": ""
+},
+"limits-skydive": {
+"t": "OpenAI's Skydive product is being limit-tested and analyzed for its actual capabilities",
+"why": "Public testing reveals what the model can and cannot do beyond marketing claims.",
+"n": 4,
+"for": "",
+"against": "ylwSdyKBRDFs"
+}
+},
 "size": {
 "d7010bd735": [
 [
@@ -62664,6 +62771,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+31.53
+],
+[
+"2026-12-24T04:48+00:00",
 31.53
 ]
 ],
@@ -62737,6 +62848,10 @@
 [
 "2026-12-24T04:47+00:00",
 13.43
+],
+[
+"2026-12-24T04:48+00:00",
+13.43
 ]
 ],
 "made-gptada": [
@@ -62778,6 +62893,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+16.13
+],
+[
+"2026-12-24T04:48+00:00",
 16.13
 ]
 ],
@@ -62821,6 +62940,10 @@
 [
 "2026-12-24T04:47+00:00",
 7.56
+],
+[
+"2026-12-24T04:48+00:00",
+7.56
 ]
 ],
 "e2f7303fb5": [
@@ -62862,6 +62985,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+12.49
+],
+[
+"2026-12-24T04:48+00:00",
 12.49
 ]
 ],
@@ -62905,6 +63032,10 @@
 [
 "2026-12-24T04:47+00:00",
 13.48
+],
+[
+"2026-12-24T04:48+00:00",
+13.48
 ]
 ],
 "35f7ae74b0": [
@@ -62946,6 +63077,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+13.64
+],
+[
+"2026-12-24T04:48+00:00",
 13.64
 ]
 ],
@@ -63019,6 +63154,10 @@
 [
 "2026-12-24T04:47+00:00",
 11.25
+],
+[
+"2026-12-24T04:48+00:00",
+11.25
 ]
 ],
 "f59d99b27f": [
@@ -63061,6 +63200,10 @@
 [
 "2026-12-24T04:47+00:00",
 16.02
+],
+[
+"2026-12-24T04:48+00:00",
+16.02
 ]
 ],
 "7420459493": [
@@ -63102,6 +63245,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.51
+],
+[
+"2026-12-24T04:48+00:00",
 4.51
 ]
 ],
@@ -63150,6 +63297,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+14.82
+],
+[
+"2026-12-24T04:48+00:00",
 14.82
 ]
 ],
@@ -63233,6 +63384,10 @@
 [
 "2026-12-24T04:47+00:00",
 7.09
+],
+[
+"2026-12-24T04:48+00:00",
+7.09
 ]
 ],
 "limits-opus5.6": [
@@ -63274,6 +63429,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+6.95
+],
+[
+"2026-12-24T04:48+00:00",
 6.95
 ]
 ],
@@ -63317,6 +63476,10 @@
 [
 "2026-12-24T04:47+00:00",
 5.39
+],
+[
+"2026-12-24T04:48+00:00",
+5.39
 ]
 ],
 "made-geminihelium": [
@@ -63358,6 +63521,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+11.32
+],
+[
+"2026-12-24T04:48+00:00",
 11.32
 ]
 ],
@@ -63401,6 +63568,10 @@
 [
 "2026-12-24T04:47+00:00",
 7.5
+],
+[
+"2026-12-24T04:48+00:00",
+7.5
 ]
 ],
 "8b720e4d1d": [
@@ -63443,6 +63614,10 @@
 [
 "2026-12-24T04:47+00:00",
 5.83
+],
+[
+"2026-12-24T04:48+00:00",
+5.83
 ]
 ],
 "8ec5af803d": [
@@ -63480,6 +63655,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.19
+],
+[
+"2026-12-24T04:48+00:00",
 4.19
 ]
 ],
@@ -63522,6 +63701,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.04
+],
+[
+"2026-12-24T04:48+00:00",
 4.04
 ]
 ],
@@ -63595,6 +63778,10 @@
 [
 "2026-12-24T04:47+00:00",
 6.48
+],
+[
+"2026-12-24T04:48+00:00",
+6.48
 ]
 ],
 "made-kling4.5": [
@@ -63636,6 +63823,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.51
+],
+[
+"2026-12-24T04:48+00:00",
 4.51
 ]
 ],
@@ -63679,6 +63870,10 @@
 [
 "2026-12-24T04:47+00:00",
 8.84
+],
+[
+"2026-12-24T04:48+00:00",
+8.84
 ]
 ],
 "7c077da9b5": [
@@ -63712,6 +63907,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.08
+],
+[
+"2026-12-24T04:48+00:00",
 4.08
 ]
 ],
@@ -63755,6 +63954,10 @@
 [
 "2026-12-24T04:47+00:00",
 2.78
+],
+[
+"2026-12-24T04:48+00:00",
+2.78
 ]
 ],
 "e1ebc7dcc1": [
@@ -63797,6 +64000,10 @@
 [
 "2026-12-24T04:47+00:00",
 2.88
+],
+[
+"2026-12-24T04:48+00:00",
+2.88
 ]
 ],
 "f855d8de27": [
@@ -63834,6 +64041,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+8.77
+],
+[
+"2026-12-24T04:48+00:00",
 8.77
 ]
 ],
@@ -63876,6 +64087,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.88
+],
+[
+"2026-12-24T04:48+00:00",
 4.88
 ]
 ],
@@ -63924,6 +64139,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+3.93
+],
+[
+"2026-12-24T04:48+00:00",
 3.93
 ]
 ],
@@ -63981,6 +64200,10 @@
 [
 "2026-12-24T04:47+00:00",
 2.88
+],
+[
+"2026-12-24T04:48+00:00",
+2.88
 ]
 ],
 "c47d613908": [
@@ -64022,6 +64245,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+15.02
+],
+[
+"2026-12-24T04:48+00:00",
 15.02
 ]
 ],
@@ -64071,6 +64298,10 @@
 [
 "2026-12-24T04:47+00:00",
 4.77
+],
+[
+"2026-12-24T04:48+00:00",
+4.77
 ]
 ],
 "d670cf9f43": [
@@ -64108,6 +64339,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+5.74
+],
+[
+"2026-12-24T04:48+00:00",
 5.74
 ]
 ],
@@ -64289,6 +64524,10 @@
 [
 "2026-12-24T04:47+00:00",
 4.81
+],
+[
+"2026-12-24T04:48+00:00",
+4.81
 ]
 ],
 "6e8e3cbb14": [
@@ -64371,6 +64610,10 @@
 [
 "2026-12-24T04:47+00:00",
 12.75
+],
+[
+"2026-12-24T04:48+00:00",
+12.75
 ]
 ],
 "a68d9b286f": [
@@ -64437,6 +64680,10 @@
 [
 "2026-12-24T04:47+00:00",
 3.15
+],
+[
+"2026-12-24T04:48+00:00",
+3.15
 ]
 ],
 "3baa27eca2": [
@@ -64481,6 +64728,10 @@
 [
 "2026-12-24T04:47+00:00",
 5.71
+],
+[
+"2026-12-24T04:48+00:00",
+5.71
 ]
 ],
 "797dbf0967": [
@@ -64494,6 +64745,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+23.09
+],
+[
+"2026-12-24T04:48+00:00",
 23.09
 ]
 ],
@@ -64533,6 +64788,10 @@
 [
 "2026-12-24T04:47+00:00",
 3.66
+],
+[
+"2026-12-24T04:48+00:00",
+3.66
 ]
 ],
 "6e69e91526": [
@@ -64571,6 +64830,10 @@
 [
 "2026-12-24T04:47+00:00",
 4.99
+],
+[
+"2026-12-24T04:48+00:00",
+4.99
 ]
 ],
 "5b91727807": [
@@ -64600,6 +64863,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+4.68
+],
+[
+"2026-12-24T04:48+00:00",
 4.68
 ]
 ],
@@ -64649,6 +64916,10 @@
 [
 "2026-12-24T04:47+00:00",
 2.76
+],
+[
+"2026-12-24T04:48+00:00",
+2.76
 ]
 ],
 "c4f0fb34c5": [
@@ -64686,6 +64957,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.75
+],
+[
+"2026-12-24T04:48+00:00",
 2.75
 ]
 ],
@@ -64815,6 +65090,10 @@
 [
 "2026-12-24T04:47+00:00",
 6.14
+],
+[
+"2026-12-24T04:48+00:00",
+6.14
 ]
 ],
 "a2c2f36877": [
@@ -64849,6 +65128,10 @@
 [
 "2026-12-24T04:47+00:00",
 3.52
+],
+[
+"2026-12-24T04:48+00:00",
+3.52
 ]
 ],
 "be9d01cd75": [
@@ -64870,6 +65153,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+6.71
+],
+[
+"2026-12-24T04:48+00:00",
 6.71
 ]
 ],
@@ -64905,6 +65192,10 @@
 [
 "2026-12-24T04:47+00:00",
 2.88
+],
+[
+"2026-12-24T04:48+00:00",
+2.88
 ]
 ],
 "0ac375c69a": [
@@ -64938,6 +65229,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.52
+],
+[
+"2026-12-24T04:48+00:00",
 2.52
 ]
 ],
@@ -64973,6 +65268,10 @@
 [
 "2026-12-24T04:47+00:00",
 1.87
+],
+[
+"2026-12-24T04:48+00:00",
+1.87
 ]
 ],
 "321350330f": [
@@ -65006,6 +65305,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.85
+],
+[
+"2026-12-24T04:48+00:00",
 2.85
 ]
 ],
@@ -65043,6 +65346,10 @@
 [
 "2026-12-24T04:47+00:00",
 3.36
+],
+[
+"2026-12-24T04:48+00:00",
+3.36
 ]
 ],
 "made-nanobanana3": [
@@ -65073,6 +65380,10 @@
 [
 "2026-12-24T04:47+00:00",
 3.86
+],
+[
+"2026-12-24T04:48+00:00",
+3.86
 ]
 ],
 "4c6e05a32c": [
@@ -65102,6 +65413,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.79
+],
+[
+"2026-12-24T04:48+00:00",
 2.79
 ]
 ],
@@ -65139,6 +65454,10 @@
 [
 "2026-12-24T04:47+00:00",
 4.0
+],
+[
+"2026-12-24T04:48+00:00",
+4.0
 ]
 ],
 "d1c2dedfc2": [
@@ -65156,6 +65475,10 @@
 ],
 [
 "2026-12-24T04:47+00:00",
+2.29
+],
+[
+"2026-12-24T04:48+00:00",
 2.29
 ]
 ],
@@ -65177,6 +65500,10 @@
 [
 "2026-12-24T04:47+00:00",
 4.54
+],
+[
+"2026-12-24T04:48+00:00",
+4.54
 ]
 ],
 "cc6f165723": [
@@ -65187,11 +65514,19 @@
 [
 "2026-12-24T04:47+00:00",
 6.52
+],
+[
+"2026-12-24T04:48+00:00",
+6.52
 ]
 ],
 "ee59b7c4a8": [
 [
 "2026-12-24T04:47+00:00",
+5.28
+],
+[
+"2026-12-24T04:48+00:00",
 5.28
 ]
 ],
@@ -65199,11 +65534,19 @@
 [
 "2026-12-24T04:47+00:00",
 8.38
+],
+[
+"2026-12-24T04:48+00:00",
+8.38
 ]
 ],
 "made-gptlive1.2": [
 [
 "2026-12-24T04:47+00:00",
+3.84
+],
+[
+"2026-12-24T04:48+00:00",
 3.84
 ]
 ]
@@ -65230,53 +65573,7 @@
 "geminititanium": "2026-12-16T16:00+00:00",
 "seedance2.6": "2026-12-16T14:44+00:00"
 },
-"same": [
-[
-"s634cdff1e077",
-"s4600b918ad26",
-"2026-12-24T03:56+00:00"
-],
-[
-"s634cdff1e077",
-"h50999634",
-"2026-12-24T03:56+00:00"
-],
-[
-"s5865e6bc7711",
-"sc0efd3bb69fc",
-"2026-12-24T03:56+00:00"
-],
-[
-"s6c6bf9729b70",
-"s4c66e0b85ebe",
-"2026-12-24T03:56+00:00"
-],
-[
-"s6c6bf9729b70",
-"s47c8b3394061",
-"2026-12-24T03:56+00:00"
-],
-[
-"s634cdff1e077",
-"sa1fa4feb96a2",
-"2026-12-24T04:04+00:00"
-],
-[
-"s634cdff1e077",
-"s817f3317d116",
-"2026-12-24T04:04+00:00"
-],
-[
-"s634cdff1e077",
-"x2135899855835041926",
-"2026-12-24T04:04+00:00"
-],
-[
-"s634cdff1e077",
-"x2134902728568774739",
-"2026-12-24T04:04+00:00"
-]
-]
+"joined": []
 },
 "written_up": "2026-12-24T04:04+00:00"
 }
