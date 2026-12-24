@@ -21,7 +21,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
 import feedparser
 import requests
@@ -1754,6 +1754,7 @@ def page_info(url, render=False):
                 if u.startswith("https://") and re.search(r"\.(mp3|wav|ogg|m4a|flac|opus)(\?|$)", u, re.I):
                     add("audio", u)
                     break
+    shots = []
     for im in main.find_all("img"):
         src = im.get("src") or im.get("data-src") or ""
         if src.startswith("data:"):
@@ -1762,7 +1763,15 @@ def page_info(url, render=False):
         tiny = re.search(r"[-_=.?&](?:w|width)[-_=]?(\d{2,4})\b", src, re.I)
         if int(w) < 300 or (tiny and int(tiny.group(1)) < 300) or not good_pic(clean_img(src, base)):
             continue
-        add("img", clean_img(src, base))
+        u, a = clean_img(src, base), im.find_parent("a", href=True)
+        to = urlsplit(urljoin(base, a["href"])) if a else None
+        if to and to.netloc == urlsplit(base).netloc and to.path.rstrip("/") != urlsplit(base).path.rstrip("/") \
+                and not re.search(r"\.(?:png|jpe?g|webp|gif|avif)$", to.path, re.I):
+            continue  # the cover of another article on the site
+        if u not in seen_m:
+            seen_m.add(u)
+            shots.append({"t": "img", "u": u, "c": 1} if chart_on_page(im, u) else {"t": "img", "u": u})
+    media += sorted(shots, key=lambda m: not m.get("c"))[:8]  # charts sit far down the page: they keep their place
     yt = YT_RE.search(html_str)
     tw = TWEET_RE.search(html_str)
     links = []
@@ -1796,8 +1805,37 @@ or estimate a bar's height. If no picture shows benchmark results, reply {"bench
   number when the benchmark is a percentage or a 0-100 score, otherwise null. "compare": the best other model in the
   same chart with its number, like "GPT-5: 74.1", or "".
 - facts: [].
-Reply with only JSON: {"benchmarks": [{"name": "", "value": "", "pct": null, "compare": ""}], "facts": []}"""
-CHART_RE = re.compile(r"score|bench|perf|eval|result|chart|compar|leaderboard|metric|radar|table", re.I)
+- picture: the number of the picture you read them from (1 is the first), or null.
+Reply with only JSON: {"benchmarks": [{"name": "", "value": "", "pct": null, "compare": ""}], "facts": [], "picture": null}"""
+CHART_RE = re.compile(r"(?<![a-z])(?:bench|benchmark\w*|scores?|elo|evals?|evaluations?|leaderboards?|charts?|performance|perf|"
+                      r"[a-z]+bench|metrics?|radar|tables?|accuracy|win[-_ ]?rates?|pass@\d+)(?![a-z])", re.I)
+NOT_CHART_RE = re.compile(r"workbench|pric(?:e|es|ing)\b|architecture|kv[-_ ]?cache|screenshot|seating|time[-_ ]?table", re.I)
+
+
+def is_chart(url="", said=""):
+    """A benchmark chart or table, by its file name or by what the page says about it (alt text, caption). Many
+    makers' picture addresses are only a random id, so the words around the picture count as much as its name."""
+    name = unquote(urlsplit(url).path.rsplit("/", 1)[-1])
+    words = name + " " + (said or "")
+    return bool((CHART_RE.search(words) or re.search(r"(?<![a-z])results?(?![a-z])", name, re.I))
+                and not NOT_CHART_RE.search(words))
+
+
+def chart_on_page(im, url):
+    """Is this <img> a benchmark chart? Its name, alt text and caption decide; with none of those, the short title
+    right above it or the section it is in."""
+    fig = im.find_parent("figure")
+    cap = fig.find("figcaption") if fig else None
+    said = " ".join([im.get("alt") or "", cap.get_text(" ", strip=True)[:200] if cap else ""]).strip()
+    if is_chart(url, said):
+        return True
+    if said:
+        return False
+    head = im.find_previous(["h1", "h2", "h3", "h4"])
+    above = im.find_previous(string=lambda t: len(t.strip()) > 3)
+    title = (above or "").strip()
+    return bool((head and head.name != "h1" and is_chart("", head.get_text(" ", strip=True)[:80]))
+                or (len(title) <= 60 and is_chart("", title)))
 
 
 def as_data_url(url):
@@ -1817,10 +1855,11 @@ def as_data_url(url):
     return f"data:{kind};base64," + base64.b64encode(r.content).decode()
 
 
-def chart_scores(name, urls):
+def chart_scores(name, urls, charts=()):
     """Benchmark scores read from launch pictures, for releases that publish them only as a chart.
-    Returns (bench, picture url) or ([], None)."""
-    urls = sorted(dict.fromkeys(urls), key=lambda u: not CHART_RE.search(u))[:4]
+    charts: the addresses already known to be charts. Returns (bench, picture url or None) or ([], None)."""
+    known = lambda u: u in charts or is_chart(u)  # noqa: E731
+    urls = sorted(dict.fromkeys(urls), key=lambda u: not known(u))[:4]
     pics = [(u, d) for u in urls for d in [as_data_url(u)] if d][:3]
     log(f"  charts for {name}: downloaded {len(pics)} of {len(urls)} pictures ({', '.join(u.rsplit('/', 1)[-1][:40] for u, _ in pics)})")
     if not pics:
@@ -1839,7 +1878,13 @@ def chart_scores(name, urls):
         pct = b.get("pct")
         pct = float(pct) if isinstance(pct, (int, float)) and 0 <= pct <= 100 else None
         bench.append({"name": nm, "value": value, "pct": pct, "vs": str(b.get("compare") or "")[:70]})
-    return bench, (pics[0][0] if bench else None)
+    # the picture shown as "the chart" is the one the scores came from, never just the first one on the page
+    n = data.get("picture")
+    if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= len(pics):
+        pic = pics[n - 1][0]
+    else:
+        pic = pics[0][0] if len(pics) == 1 or known(pics[0][0]) else None
+    return bench, (pic if bench else None)
 
 
 def build_notes(title, summary, text):
@@ -1947,14 +1992,20 @@ def good_pic(url):
 
 def tidy_gal(gal):
     """Launch media without junk, charts first, at most 10."""
-    seen_, out = set(), []
+    seen_ = {}
     for m in gal or []:
-        if m["u"] in seen_ or (m["t"] == "img" and not good_pic(m["u"])):
+        if m["t"] == "img" and not good_pic(m["u"]):
             continue
-        seen_.add(m["u"])
-        out.append(m)
-    out.sort(key=lambda m: (m["t"] == "img", not (m["t"] == "img" and CHART_RE.search(m["u"]))))
-    return out[:10]
+        m = seen_.setdefault(m["u"], dict(m)) | m  # the same picture found twice keeps its chart mark
+        if m["t"] == "img" and not m.get("c") and is_chart(m["u"]):
+            m["c"] = 1
+        seen_[m["u"]] = m
+    return sorted(seen_.values(), key=lambda m: (not m.get("c"), m["t"] == "img"))[:10]
+
+
+def generic_name(name):
+    """'Moonshot AI model': a story about a maker, not a release that scores and pictures can be looked up for."""
+    return bool(re.search(r"\bmodels?$", name or "", re.I))
 
 
 def has_scores(text):
@@ -2034,10 +2085,17 @@ def hf_model_card(item):
     md = md[:150000] + ("\n\nEvaluation results listed in the card's metadata:\n" + front.group(1)[:20000]
                         if front and "model-index" in front.group(1) else "")
     media, base = [], f"https://huggingface.co/{repo}/resolve/main/"
-    for src in re.findall(r"!\[[^\]]*\]\(\s*([^)\s]+)", md) + re.findall(r"<img[^>]+src=[\"']([^\"']+)", md, re.I):
+    pics = [(src, alt) for alt, src in re.findall(r"!\[([^\]]*)\]\(\s*([^)\s]+)", md)]
+    for tag in re.findall(r"<img[^>]+>", md, re.I):
+        src, alt = (re.search(rf"\b{k}=[\"']([^\"']+)", tag, re.I) for k in ("src", "alt"))
+        if src:
+            pics.append((src.group(1), alt.group(1) if alt else ""))
+    for src, alt in pics:
         u = urljoin(base, src)
-        if u.startswith("https://") and not BADGE_RE.search(u) and {"t": "img", "u": u} not in media:
-            media.append({"t": "img", "u": u})
+        if u.startswith("https://") and not BADGE_RE.search(u) and u not in [m["u"] for m in media]:
+            media.append({"t": "img", "u": u, "c": 1} if is_chart(u, alt) else {"t": "img", "u": u})
+    media.sort(key=lambda m: not m.get("c"))
+    media = media[:8]
     for vid in YT_RE.findall(md):
         if {"t": "yt", "u": vid} not in media:
             media.append({"t": "yt", "u": vid})
@@ -2047,7 +2105,7 @@ def hf_model_card(item):
     text = re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t]+", " ", text))
     links = [(u, label[:80]) for label, u in re.findall(r"\[([^\]]*)\]\((https://[^)\s]+)\)", md)]
     links += [(u, "") for u in re.findall(r"<a[^>]+href=[\"'](https://[^\"']+)", md, re.I)]
-    return {"text": text[:150000], "media": media[:8], "links": links[:200], "img": None, "yt": None,
+    return {"text": text[:150000], "media": media[:10], "links": links[:200], "img": None, "yt": None,
             "tweet": None, "url": f"https://huggingface.co/{repo}"}
 
 
@@ -2220,6 +2278,8 @@ def merge_duplicates(items):
                     continue  # scores found for a name without a version may be another version's
                 if add and (k != "bench" or not have):
                     best[k] = (have + add)[:{"demos": 6, "gal": 10, "civ": 6, "apps": 3, "bench": 8, "facts": 4}[k]]
+                    if k == "gal":
+                        best[k] = tidy_gal(have + add)
                     if k == "bench":  # the scores keep saying where they came from
                         for f in ("bsrc", "bo", "bimg"):
                             if o.get(f) is not None:
@@ -2360,9 +2420,15 @@ def repair_model(i):
         pics += [m["u"] for m in i.get("gal", []) if m["t"] == "img" and not BADGE_RE.search(m["u"])]
         if pics and i.get("ctry2", 0) < 2:
             i["ctry2"] = i.get("ctry2", 0) + 1
-            bench, pic = chart_scores(i["mn"], pics)
+            charts = {m["u"] for m in [m for p_ in pages for m in p_.get("media", [])] + (i.get("gal") or []) if m.get("c")}
+            bench, pic = chart_scores(i["mn"], pics, charts)
             if bench:
-                i.update(bench=bench, bsrc=pic, bo=1, bimg=1)
+                i.update(bench=bench, bo=1)
+                i.pop("bimg", None)
+                if pic:
+                    i.update(bsrc=pic, bimg=1)
+                else:
+                    i["bsrc"] = next((p_["url"] for p_ in pages if official(p_["url"], i)), i["u"])
                 found += f" {len(bench)} benchmarks read from a launch chart"
             else:
                 found += f" (looked at {min(3, len(pics))} launch pictures: no readable scores)"
@@ -2474,7 +2540,7 @@ def repair(items, cfg):
             gal = i.get("gal") or []
             add = [{"t": "video", "u": v} for v in got["videos"] if {"t": "video", "u": v} not in gal]
             if add:
-                i["gal"] = (add + gal)[:10]  # the maker's own demo video
+                i["gal"] = tidy_gal(add + gal)  # the maker's own demo video
         if got and TWEET_RE.search(i["u"]):
             if got["link"] and not i.get("lk"):
                 i["lk"] = got["link"]
@@ -2509,8 +2575,39 @@ def repair(items, cfg):
             for k in ("dtry", "gtry", "rtry", "ctry"):
                 i.pop(k, None)
 
+    # 5a. the makers' own benchmark charts, for every release (scores found in the text do not replace the picture)
+    for i in items:
+        if i["c"] == "models" and generic_name(i.get("mn")) and (i.get("bench") or i.get("gal")):
+            for k in ("bench", "bsrc", "bo", "bimg", "facts", "gal"):  # they belong to some other model
+                i.pop(k, None)
+    has_chart = lambda i: any(m.get("c") for m in i.get("gal") or [])  # noqa: E731
+    look = [i for i in items if i["c"] == "models" and i.get("mn") and not generic_name(i["mn"])
+            and i.get("ct", 0) < (1 if has_chart(i) else 3)]
+    look.sort(key=lambda i: (i.get("ct", 0), -i["imp"]))
+    look = look[:40]
+
+    def find_charts(i):
+        i["ct"] = i.get("ct", 0) + 1
+        own = [u for u in (i.get("lk"), i["u"], None if i.get("bimg") else i.get("bsrc")) if u]
+        urls = [u for u in dict.fromkeys(own + [m.get("u") or "" for m in i.get("more") or []])
+                if u and official(u, i) and not any(h in u for h in NO_PAGE) and "arxiv.org" not in u]
+        got = []
+        for u in urls[:4]:
+            info = page_info(u, True)
+            if info and (u in own or names_model(info["text"][:30000], i["mn"])):
+                got += [m for m in info["media"] if m.get("c")]
+        if got:
+            i["gal"] = tidy_gal((i.get("gal") or []) + got)
+        if i.get("bimg") and has_chart(i) and not any(m.get("c") and m["u"] == i.get("bsrc") for m in i["gal"]):
+            for k in ("bo", "bimg", "bsrc", "ctry2", "rtry"):  # read from the wrong picture: read the chart again
+                i.pop(k, None)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(safe(find_charts), look))
+    if look:
+        log(f"  benchmark charts: looked at {len(look)} releases, {sum(1 for i in look if has_chart(i))} have one ({elapsed()})")
+
     # 5. releases: benchmarks, key facts and launch pictures from official pages
-    need = [i for i in items if i["c"] == "models" and i.get("mn") and i.get("rtry", 0) < 4
+    need = [i for i in items if i["c"] == "models" and i.get("mn") and not generic_name(i["mn"]) and i.get("rtry", 0) < 4
             and (not i.get("bench") or not i.get("bo") or not any(g["t"] == "img" for g in i.get("gal", [])))]
     for i in items:  # scores saved before their source was recorded get one more look for the maker's own page
         if i.get("bench") and "bsrc" not in i and i.get("rtry", 0) >= 4 and "oldb" not in i:
@@ -4699,7 +4796,7 @@ def main():
             had = i.get("gal", [])
             showcase(i, info)
             if had and i.get("gal") is not had:  # keep earlier images, add what was found now
-                i["gal"] = (had + [m for m in i["gal"] if m not in had])[:10]
+                i["gal"] = tidy_gal(had + i["gal"])
             if info and info["img"] and not i.get("img"):
                 i["img"] = info["img"]
             i["gtry"] = i.get("gtry", 0) + 1

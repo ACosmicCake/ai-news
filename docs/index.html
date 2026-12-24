@@ -421,6 +421,14 @@ details.wd summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sof
 .pos{white-space:nowrap}
 .cps.pj{flex-wrap:wrap;overflow:visible;margin:0 0 18px}
 .lst .evl small b{display:inline;font:inherit;font-weight:600;color:inherit;margin:0}
+.charts{margin-top:12px}
+.charts .shot img{height:240px;max-height:none;object-fit:cover;object-position:top left}
+.charts:not(.many) .shot img{height:auto;max-height:300px}
+.bmb{margin-top:14px}
+.tobm{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:600 14px/1 var(--sans);cursor:pointer}
+#bm{scroll-margin-top:var(--top)}
+.bench .bar i{background:var(--accent)}
+.bench .bl b{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -578,9 +586,13 @@ function why(i){
  return `<div>${rows.length?`<div class="why">${rows.map(r=>`<div class="wr"><span>${esc(r.label)}${r.show?` · <b style="font-family:var(--mono);font-weight:600">${esc(r.show)}</b>`:''}</span><span class="bar" style="--c:var(--accent)"><i style="width:${pc(r.v/max*100)}%"></i></span><b>+${r.v.toFixed(2)}</b></div>`).join('')}</div>`:'<p class="cempty">No outside signals yet: no Hacker News thread, no other outlet and no Reddit or X posts found for it. It ranks on age alone until some appear.</p>'}
 <div class="wsum"><span>Attention <b>${att.toFixed(2)}</b></span><span>Age <b>${Math.round(ageH(i))} h</b></span><span>Top now <b>${rankNow(i).toFixed(2)}</b></span><span>Rank <b>#${allRank}</b> of ${feed.items.length} stories</span><a href="#/sources">How ranking works</a></div></div>`;
 }
+// the maker's own benchmark charts and tables, as pictures
+const chartsOf=i=>[...new Set([i.bimg?i.bsrc:'',...(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='img'&&m.c).map(m=>m.u)])].filter(u=>/^https:\/\//.test(u||''));
+const chartRow=l=>l.length?`<div class="shots charts${l.length>1?' many':''}">${l.map((u,n)=>`<button type="button" class="shot" data-full="${esc(u)}" aria-label="View benchmark chart ${n+1} full size"><img alt="Benchmark chart ${n+1}" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" onerror="this.parentElement.remove()"></button>`).join('')}</div>`:'';
 // ---- what a story shows: real output, scores and facts, launch pictures, the post
 function bench(i){
  if(!Array.isArray(i.bench)||!i.bench.length)return'';
+ i={bench:i.bench.map(b=>({...b,vs:String(b.vs||'').split(', ').filter(x=>!/[:\s][–—-]\s*$/.test(x)).join(', ')}))};
  const bars=i.bench.filter(b=>typeof b.pct==='number').sort((a,b)=>b.pct-a.pct);
  const tiles=i.bench.filter(b=>typeof b.pct!=='number').sort((a,b)=>num(b.value)-num(a.value));
  const rival=b=>{const m=String(b.vs||'').match(/^(.{1,40}?)\s*[:\-–]\s*(\d+(?:\.\d+)?)\s*%/);return m?{n:m[1],p:+m[2]}:null};
@@ -603,7 +615,7 @@ function bskyTile(v){
 function parts(i){
  const top=topVideo(i);
  const all=(Array.isArray(i.gal)?i.gal:[]).filter(m=>m.t==='yt'?/^[\w-]{11}$/.test(m.u)&&m.u!==top:/^https:\/\//.test(m.u));
- const shots=all.filter(m=>m.t==='img'&&m.u!==i.img&&!/[-_=.](?:w|width)[-_=]?(?:[1-9]\d|[12]\d\d)\b/i.test(m.u)&&!/shields\.io|camo\.githubusercontent|badge/i.test(m.u)).slice(0,6);
+ const shots=all.filter(m=>m.t==='img'&&!m.c&&m.u!==i.bsrc&&m.u!==i.img&&!/[-_=.](?:w|width)[-_=]?(?:[1-9]\d|[12]\d\d)\b/i.test(m.u)&&!/shields\.io|camo\.githubusercontent|badge/i.test(m.u)).slice(0,6);
  const vids=all.filter(m=>m.t==='yt'||m.t==='video').slice(0,6);
  const sounds=all.filter(m=>m.t==='audio').slice(0,6);
  const tests=(Array.isArray(i.demos)?i.demos:[]).filter(v=>v.id?/^[\w-]{11}$/.test(v.id)&&v.id!==top:/^https:\/\/bsky\.app\//.test(v.bs||'')).slice(0,6);
@@ -618,12 +630,13 @@ function parts(i){
   if(apps.length)h+=`<div class="show"><p>Try it yourself</p><div class="acts">${apps.map(a=>`<a class="act" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.n)} ↗</a>`).join('')}</div></div>`;
   out.push({k:'out',label:nOut?'Real output':'Try it',n:nOut||apps.length,html:h})}
  const facts=Array.isArray(i.facts)?i.facts.filter(Boolean):[];
- if((i.bench&&i.bench.length)||facts.length){
+ const ch=chartsOf(i);
+ if((i.bench&&i.bench.length)||facts.length||ch.length){
   let host='';try{host=safe(i.bsrc)?new URL(i.bsrc).hostname.replace(/^www\./,''):''}catch(e){}
-  const from=i.bimg&&host?`<p class="src">Read by AI from the maker's chart below. Tap it to check the numbers.</p><button type="button" class="shot" style="margin-top:8px" data-full="${esc(i.bsrc)}" aria-label="View the benchmark chart full size"><img alt="Benchmark chart" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.bsrc)}"></button>`:
+  const from=i.bimg&&host&&(i.bench||[]).length?`<p class="src">Read by AI from the maker's chart. Tap the chart to check the numbers.</p>`:
    host?`<p class="src">Scores from <a href="${esc(i.bsrc)}" target="_blank" rel="noopener">${esc(host)}</a>${i.bo?'':' (a news report, not the maker)'}</p>`:'';
-  out.push({k:'sc',label:i.bench&&i.bench.length?'Benchmarks and facts':'Key facts',n:(i.bench||[]).length||facts.length,
-   html:(facts.length?`<ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'')+bench(i)+from})}
+  out.push({k:'sc',label:(i.bench&&i.bench.length)||ch.length?(facts.length?'Benchmarks and facts':'Benchmarks'):'Key facts',n:(i.bench||[]).length||facts.length,
+   html:(facts.length?`<ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'')+bench(i)+(i.bench&&i.bench.length?from:'')+chartRow(ch)})}
  if(shots.length)out.push({k:'pic',label:'Launch pictures',n:shots.length,html:`<div class="shots${shots.length>1?' many':''}">${shots.map(m=>`<button type="button" class="shot" data-full="${esc(m.u)}" aria-label="View image full size"><img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(m.u)}" onload="if(this.naturalWidth<300)this.parentElement.remove()" onerror="this.parentElement.remove()"></button>`).join('')}</div>`});
  if(i.q&&i.c!=='uses')out.push({k:'post',label:'The post',n:0,html:`<blockquote>${esc(i.q)}</blockquote>`});
  return out;
@@ -1056,16 +1069,26 @@ function modelsView(mo){
 }
 const ver=k=>{const m=k.match(/\d+(?:\.\d+)*/);return m?m[0].split('.').map(Number):[]};
 const vcmp=(a,b)=>{for(let n=0;n<Math.max(a.length,b.length);n++){const d=(a[n]||0)-(b[n]||0);if(d)return d}return 0};
+// scores and charts from every story about this very model: the launch post, the maker's blog, the press
+function modelBench(m){
+ const r=modelRes.find(x=>x.k===m.k),l=feed.items.filter(i=>i.mn&&(i.id===m.sid||(r&&r.sure&&r.sure.test(nrm(i.mn)))));
+ const n=i=>(i.bo?100:0)+(i.bench||[]).filter(b=>b.vs).length*3+(i.bench||[]).length,best=l.filter(i=>(i.bench||[]).length).sort((a,b)=>n(b)-n(a))[0];
+ // one story's charts, not all of them: two of a maker's pages carry the same table at different addresses
+ const charts=l.map(i=>[chartsOf(i),i]).sort((a,b)=>b[0].length-a[0].length||n(b[1])-n(a[1]))[0];
+ return {best,charts:charts?charts[0].slice(0,8):[]};
+}
 function modelView(k,lane){
  const m=fr.by[k];if(!m)return fr.state==='ok'?empty('This model is not followed any more.','<a href="#/models">All models</a>'):loading();
- const ps=postsOf(k),L={made:[],limits:[],says:[],news:[]};for(const o of ps)(L[laneOf(o,k)]||L.says).push(o);
+ const bm=modelBench(m),ps=postsOf(k),L={made:[],limits:[],says:[],news:[]};for(const o of ps)(L[laneOf(o,k)]||L.says).push(o);
  for(const l in L)L[l].sort(st.sort==='new'?byNew:byWeek);
  if(!L[lane]||!L[lane].length)lane=L[lane]&&route0.lane?lane:['made','limits','says','news'].find(l=>L[l].length)||'made';
  const visual=['image','video','3d','audio','robotics'].includes(m.mo),l=L[lane],lim=st.shown>30?st.shown:lane==='made'&&visual?12:8;
- let h=`<div class="hero"><div><h2>${esc(m.n)}</h2><div class="mt2">${esc(modelMeta(m))}</div></div>${folBtn('m',k,mName(m))}</div>`;
+ let h=`<div class="hero"><div><h2>${esc(m.n)}</h2><div class="mt2">${esc(modelMeta(m))}</div>${bm.best||bm.charts.length?`<button type="button" class="tobm" data-act="tobm">Benchmarks ↓</button>`:''}</div>${folBtn('m',k,mName(m))}</div>`;
  h+=`<nav class="tabs" aria-label="Posts about ${esc(m.n)}">${[['made','Made'],['limits','Breaks'],['says','Says'],['news','News']].map(([x,n])=>`<a data-rep href="#/m/${enc(k)}/${x}" aria-current="${x===lane}"${L[x].length?'':' class="none"'}>${n} <b>${L[x].length}</b></a>`).join('')}</nav>`;
  h+=!l.length?empty('Nothing here yet.','The searches for this model run every few hours.'):lane==='made'&&visual?`<div class="tls">${l.slice(0,lim).map(o=>tile(o)).join('')}</div>`:rows(l.slice(0,lim),{m:k,nolab:lane!=='limits'});
  if(l.length>lim)h+=`<div class="morebtn"><button type="button" data-act="all">Show all ${l.length}</button></div>`;
+ if(bm.best||bm.charts.length){const b=bm.best;
+  h+=`<section id="bm">${hd('Benchmarks',b?'#/p/s'+esc(b.id):'',b?'The story':'')}${chartRow(bm.charts)}${b?`<div class="bmb">${bench(b)}</div><p class="src">${b.bimg?"Read by AI from the maker's chart. Tap the chart to check the numbers.":b.bo?"Scores from the maker's page.":'Scores from a news report, not the maker.'}</p>`:''}</section>`}
  // connected: the rest of the site, seen from this model
  const same=fr.models.filter(x=>x.mo===m.mo&&x.k!==k),fam=x=>x.k.replace(/\d+(?:\.\d+)*/,'#'),old=fr.models.filter(x=>x.k!==k&&fam(x)===fam(m)).sort((a,b)=>vcmp(ver(b.k),ver(a.k)));
  const pc={};for(const o of ps)for(const p of o.pp)pc[p]=(pc[p]||0)+1;
@@ -1407,7 +1430,7 @@ const ACT={
  follow(b){const on=follow(b.dataset.ty,b.dataset.id,b.dataset.n);b.setAttribute('aria-pressed',on);if(b.classList.contains('ibt'))b.classList.toggle('on',on);else b.querySelector('span').textContent=on?'Following':'Follow'},
  more(){st.shown+=30;render(1)},all(){st.shown=400;render(1)},
  src(b){st.src=b.dataset.id;st.shown=30;$('#sr').innerHTML=searchBody($('#q').value)},
- zoom(b){openViewer(b.dataset.u)},reload(){location.reload()},alerts(){try{window.AINewsApp.openSettings()}catch(e){}},
+ zoom(b){openViewer(b.dataset.u)},tobm(){const s=$('#bm');if(s)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},reload(){location.reload()},alerts(){try{window.AINewsApp.openSettings()}catch(e){}},
  unpin(b){rdUnpin(b.dataset.id)},cm(b){if(!getSelection().toString())b.classList.toggle('full')},
  tw(b){const u=b.dataset.u,box=document.createElement('div');b.replaceWith(box);const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   box.innerHTML=`<div class="tw"><blockquote class="twitter-tweet" data-dnt="true" data-theme="${dark?'dark':'light'}"><a href="${esc(u)}">Loading post…</a></blockquote></div>`;
