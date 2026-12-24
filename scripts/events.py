@@ -49,6 +49,7 @@ FAILS = re.compile(r"\b(fail(?:s|ed|ure)?|can.?t|cannot|won.?t|refus\w*|block(?:
 SOLVED = re.compile(r"\b(conjecture|theorem|proofs?|proved?|proves|disprove[ds]?|solved?|solves|breakthrough|discover(?:s|ed|y|ies)|cures?|"
                     r"open problem|counterexample|first[- ]ever|clinical trial)\b", re.I)
 RELEASE = re.compile(r"\b(introduc\w+|announc\w+|releas\w+|launch\w*|unveil\w*|now available|is (?:here|out)|weights|meet|preview)\b", re.I)
+ANNOUNCE = re.compile(r"\b(introducing|announcing|meet|(?:is|are) (?:here|out)|we.re (?:launching|releasing))\b", re.I)
 PRODUCT = re.compile(r"\b(pricing|price|tier|plans?|subscription|app for|beta|integrat\w*|partner\w*|now (?:in|on)|rolls? out|rolling out|"
                      r"feature|upgrade|you can now|for (?:enterprise|teams|business|financial)|memories|logins?|gift|iphone|ipad|office)\b", re.I)
 TOOL = re.compile(r"^(?:show hn|launch hn)\b|\b(library|sdk|cli|framework|plugin|component|wrapper|engine|open[- ]source (?:alternative|tool)|self-hosted)\b", re.I)
@@ -301,6 +302,20 @@ class Groups:
             self.up[max(a, b)] = min(a, b)
 
 
+def settle_dates(P, fr, memo):
+    """When each model came out. The date in frontier.json moves with the newest story about the model, so the maker's
+    own first announcement decides, and a date once found never moves later."""
+    phrases, dates = phrases_of(fr), memo.setdefault("dates", {})
+    for m in fr.get("models") or []:
+        k = m["k"]
+        said = [p["at"] for p in P.values() if p["maker"] and k in p["m"] and ANNOUNCE.search(p["t"] or p["x"][:150])
+                and any(w in norm(p["t"] or p["x"][:150]) for w in phrases[k])]
+        days = [d for d in (when(m.get("d")), when(dates.get(k)), min(said, default=None)) if d]
+        if days:
+            m["d"] = dates[k] = min(days).isoformat(timespec="minutes")
+    memo["dates"] = {m["k"]: dates[m["k"]] for m in fr.get("models") or [] if m["k"] in dates}
+
+
 def is_launch(p, fr_by, phrases):
     """The announcement of a model itself, not something about it: its name with a launch word, and no complaint."""
     head = p["t"] or p["x"][:150]
@@ -352,11 +367,22 @@ def group(P, fr, same):
             for k in p["m"]:
                 if k in launch and fr_by[k].get("d", "")[:10] == fr_by[p["launch"]].get("d", "")[:10] and fr_by[k].get("org") == fr_by[p["launch"]].get("org"):
                     launch[p["launch"]].append(launch[k][0])
+    def family(k):  # "Kimi K3.2" and "Kimi 3.2", or Opus and Sonnet 5.6: one maker, one version number, out together
+        m = fr_by[k]
+        return m.get("org"), tuple(re.findall(r"\d+(?:\.\d+)*", k))
+    fam = defaultdict(list)
+    for k in launch:
+        if family(k)[0] and family(k)[1]:
+            fam[family(k)].append(k)
+    for ks in fam.values():
+        for b in ks[1:]:
+            if abs((when(fr_by[ks[0]].get("d")) - when(fr_by[b].get("d"))).total_seconds()) < 3 * 86400:
+                G.join(launch[ks[0]][0], launch[b][0])
     for p in P.values():  # "Moonshot AI launches cheaper, faster AI model" names only the maker
         if p["src"] == "news" and len(p["m"]) <= 1 and not p["launch"] and re.search(r"\b(?:launch|releas|unveil|introduc)\w*\b.*\bmodels?\b", p["t"], re.I):
-            near = [k for k in launch if (org := (fr_by[k].get("org") or "").lower()) and org in p["t"].lower()
+            near = [k for k in launch if (org := (fr_by[k].get("org") or "").lower()) and org in re.split(r"\b(?:launch|releas|unveil|introduc)", p["t"].lower())[0]
                     and abs((p["at"] - (when(fr_by[k].get("d")) or p["at"])).total_seconds()) < 1.5 * 86400]
-            if len(near) == 1 and p["m"] <= set(near):
+            if near and len({family(k) for k in near}) == 1 and p["m"] <= set(near):
                 p["launch"] = near[0]
                 launch[near[0]].append(p["id"])
     for ids in launch.values():
@@ -459,7 +485,7 @@ def kind_of(ev, fr_by):
     top = posts[0]
     if sum(1 for p in ev if p["launch"]) >= max(1, len(ev) * .25):
         return "release"
-    if top.get("mn") and top.get("c") == "models" and RELEASE.search(head):
+    if top.get("mn") and top.get("c") == "models" and RELEASE.search(top["t"]) and not FAILS.search(top["t"]):
         return "release" if (top.get("cov") or 1) >= 2 or top["m"] else "product"
     if not FAILS.search(top["t"]) and (any(p["f"] for p in posts[:3]) or len(SOLVED.findall(head)) >= 2 and AI.search(head)
                                        and re.search(r"conjecture|theorem|open problem|clinical trial|prize problem", head, re.I)):
@@ -662,7 +688,7 @@ def ask_model(u, rows, state, now):
     memo = state.setdefault("events", {})
     top = [r for r in rows if not r.get("pool")][:45]
     ask = {f"g{n}": [text_line(p, 130) for p in sorted(r["ev"], key=lambda p: -max(p["h"].values(), default=0))[:3]] for n, r in enumerate(top)}
-    got = u.parse_json(u.chat(MERGE_PROMPT, json.dumps(ask, ensure_ascii=False), 3000))
+    got = u.parse_json(u.chat(MERGE_PROMPT, json.dumps(ask, ensure_ascii=False), 4000, think="low"))
     if not isinstance(got, dict):
         raise ValueError("the reply was not an object")
     pairs, day = [], now.isoformat(timespec="minutes")
@@ -680,14 +706,14 @@ def write_reasons(u, events, by_id, notes):
     todo = [e for e in events if not notes.get(e["id"]) or e["n"] >= 1.6 * notes[e["id"]].get("n", 1)]
     def one(part):
         ask = {e["id"]: {"kind": e["kind"], "posts": [{"id": p["id"], "by": p.get("an") or p["au"] or p.get("by") or "", "maker": bool(p["maker"]),
-                                                       "text": text_line({**p, "t": f"{p['t']} {p['x']}".strip()}, 320)} for p in by_id[e["id"]][:9]]} for e in part}
+                                                       "text": text_line({**p, "t": f"{p['t']} {p['x']}".strip()}, 260)} for p in by_id[e["id"]][:7]]} for e in part}
         try:
-            return part, u.parse_json(u.chat(WHY_PROMPT, json.dumps(ask, ensure_ascii=False), 5000))["events"]
+            return part, u.parse_json(u.chat(WHY_PROMPT, json.dumps(ask, ensure_ascii=False), 5000, think="low"))["events"]
         except (RuntimeError, ValueError, KeyError, TypeError) as e:
             u.log(f"  Event reasons failed: {e}")
             return part, {}
-    with ThreadPoolExecutor(max_workers=3) as pool_:
-        done = list(pool_.map(one, [todo[k:k + 5] for k in range(0, len(todo), 5)]))
+    with ThreadPoolExecutor(max_workers=2) as pool_:
+        done = list(pool_.map(one, [todo[k:k + 4] for k in range(0, len(todo), 4)]))
     for part, got in done:
         for e in part:
             g = got.get(e["id"]) if isinstance(got, dict) else None
@@ -707,6 +733,7 @@ def build(u, feed, state, model=False):
     add_heat(P, *normals(P))
     fr_by = {m["k"]: m for m in fr.get("models") or []}
     memo = state.setdefault("events", {})
+    settle_dates(P, fr, memo)
 
     def ranked():
         rows = []
@@ -793,7 +820,7 @@ def build(u, feed, state, model=False):
         by_id[r["id"]] = show
         posts.update({p["id"]: small(p) for p in show})
     if model:
-        write_reasons(u, [e for e in events if e["rank"] >= BAR * .6][:18], by_id, notes)
+        write_reasons(u, [e for e in events if e["rank"] >= BAR * .6][:16], by_id, notes)
     for e in events:
         n = notes.get(e["id"])
         if not n:

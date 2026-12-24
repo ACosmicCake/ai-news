@@ -24,7 +24,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +57,21 @@ jobs:
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: python scripts/update_feed.py && bash scripts/publish.sh
-      - name: Leave a half-finished first step behind
+      # its own step before the write-up, which uses up the free models' time
+      - name: Write why today's events matter
+        if: steps.plan.outputs.mode == 'normal'
+        timeout-minutes: 11
+        continue-on-error: true
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AI_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_API_BASE: ${{ vars.AI_API_BASE }}
+          RUN_MODE: events
+        run: |
+          git checkout -- docs data && git clean -fdq docs data
+          python scripts/update_feed.py && bash scripts/publish.sh
+      - name: Leave a half-finished step behind
         if: steps.plan.outputs.mode == 'normal'
         run: git checkout -- docs data && git clean -fdq docs data
       - name: Collect and summarise stories

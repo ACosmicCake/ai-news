@@ -1218,7 +1218,7 @@ def post_with_deadline(url, seconds=170, **kw):
     return r
 
 
-def chat(system, user, max_tokens=6000, images=None):
+def chat(system, user, max_tokens=6000, images=None, think=None):
     """images: data URLs of pictures for the model to look at (benchmark charts)."""
     if os.environ.get("AI_FAKE"):  # offline testing
         return fake_chat(("[with %d images] " % len(images) if images else "") + user)
@@ -1243,6 +1243,8 @@ def chat(system, user, max_tokens=6000, images=None):
     body = {"model": os.environ.get("AI_VISION_MODEL") or MODEL if images else MODEL, "max_tokens": max_tokens,
             "temperature": 0.1 if images else 0.2,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
+    if think:  # a short task: a model that reasons should not spend its whole answer on it
+        body["reasoning"] = {"effort": think}
     kind = "vision" if images else "text"
     order = [m for m in FALLBACK[kind] if m not in DOWN] or [body["model"]]
 
@@ -1289,7 +1291,7 @@ def chat(system, user, max_tokens=6000, images=None):
         if r.status_code == 400 and "reasoning" in body:  # a provider that takes no reasoning setting: ask plainly
             body.pop("reasoning")
             continue
-        if r.status_code == 400 and "Provider returned error" in r.text and next_model("is down at its provider", True):
+        if r.status_code in (400, 404) and ("Provider returned error" in r.text or "No endpoints" in r.text) and next_model("is down at its provider", True):
             continue
         if r.status_code in (429, 500, 502, 503, 504):
             busy += 1
@@ -3841,7 +3843,7 @@ def events_safely(feed, state, ready=False):
                 if "daily" not in str(CALLS["out"]):
                     CALLS["out"] = ""
                     CALLS["max"] = CALLS["n"] + 14
-                    AI_MINUTES = (time.monotonic() - START) / 60 + 5
+                    AI_MINUTES = (time.monotonic() - START) / 60 + (3 if ready else 7)
             except SystemExit as e:
                 log(f"Today: no AI model this run ({e})")
                 model = False
