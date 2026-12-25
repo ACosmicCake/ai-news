@@ -9,5 +9,6 @@ fi
 set -e
 git config user.name "github-actions[bot]"
 git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-git add -A docs/*.json data/
+mkdir -p docs/charts && touch docs/charts/.nojekyll
+git add -A docs/*.json docs/charts data/
 git diff --cached --quiet || { git commit -qm "Update AI news feed"; git pull -q --rebase origin main; git push -q; }

@@ -1071,11 +1071,15 @@ const ver=k=>{const m=k.match(/\d+(?:\.\d+)*/);return m?m[0].split('.').map(Numb
 const vcmp=(a,b)=>{for(let n=0;n<Math.max(a.length,b.length);n++){const d=(a[n]||0)-(b[n]||0);if(d)return d}return 0};
 // scores and charts from every story about this very model: the launch post, the maker's blog, the press
 function modelBench(m){
+ const own=a=>nrm(a).includes(nrm(mName(m)).trim())||nrm(a).includes(nrm(m.n).replace(/ (claude|openai|google|meta) /,' ').trim());
  const r=modelRes.find(x=>x.k===m.k),l=feed.items.filter(i=>i.mn&&(i.id===m.sid||(r&&r.sure&&r.sure.test(nrm(i.mn)))));
  const n=i=>(i.bo?100:0)+(i.bench||[]).filter(b=>b.vs).length*3+(i.bench||[]).length,best=l.filter(i=>(i.bench||[]).length).sort((a,b)=>n(b)-n(a))[0];
  // one story's charts, not all of them: two of a maker's pages carry the same table at different addresses
- const charts=l.map(i=>[chartsOf(i),i]).sort((a,b)=>b[0].length-a[0].length||n(b[1])-n(a[1]))[0];
- return {best,charts:charts?charts[0].slice(0,8):[]};
+ let charts=l.map(i=>[chartsOf(i),i]).sort((a,b)=>b[0].length-a[0].length||n(b[1])-n(a[1])).map(x=>x[0])[0]||[];
+ // launched together with another model ("Opus 5.6 and Sonnet 5.6"): the charts that name this one are its charts too
+ if(!charts.length&&r&&r.sure)for(const i of feed.items){if(i.c!=='models'||!r.sure.test(nrm(i.t)))continue;
+  charts=(i.gal||[]).filter(g=>g.c&&g.a&&own(g.a)&&/^https:/.test(g.u)).map(g=>g.u);if(charts.length)break}
+ return {best,charts:charts.slice(0,8)};
 }
 function modelView(k,lane){
  const m=fr.by[k];if(!m)return fr.state==='ok'?empty('This model is not followed any more.','<a href="#/models">All models</a>'):loading();

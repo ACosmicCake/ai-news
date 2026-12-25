@@ -1727,6 +1727,8 @@ def page_info(url, render=False):
     main = soup.find("article") or soup.find("main")
     if main is None or len(main.get_text(" ", strip=True)) < 0.4 * len(body.get_text(" ", strip=True)):
         main = body  # an <article> or <main> that holds only a teaser or a banner is not the page
+    drawn = sum(1 for t in main.find_all("table") if has_scores(t.get_text(" ", strip=True))) \
+        + sum(1 for f in main.find_all(["figure", "canvas"]) if f.name == "canvas" or f.find("svg"))
     for cell in main.find_all(["td", "th"]):
         cell.append(" | ")
     for row in main.find_all("tr"):
@@ -1779,7 +1781,7 @@ def page_info(url, render=False):
         href = urljoin(base, a["href"])
         if href.startswith("https://") and urlsplit(href).netloc != urlsplit(base).netloc:
             links.append((href, a.get_text(" ", strip=True)[:80]))
-    return {"text": text[:150000], "yt": yt.group(1) if yt else None, "img": img, "media": media, "links": links,
+    return {"text": text[:150000], "yt": yt.group(1) if yt else None, "img": img, "media": media, "links": links, "drawn": drawn,
             "tweet": f"https://x.com/{tw.group(1)}/status/{tw.group(2)}" if tw else None}
 
 
@@ -1840,6 +1842,9 @@ def chart_on_page(im, url):
 
 def as_data_url(url):
     """Download a picture for the model to look at (it may not be able to fetch it itself)."""
+    if url.startswith(CHART_BASE):  # taken by this job, maybe minutes ago: it is on disk before it is on the site
+        f = CHART_DIR / url.rsplit("/", 1)[-1]
+        return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() if f.is_file() else None
     try:
         r = HTTP.get(url, timeout=20)
         if not r.ok or len(r.content) > 6_000_000:
@@ -2000,7 +2005,239 @@ def tidy_gal(gal):
         if m["t"] == "img" and not m.get("c") and is_chart(m["u"]):
             m["c"] = 1
         seen_[m["u"]] = m
-    return sorted(seen_.values(), key=lambda m: (not m.get("c"), m["t"] == "img"))[:10]
+    charts = [m for m in seen_.values() if m.get("c")][:6]  # charts never push the videos out
+    rest = sorted((m for m in seen_.values() if not m.get("c")), key=lambda m: m["t"] == "img")
+    return (charts + rest)[:10]
+
+
+# ---------------------------------------------------------------- benchmark tables and charts drawn by the page itself
+# Many makers (Anthropic, OpenAI, model cards) publish no picture of their benchmarks: the page draws them as tables
+# and SVG charts. Those are photographed in the browser and saved with the site, in docs/charts.
+CHART_DIR = FEED.parent / "charts"
+_owner, _, _repo = os.environ.get("GITHUB_REPOSITORY", "ACosmicCake/ai-news").partition("/")
+CHART_BASE = f"https://{_owner.lower()}.github.io/{_repo}/docs/charts/"
+MAX_SHOT_PAGES = 8   # pages opened per run
+SHOTS = {}           # page address -> pictures taken (two stories about one launch share them)
+PICK_CHARTS_JS = r"""
+() => {
+  const BENCH = /(^|[^a-z])(bench|benchmarks?|[a-z]+-?bench|scores?|elo|evals?|evaluations?|leaderboards?|accuracy|win[- ]rate|pass@\d|intelligence index|mmlu|gpqa|swe-|aime|hle|arena|wer|fid|error rate|success rate)(?![a-z])/i;
+  const NOT = /(^|[^a-z])(pric(e|es|ing)|per million tokens|\/ ?mtok|context window|changelog|release notes|license)(?![a-z])/i;
+  const txt = e => ((e.innerText || e.textContent || '') + '').replace(/\s+/g, ' ').trim();
+  const css = document.createElement('style');
+  css.textContent = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}';
+  document.head.append(css);
+  for (const e of document.querySelectorAll('body *')) {
+    const p = getComputedStyle(e).position;
+    if (p === 'fixed') e.style.setProperty('display', 'none', 'important');
+    else if (p === 'sticky') e.style.setProperty('position', 'static', 'important');
+  }
+  const heads = [...document.querySelectorAll('h1,h2,h3,h4')];
+  const headOf = e => { let r = null; for (const h of heads) { if (h.compareDocumentPosition(e) & 4) r = h; else break; } return r && r.tagName !== 'H1' ? txt(r).slice(0, 90) : ''; };
+  const size = e => e.getBoundingClientRect();
+  const out = [];
+  for (const e of document.querySelectorAll('table,figure,svg,canvas,[role="img"],[role="figure"],[class*="chart" i]')) {
+    if (e.closest('nav,footer,header,aside,button,a,[hidden]') || out.some(o => o.contains(e))) continue;
+    if (e.querySelector('video,iframe')) continue;
+    let box = e.closest('figure') || e;
+    if (box.querySelector('video,iframe') || [...box.querySelectorAll('img')].some(i => size(i).width > 250)) continue;
+    if (box === e && e.tagName !== 'TABLE') {   // take the title and the legend around a bare chart along
+      for (let n = 0; n < 5; n++) {
+        const p = box.parentElement;
+        if (!p || /^(MAIN|ARTICLE|SECTION|BODY)$/.test(p.tagName) || size(p).height > size(box).height + 200) break;
+        box = p;
+      }
+    }
+    const r = size(box);
+    if (r.width < 280 || r.height < 120 || r.height > 3000) continue;
+    const t = txt(box), cap = box.querySelector('figcaption,caption'), nums = (t.match(/\d+(\.\d+)?/g) || []).length;
+    const title = [cap ? txt(cap) : '', e.getAttribute('aria-label') || ''].join(' ').trim(), head = headOf(box);
+    if (NOT.test(title + ' ' + head) || NOT.test(t.slice(0, 160))) continue;
+    if (e.tagName === 'CANVAS' ? !BENCH.test(title + ' ' + head) : nums < 5 || !BENCH.test(title + ' ' + head + ' ' + t)) continue;
+    // a chart has numbers standing alone (axis marks, bar labels); an architecture diagram has not
+    if (/^(svg|figure|div)$/i.test(e.tagName) && !box.querySelector('table')
+        && [...box.querySelectorAll('*')].filter(x => !x.children.length && /^[-+~$]?\d[\d.,]*\s?[%x×kKMB]?$/.test((x.textContent || '').trim())).length < 4) continue;
+    // a diagram that only mentions a score is no chart: without a telling title it needs real measurements
+    if (e.tagName !== 'TABLE' && !BENCH.test(title + ' ' + head) && (t.match(/\d+(\.\d+)?\s?%|\d+\.\d+/g) || []).length < 6) continue;
+    if (e.tagName === 'TABLE' && (e.rows.length < 3 || nums < 6)) continue;
+    const cols = [...box.querySelectorAll('thead th, tr:first-child th, tr:first-child td')].map(txt).filter(Boolean);
+    for (let i = out.length; i--;) if (box.contains(out[i])) out.splice(i, 1);
+    box.dataset.shotLabel = [[...new Set(cols)].join(', ').slice(0, 110), title || (cols.length ? '' : t.slice(0, 80))].filter(Boolean).join(': ').slice(0, 160);
+    out.push(box);
+    if (out.length >= 6) break;
+  }
+  out.forEach((b, n) => { b.dataset.shot = n; });
+  return out.map(b => b.dataset.shotLabel);
+}"""
+# right before each picture: show a wide table whole, and hide whatever lies on top (cookie notices, chat buttons)
+CLEAR_VIEW_JS = r"""
+box => {
+  let wide = box.scrollWidth;
+  for (const e of [box, ...box.querySelectorAll('*')]) {
+    if (e.clientWidth && e.scrollWidth > e.clientWidth + 4 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowX)) {
+      wide = Math.max(wide, e.scrollWidth); e.style.setProperty('overflow', 'visible', 'important');
+    }
+  }
+  if (wide > box.clientWidth + 4 && wide < 2200) {
+    box.style.setProperty('min-width', wide + 'px', 'important');
+    for (let p = box.parentElement; p; p = p.parentElement) p.style.setProperty('overflow', 'visible', 'important');
+  }
+  for (let p = box.parentElement; p && p !== document.body; p = p.parentElement)
+    if (p.scrollWidth > p.clientWidth + 4) p.style.setProperty('overflow', 'visible', 'important');
+  const r = box.getBoundingClientRect();
+  for (let pass = 0; pass < 4; pass++) {
+    let hid = 0;
+    for (let x = 1; x < 12; x++) for (let y = 1; y < 24; y++) {
+      const e = document.elementFromPoint(r.left + r.width * x / 12, r.top + r.height * y / 24);
+      if (!e || e === document.documentElement || e === document.body || box.contains(e) || e.contains(box)) continue;
+      let top = e;
+      while (top.parentElement && !top.parentElement.contains(box)) top = top.parentElement;
+      top.style.setProperty('display', 'none', 'important'); hid++;
+    }
+    if (!hid) break;
+  }
+}"""
+TO_WEBP_JS = r"""
+async src => {
+  const i = new Image(); i.src = src; await i.decode();
+  const k = Math.min(1, 1800 / i.width), c = document.createElement('canvas');
+  c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+  c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL('image/webp', 0.82);
+}"""
+
+
+def photograph_charts(url):
+    """See take_charts. A browser that crashed on a heavy page gets one more try, at normal sharpness."""
+    with BROWSER_LOCK:
+        best = None
+        for sharp in (2, 1.5):
+            if url not in SHOTS and not BROWSER["off"]:
+                crashed, got = take_charts(url, sharp)
+                best = max(best or [], got or [], key=len) or got
+                if not crashed:
+                    SHOTS[url] = got
+        return SHOTS.setdefault(url, best)
+
+
+def take_charts(url, sharp):
+    """Open a maker's page and save a picture of each benchmark table or chart it draws. Returns gallery entries,
+    or None when the page could not be opened (a site that turns the reader away is left alone), after whether the browser crashed."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        BROWSER["off"] = True
+        return False, None
+    got = []
+    try:
+        with sync_playwright() as p:
+            try:
+                b = p.chromium.launch(channel="chrome")
+            except Exception:
+                b = p.chromium.launch()
+            try:
+                # a narrow desktop window: the text in the pictures stays readable on a phone
+                ctx = b.new_context(viewport={"width": 1280 if "huggingface.co" in url else 900, "height": 1200}, device_scale_factor=sharp,
+                                    color_scheme="light", reduced_motion="reduce")
+                pg = ctx.new_page()
+                r = pg.goto(url, wait_until="domcontentloaded", timeout=30000)
+                if r is None or not r.ok:
+                    log(f"  charts: {url[:80]} answered {r.status if r else 'nothing'}")
+                    return False, None
+                try:
+                    pg.wait_for_load_state("networkidle", timeout=8000)
+                except Exception:
+                    pass
+                for _ in range(14):  # charts are often drawn only when they scroll into view
+                    pg.mouse.wheel(0, 1500)
+                    pg.wait_for_timeout(180)
+                labels = pg.evaluate(PICK_CHARTS_JS)
+                blank = ctx.new_page() if labels else None
+                for n, label in enumerate(labels):
+                    el = pg.query_selector(f'[data-shot="{n}"]')
+                    if not el:
+                        continue
+                    el.scroll_into_view_if_needed(timeout=5000)
+                    pg.wait_for_timeout(350)
+                    el.evaluate(CLEAR_VIEW_JS)
+                    png = el.screenshot(timeout=10000)
+                    data = blank.evaluate(TO_WEBP_JS, "data:image/png;base64," + base64.b64encode(png).decode())
+                    name = hashlib.sha1(f"{url}|{n}|{label}".encode()).hexdigest()[:16] + ".webp"
+                    CHART_DIR.mkdir(parents=True, exist_ok=True)
+                    (CHART_DIR / name).write_bytes(base64.b64decode(data.split(",", 1)[1]))
+                    got.append({"t": "img", "u": CHART_BASE + name, "c": 1, "a": label})
+            finally:
+                b.close()
+    except Exception as e:
+        log(f"  charts: could not photograph {url[:80]}: {type(e).__name__}: {str(e)[:80]}")
+        if "Executable doesn't exist" in str(e):
+            BROWSER["off"] = True
+            return False, None
+        return True, got
+    return False, got
+
+
+def release_pages(i):
+    """The maker's own pages about this release: what the story links to, then what its other sources link to."""
+    own = [u for u in (i.get("lk"), i["u"], None if i.get("bimg") else i.get("bsrc")) if u]
+    return own, [u for u in dict.fromkeys(own + [m.get("u") or "" for m in i.get("more") or []])
+                 if u and official(u, i) and not any(h in u for h in NO_PAGE) and "arxiv.org" not in u
+                 and not re.search(r"\.pdf(\?|$)", u, re.I)][:4]
+
+
+def capture_charts(items):
+    """Every release whose maker's page reports benchmarks gets them as pictures. Tried three times; a page that
+    has scores but gave no picture is listed by the site's own check (cx), so a new page design is noticed."""
+    todo = [i for i in items if i["c"] == "models" and i.get("mn") and not generic_name(i["mn"]) and i.get("cs", 0) < 3]
+    todo.sort(key=lambda i: (i.get("cs", 0), -i["imp"], i["d"]))
+    todo = todo[:40]
+    if not todo or BROWSER["off"]:
+        return
+
+    def read(i):
+        try:
+            own, urls = release_pages(i)
+            out = []
+            for u in urls:
+                info = page_info(u)
+                if info and (u in own or names_model(info["text"][:30000], i["mn"])) \
+                        and (info.get("drawn") or has_scores(info["text"])):
+                    out.append(u)
+            return i, out
+        except Exception as e:  # one story must never stop the run
+            log(f"  charts: {i['mn']}: {type(e).__name__}: {e}")
+            return i, []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        found = list(pool.map(read, todo))
+    opened, taken = 0, 0
+    for i, urls in found:
+        shots, seen_all = [], True
+        for u in urls:
+            if u not in SHOTS:
+                if opened >= MAX_SHOT_PAGES or time.monotonic() - START > TIME_BUDGET + 300:
+                    seen_all = False
+                    continue
+                opened += 1
+            shots += photograph_charts(u) or []
+        if not seen_all and not shots:
+            continue  # its turn comes in the next run
+        i["cs"] = 3 if shots else i.get("cs", 0) + 1
+        if shots:
+            taken += len(shots)
+            keep = [m for m in i.get("gal") or [] if not m["u"].startswith(CHART_BASE)]
+            i["gal"] = tidy_gal(shots + keep)
+        if urls and not any(m.get("c") for m in i.get("gal") or []):
+            i["cx"] = 1
+        else:
+            i.pop("cx", None)
+    log(f"Benchmark tables and charts: opened {opened} maker pages, {taken} pictures ({elapsed()})")
+
+
+def prune_charts(items):
+    """Drop saved chart pictures that no story shows any more."""
+    used = {m["u"].rsplit("/", 1)[-1] for i in items for m in i.get("gal") or [] if m["u"].startswith(CHART_BASE)}
+    for f in CHART_DIR.glob("*.webp") if CHART_DIR.is_dir() else []:
+        if f.name not in used:
+            f.unlink()
 
 
 def generic_name(name):
@@ -2306,6 +2543,8 @@ def health(items, sources):
         ("Releases without benchmarks or launch pictures",
          [i for i in models if i["imp"] >= 3 and not i.get("bench") and not any(g["t"] == "img" for g in i.get("gal", []))],
          "rtry", 4),
+        ("Releases whose maker's page has benchmarks that were not captured as a picture",
+         [i for i in models if i.get("cx")], "cs", 3),
         ("Releases whose scores are not from the maker's own page",
          [i for i in models if i.get("bench") and not i.get("bo")], "rtry", 4),
         ("Image, video, audio, robot and 3D releases without real output",
@@ -2588,11 +2827,9 @@ def repair(items, cfg):
 
     def find_charts(i):
         i["ct"] = i.get("ct", 0) + 1
-        own = [u for u in (i.get("lk"), i["u"], None if i.get("bimg") else i.get("bsrc")) if u]
-        urls = [u for u in dict.fromkeys(own + [m.get("u") or "" for m in i.get("more") or []])
-                if u and official(u, i) and not any(h in u for h in NO_PAGE) and "arxiv.org" not in u]
+        own, urls = release_pages(i)
         got = []
-        for u in urls[:4]:
+        for u in urls:
             info = page_info(u, True)
             if info and (u in own or names_model(info["text"][:30000], i["mn"])):
                 got += [m for m in info["media"] if m.get("c")]
@@ -4865,6 +5102,7 @@ def main():
         log(f"Removed {len(gone)} stories added without a model that the model would not keep")
     if MODE in ("normal", "notes"):
         everything = repair(everything, cfg)
+    capture_charts(everything)
 
     frontier = frontier_of(state) if MODE in ("normal", "notes") else feed.get("frontier") or {}
     if frontier:
@@ -4915,6 +5153,7 @@ def main():
     state["seen"] = {k: t for k, t in seen.items() if t >= old}
     state["last_run"] = feed["generated"]
 
+    prune_charts(feed["items"])
     FEED.parent.mkdir(parents=True, exist_ok=True)
     STATE.parent.mkdir(parents=True, exist_ok=True)
     FEED.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
