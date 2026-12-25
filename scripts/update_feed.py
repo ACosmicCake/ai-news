@@ -2017,6 +2017,7 @@ CHART_DIR = FEED.parent / "charts"
 _owner, _, _repo = os.environ.get("GITHUB_REPOSITORY", "ACosmicCake/ai-news").partition("/")
 CHART_BASE = f"https://{_owner.lower()}.github.io/{_repo}/docs/charts/"
 MAX_SHOT_PAGES = 8   # pages opened per run
+SHOT_VERSION = 2     # raise this after improving the pictures: every release is then taken again
 SHOTS = {}           # page address -> pictures taken (two stories about one launch share them)
 PICK_CHARTS_JS = r"""
 () => {
@@ -2072,6 +2073,11 @@ PICK_CHARTS_JS = r"""
 CLEAR_VIEW_JS = r"""
 box => {
   let wide = box.scrollWidth;
+  const free = e => {   // fades and clips at the edge of a scroll box would cut the last columns off
+    for (const k of ['mask-image', '-webkit-mask-image', 'clip-path', 'contain']) e.style.setProperty(k, 'none', 'important');
+  };
+  for (let p = box; p && p !== document.documentElement; p = p.parentElement) free(p);
+  box.querySelectorAll('div,span,figure,table').forEach(free);
   for (const e of [box, ...box.querySelectorAll('*')]) {
     if (e.clientWidth && e.scrollWidth > e.clientWidth + 4 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowX)) {
       wide = Math.max(wide, e.scrollWidth); e.style.setProperty('overflow', 'visible', 'important');
@@ -2082,7 +2088,7 @@ box => {
     for (let p = box.parentElement; p; p = p.parentElement) p.style.setProperty('overflow', 'visible', 'important');
   }
   for (let p = box.parentElement; p && p !== document.body; p = p.parentElement)
-    if (p.scrollWidth > p.clientWidth + 4) p.style.setProperty('overflow', 'visible', 'important');
+    if (p.scrollWidth > p.clientWidth + 1) p.style.setProperty('overflow', 'visible', 'important');
   const r = box.getBoundingClientRect();
   for (let pass = 0; pass < 4; pass++) {
     let hid = 0;
@@ -2161,7 +2167,7 @@ def take_charts(url, sharp):
                     el.evaluate(CLEAR_VIEW_JS)
                     png = el.screenshot(timeout=10000)
                     data = blank.evaluate(TO_WEBP_JS, "data:image/png;base64," + base64.b64encode(png).decode())
-                    name = hashlib.sha1(f"{url}|{n}|{label}".encode()).hexdigest()[:16] + ".webp"
+                    name = hashlib.sha1(f"{SHOT_VERSION}|{url}|{n}|{label}".encode()).hexdigest()[:16] + ".webp"
                     CHART_DIR.mkdir(parents=True, exist_ok=True)
                     (CHART_DIR / name).write_bytes(base64.b64decode(data.split(",", 1)[1]))
                     got.append({"t": "img", "u": CHART_BASE + name, "c": 1, "a": label})
@@ -2187,6 +2193,9 @@ def release_pages(i):
 def capture_charts(items):
     """Every release whose maker's page reports benchmarks gets them as pictures. Tried three times; a page that
     has scores but gave no picture is listed by the site's own check (cx), so a new page design is noticed."""
+    for i in items:
+        if "cs" in i and i.get("sv", 1) < SHOT_VERSION:
+            del i["cs"]
     todo = [i for i in items if i["c"] == "models" and i.get("mn") and not generic_name(i["mn"]) and i.get("cs", 0) < 3]
     todo.sort(key=lambda i: (i.get("cs", 0), -i["imp"], i["d"]))
     todo = todo[:40]
@@ -2196,22 +2205,23 @@ def capture_charts(items):
     def read(i):
         try:
             own, urls = release_pages(i)
-            out = []
+            out, pics = [], []
             for u in urls:
                 info = page_info(u)
-                if info and (u in own or names_model(info["text"][:30000], i["mn"])) \
-                        and (info.get("drawn") or has_scores(info["text"])):
-                    out.append(u)
-            return i, out
+                if info and (u in own or names_model(info["text"][:30000], i["mn"])):
+                    pics += [m for m in info["media"] if m.get("c")]
+                    if info.get("drawn") or has_scores(info["text"]):
+                        out.append(u)
+            return i, out, pics
         except Exception as e:  # one story must never stop the run
             log(f"  charts: {i['mn']}: {type(e).__name__}: {e}")
-            return i, []
+            return i, [], []
     with ThreadPoolExecutor(max_workers=8) as pool:
         found = list(pool.map(read, todo))
     opened, taken = 0, 0
-    for i, urls in found:
+    for i, urls, pics in found:
         shots, seen_all = [], True
-        for u in urls:
+        for u in urls if len(pics) < 3 else []:  # a page with its own chart pictures needs none taken
             if u not in SHOTS:
                 if opened >= MAX_SHOT_PAGES or time.monotonic() - START > TIME_BUDGET + 300:
                     seen_all = False
@@ -2220,11 +2230,11 @@ def capture_charts(items):
             shots += photograph_charts(u) or []
         if not seen_all and not shots:
             continue  # its turn comes in the next run
-        i["cs"] = 3 if shots else i.get("cs", 0) + 1
-        if shots:
-            taken += len(shots)
+        i["cs"], i["sv"] = 3 if shots or len(pics) >= 3 else i.get("cs", 0) + 1, SHOT_VERSION
+        taken += len(shots)
+        if shots or pics:  # the maker's own pictures first; pictures taken earlier make way for the new ones
             keep = [m for m in i.get("gal") or [] if not m["u"].startswith(CHART_BASE)]
-            i["gal"] = tidy_gal(shots + keep)
+            i["gal"] = tidy_gal(pics + shots + keep)
         if urls and not any(m.get("c") for m in i.get("gal") or []):
             i["cx"] = 1
         else:
