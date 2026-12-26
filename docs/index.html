@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI news</title>
 <meta name="description" content="What matters in AI now: what people make with the frontier models, where they break, what AI is solving and what its leaders say.">
@@ -1187,11 +1188,17 @@ function searchBody(q){
 }
 const searchView=q=>`<label class="sbx">${ic('search')}<span class="sr">Search everything</span><input id="q" type="search" placeholder="Models, people, posts" autocomplete="off" enterkeyhint="search" value="${esc(q)}"></label><div id="sr">${searchBody(q)}</div>`;
 // ==== one post ====
+// Reddit keeps picture and sound in separate files. Only Safari plays its combined stream; elsewhere the sound file runs beside the video.
+function videoTag(o,v,pic){
+ const id=((safe(v.hls)||safe(v.mp4)||'').match(/^https:\/\/v\.redd\.it\/([a-z0-9]+)\//)||[])[1],base=id&&`https://v.redd.it/${id}/`;
+ const l=[safe(v.mp4),...(id?[720,480,360,220].map(h=>`${base}CMAF_${h}.mp4`):[]),safe(v.hls)].filter(Boolean),apple=/^Apple/.test(navigator.vendor)&&id&&safe(v.hls);
+ const [src,...alt]=[...new Set(apple?[apple,...l]:l)];
+ return `<video controls playsinline preload="${pic?'none':'metadata'}" ${pic?`poster="${esc(pic)}"`:''} src="${esc(src)}" data-alt="${esc(alt.join(' '))}" data-open="${esc(o.u||'')}" data-name="${esc(ORIG[o.src]||'Open the original')}"></video>${id&&!apple?`<audio preload="none" src="${base}CMAF_AUDIO_128.mp4"></audio>`:''}`;
+}
 function mediaOf(o){
  if(o.yt)return `<div class="dm" data-yt="${esc(o.yt)}"><img alt="" src="https://i.ytimg.com/vi/${esc(o.yt)}/hqdefault.jpg" data-hide><button type="button" class="play" data-act="play" aria-label="Play video"><span></span></button></div>`;
  const v=o.vid,pic=safe(o.img)||safe(v&&v.thumb);
- if(v&&(safe(v.mp4)||safe(v.hls))){const hls=safe(v.hls)&&document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
-  return `<div class="dm"><video controls playsinline preload="${pic?'none':'metadata'}" ${pic?`poster="${esc(pic)}"`:''} src="${esc(o.src==='reddit'&&hls?v.hls:v.mp4||v.hls)}"></video></div>${o.src==='reddit'&&!hls?'<p class="note">Reddit videos have no sound here. Open the original to hear it.</p>':''}`}
+ if(v&&(safe(v.mp4)||safe(v.hls)))return `<div class="dm">${videoTag(o,v,pic)}</div>`;
  if(o.bvid&&pic)return `<a class="dm" style="display:block" href="${esc(o.u)}" target="_blank" rel="noopener" aria-label="Play on Bluesky"><img alt="" referrerpolicy="no-referrer" src="${esc(pic)}" data-hide><span class="play"><span></span></span></a>`;
  return pic?`<button type="button" class="dm zoom" data-act="zoom" data-u="${esc(pic)}" aria-label="View picture full size"><img alt="" referrerpolicy="no-referrer" src="${esc(pic)}" data-hide data-fit></button>`:'';
 }
@@ -1418,6 +1425,22 @@ document.addEventListener('error',e=>{const t=e.target;if(!t.matches)return;
  if(!t.matches('img[data-hide]'))return;
  const pc=t.closest('.pc'),box=t.closest('.shot,.zoom');if(pc){pc.closest('.it').classList.remove('pic');pc.remove()}else if(box)box.remove();else t.remove()},true);
 document.addEventListener('load',e=>{const t=e.target;if(t.matches&&t.matches('img[data-fit]')&&Math.abs(t.naturalWidth/t.naturalHeight-16/9)>.35)t.style.objectFit='contain'},true);
+// ==== videos ====
+// a file that will not load gives way to the next one, and at last to a link
+document.addEventListener('error',e=>{const v=e.target;if(!v.matches||!v.matches('video'))return;
+ const [next,...rest]=(v.dataset.alt||'').split(' ').filter(Boolean);
+ if(next){const go=v.dataset.go;v.dataset.alt=rest.join(' ');v.src=next;if(go)v.play().catch(()=>{});return}
+ const box=v.closest('.dm,.t16'),p=document.createElement('p'),u=v.dataset.open;if(!box||box.dataset.bad)return;box.dataset.bad=1;p.className='note';p.textContent='This video could not be loaded. ';
+ if(/^https:\/\//.test(u||''))p.append(Object.assign(document.createElement('a'),{href:u,target:'_blank',rel:'noopener',textContent:v.dataset.name}));
+ v.nextElementSibling&&v.nextElementSibling.pause&&v.nextElementSibling.pause();box.after(p)},true);
+// the separate sound file follows the video
+for(const n of ['play','playing','pause','waiting','seeking','seeked','ended','ratechange','volumechange','timeupdate'])document.addEventListener(n,e=>{const v=e.target;if(!v.matches||!v.matches('video'))return;
+ if(n==='play')v.dataset.go=1;if(n==='pause'&&!v.error)delete v.dataset.go;
+ const a=v.nextElementSibling;if(!a||!a.matches('audio')||a.error)return;
+ a.muted=v.muted;a.volume=v.volume;a.playbackRate=v.playbackRate;
+ if(['pause','waiting','seeking','ended'].includes(n)){a.pause();return}
+ if(n!=='volumechange'&&n!=='ratechange'&&Math.abs(a.currentTime-v.currentTime)>.25&&!(n==='timeupdate'&&a.seeking))a.currentTime=v.currentTime;
+ if((n==='play'||n==='playing'||n==='seeked')&&!v.paused)a.play().catch(()=>{})},true);
 let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 async function share(){
  const o=route0.v==='p'?get(route0.id):null,u=o&&o.u||location.href,t=o?clip(titled(o),120):document.title;
@@ -1443,7 +1466,7 @@ const ACT={
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#lb')){if(t.id==='lbi'){t.classList.toggle('big');return}if(t.closest('#lbo'))return;closeViewer();return}
- const play=t.closest('button.play');if(play){const box=play.parentElement,id=box.dataset.yt;if(/^[\w-]{11}$/.test(id||''))box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
+ const play=t.closest('button.play');if(play){const box=play.parentElement,id=box.dataset.yt;if(/^[\w-]{11}$/.test(id||''))box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
  const a=t.closest('a'),act=t.closest('[data-act]');
  if(act&&(!a||a===act)){e.preventDefault();ACT[act.dataset.act](act);return}
  const z=t.closest('.shot,.shot1');if(z&&z.dataset.full){openViewer(z.dataset.full);return}
